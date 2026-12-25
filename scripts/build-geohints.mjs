@@ -1,10 +1,11 @@
 /**
- * Builds the GeoHints library: parses the cached GeoHints meta pages into
- * src/data/geohints.json and downloads/resizes the entry images + section
- * covers into public/images/geohints/.
+ * Parses the cached GeoHints meta pages into src/data/geohints.json, the
+ * licence-plate sheet and the 17 sign-subpage photo galleries into
+ * src/data/signLibrary.json, and downloads/resizes entry, plate and sign
+ * images plus section covers into public/images/geohints/.
  *
- * Prerequisites: node scripts/fetch-geohints.mjs (cached HTML + covers), plus
- * the cached subcategory pages fetched by _gh-fetch-extra.mjs.
+ * Prerequisites: node scripts/fetch-geohints.mjs (cached HTML + covers,
+ * including companies/*, googleVehicles/* and signs/* subpages).
  * Usage: node scripts/build-geohints.mjs [--no-images]
  */
 import fs from 'node:fs';
@@ -258,6 +259,49 @@ function parseLicensePlates() {
   });
 }
 
+function parseSignGallery(sub) {
+  return parse(`signs_${sub}`, () => {
+    const n = (s) => (s || '').replace(/[\u200b\u200c]/g, '').replace(/\s+/g, ' ').trim();
+    const sr = document.querySelector('#search-results');
+    if (!sr) return [];
+    const rows = [];
+    let continent = '';
+    let country = '';
+    const readImages = (wrap, cont, ctry) => {
+      if (!wrap) return;
+      for (const card of wrap.querySelectorAll(':scope > div')) {
+        const img = card.querySelector('img');
+        const src = img?.getAttribute('src');
+        if (!src) continue;
+        const label = n(card.querySelector('.font-thin')?.textContent || '');
+        const link = card.querySelector('a')?.getAttribute('href') || '';
+        rows.push({ continent: cont, country: ctry, src, label, link });
+      }
+    };
+    for (const child of sr.children) {
+      if (child.matches('.text-center') && !/flex/.test(child.className)) {
+        continent = n(child.textContent);
+        continue;
+      }
+      if (child.matches('span.font-bold')) {
+        country = n(child.textContent);
+        continue;
+      }
+      if (child.matches('div.flex.flex-wrap')) {
+        readImages(child, continent, country);
+        continue;
+      }
+      if (child.querySelector(':scope > span.font-bold')) {
+        for (const el of child.children) {
+          if (el.matches('span.font-bold')) country = n(el.textContent);
+          else if (el.matches('div.flex.flex-wrap')) readImages(el, continent, country);
+        }
+      }
+    }
+    return rows;
+  });
+}
+
 /* ---------- image fetching ---------- */
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -471,6 +515,124 @@ console.log('years byCountry', years.byCountry.length, 'byYear', years.byYear.le
   }
   sections.licensePlates = { layout: 'plates', entries };
   console.log('licensePlates entries', entries.length, 'images', entries.reduce((sum, e) => sum + e.images.length, 0));
+}
+
+/* ---------- GeoHints sign library (17 sign subpages, full galleries) ---------- */
+
+const SIGN_LIBRARY_SUBS = [
+  ['stop', 'Stop signs'],
+  ['yield', 'Yield signs'],
+  ['chevrons', 'Chevrons'],
+  ['pedestrian', 'Pedestrian signs'],
+  ['railwayCrossing', 'Railway crossings'],
+  ['animalWarning', 'Animal warning signs'],
+  ['roadNumbering', 'Road numbering'],
+  ['directions', 'Direction signs'],
+  ['speed', 'Speed signs'],
+  ['streetNames', 'Street name signs'],
+  ['backOfSigns', 'Back of signs'],
+  ['signPosts', 'Signposts'],
+  ['citySigns', 'City signs'],
+  ['river', 'River signs'],
+  ['busStop', 'Bus stops'],
+  ['tramStop', 'Tram stops'],
+  ['tramSpeed', 'Tram speed signs'],
+];
+
+async function buildSignWebp(url, outPath, svg) {
+  if (fs.existsSync(outPath) && fs.statSync(outPath).size > 120) return true;
+  if (NO_IMAGES) return false;
+  const buf = await fetchBuffer(url);
+  if (!buf) return false;
+  try {
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    // GeoHints serves vector signs (tiny SVGs, sometimes with huge viewBoxes) and JPG photos.
+    const out = await sharp(buf, { animated: false, limitInputPixels: false })
+      .resize(svg ? { width: 360, withoutEnlargement: false } : { width: 440, withoutEnlargement: true })
+      .webp({ quality: svg ? 78 : 72, effort: 4 })
+      .toBuffer();
+    fs.writeFileSync(outPath, out);
+    return true;
+  } catch (e) {
+    console.log('  ! sign image failed', url.split('/').pop(), e.message.slice(0, 50));
+    return false;
+  }
+}
+
+const signLibrary = {
+  meta: {
+    source: 'GeoHints',
+    sourceUrl: 'https://geohints.com/meta/signs',
+    note: 'Sign images scraped from GeoHints sign subpages and stored locally; rights remain with GeoHints and its contributors.',
+  },
+  subs: {},
+};
+{
+  const jobs = [];
+  for (const [sub, label] of SIGN_LIBRARY_SUBS) {
+    const rows = await parseSignGallery(sub);
+    const kept = [];
+    rows.forEach((r, i) => {
+      const rel = `images/geohints/signs/${sub}/${i + 1}.webp`;
+      const svg = /\.svg(\?|$)/i.test(r.src);
+      jobs.push({ url: r.src, outPath: path.join(PUBLIC, rel), svg, rel, sub });
+      kept.push({ ...r, rel });
+    });
+    signLibrary.subs[sub] = { label, rows: kept };
+  }
+  console.log('sign library jobs', jobs.length);
+  let done = 0;
+  let ok = 0;
+  if (!NO_IMAGES) {
+    await mapLimit(jobs, 12, async (job) => {
+      const good = await buildSignWebp(job.url, job.outPath, job.svg);
+      if (good) ok += 1;
+      done += 1;
+      if (done % 500 === 0) console.log(`  sign images ${done}/${jobs.length} (ok ${ok})`);
+    });
+  }
+  console.log('sign library images ready', ok, 'of', jobs.length);
+  for (const [sub, label] of SIGN_LIBRARY_SUBS) {
+    const { rows } = signLibrary.subs[sub];
+    const countries = [];
+    const byCountry = new Map();
+    for (const r of rows) {
+      const outPath = path.join(PUBLIC, r.rel);
+      if (!fs.existsSync(outPath) || fs.statSync(outPath).size < 120) continue;
+      if (!byCountry.has(r.country)) {
+        const c = { country: r.country, continent: r.continent, images: [] };
+        byCountry.set(r.country, c);
+        countries.push(c);
+      }
+      byCountry.get(r.country).images.push({ src: r.rel, label: r.label || '', link: r.link || '' });
+    }
+    signLibrary.subs[sub] = { label, countries };
+  }
+  // Traffic lights: reuse the already-downloaded GeoHints trafficLights entries.
+  {
+    const byCountry = new Map();
+    const countries = [];
+    for (const e of sections.trafficLights?.entries || []) {
+      if (!e.image) continue;
+      const key = e.title;
+      if (!byCountry.has(key)) {
+        const c = { country: e.title, continent: e.group || '', images: [] };
+        byCountry.set(key, c);
+        countries.push(c);
+      }
+      byCountry.get(key).images.push({ src: e.image, label: e.note || '', link: '' });
+    }
+    signLibrary.subs.trafficLights = { label: 'Traffic lights', countries };
+  }
+  signLibrary.meta.imageCount = Object.values(signLibrary.subs).reduce(
+    (sum, s) => sum + s.countries.reduce((n, c) => n + c.images.length, 0),
+    0,
+  );
+  const OUT_SIGN_LIBRARY = path.join(ROOT, 'src', 'data', 'signLibrary.json');
+  fs.writeFileSync(OUT_SIGN_LIBRARY, JSON.stringify(signLibrary));
+  const summary = Object.fromEntries(Object.entries(signLibrary.subs).map(([k, v]) => [k, `${v.countries.reduce((n, c) => n + c.images.length, 0)} img / ${v.countries.length} c`]));
+  console.log('sign library', JSON.stringify(summary));
+  console.log('wrote', OUT_SIGN_LIBRARY, fs.statSync(OUT_SIGN_LIBRARY).size, 'bytes');
 }
 
 /* ---------- download entry images + covers ---------- */

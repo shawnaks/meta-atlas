@@ -6,6 +6,13 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const atlas = JSON.parse(fs.readFileSync(new URL('../src/data/atlas.json', import.meta.url), 'utf8'));
 const geohints = JSON.parse(fs.readFileSync(new URL('../src/data/geohints.json', import.meta.url), 'utf8'));
+const signLib = JSON.parse(fs.readFileSync(new URL('../src/data/signLibrary.json', import.meta.url), 'utf8'));
+const libImgCount = (subs) => subs.reduce((n, s) => n + (signLib.subs[s]?.countries || []).reduce((m, c) => m + c.images.length, 0), 0);
+const libCountryCount = (subs) => {
+  const set = new Set();
+  for (const s of subs) for (const c of signLib.subs[s]?.countries || []) set.add(c.country);
+  return set.size;
+};
 const guideBySlug = new Map(atlas.guides.map((g) => [g.slug, g]));
 const allTabs = {
   bollards: atlas.tabs.bollards,
@@ -14,6 +21,7 @@ const allTabs = {
   language: atlas.tabs.signage.language,
   plates: atlas.tabs.signage.plates,
   roadcraft: atlas.tabs.roadcraft,
+  furniture: atlas.tabs.furniture,
   ground: atlas.tabs.ground,
   camera: atlas.tabs.camera,
 };
@@ -292,7 +300,18 @@ const signs2 = tier(allTabs.signs, 2);
 const lang2 = tier(allTabs.language, 2);
 const plates2 = tier(allTabs.plates, 2);
 const signCountriesAll = new Set(allTabs.signs.map((i) => i.slug)).size;
-check('signage: full sign coverage loaded', allTabs.signs.length >= 560 && signCountriesAll >= 100, `${allTabs.signs.length} signs / ${signCountriesAll} countries`);
+const signTypeCounts = {};
+for (const i of allTabs.signs) signTypeCounts[i.signType] = (signTypeCounts[i.signType] || 0) + 1;
+check('signage: full sign coverage loaded', allTabs.signs.length >= 700 && signCountriesAll >= 105, `${allTabs.signs.length} signs / ${signCountriesAll} countries`);
+check(
+  'signage: audit recovered road numbering, traffic lights, bus stops and more stop signs',
+  signTypeCounts['road-numbers'] >= 100 &&
+    signTypeCounts['traffic-lights'] >= 12 &&
+    signTypeCounts['bus-stops'] >= 35 &&
+    signTypeCounts.stop >= 18 &&
+    signTypeCounts.yield >= 9,
+  `road-numbers ${signTypeCounts['road-numbers']}, traffic-lights ${signTypeCounts['traffic-lights']}, bus-stops ${signTypeCounts['bus-stops']}, stop ${signTypeCounts.stop}, yield ${signTypeCounts.yield}`,
+);
 const crossingAll = allTabs.signs.filter((i) => i.signType === 'crossings');
 check(
   'signage: pedestrian + crossing signs are covered',
@@ -300,7 +319,7 @@ check(
   `${crossingAll.length} crossing clues`,
 );
 check('signage: default signs 12 shown', (await page.locator('.sign-card').count()) === 12);
-check('signage: sign-type nav has 12 links (All + 11 types)', (await page.locator('.sign-subnav a').count()) === 12, String(await page.locator('.sign-subnav a').count()));
+check('signage: sign-type nav has 14 links (All + 13 types)', (await page.locator('.sign-subnav a').count()) === 14, String(await page.locator('.sign-subnav a').count()));
 check(
   'signage: level band shows counts',
   (await page.locator('.level-band-text').innerText()).includes(
@@ -343,9 +362,10 @@ const primaryByFid = {};
   .forEach((g) => {
     if (!primaryByFid[g.featureId]) primaryByFid[g.featureId] = g.slug;
   });
+const drawnFids = new Set(await page.evaluate(() => [...document.querySelectorAll('.cmb-map .wmap-country')].map((el) => el.getAttribute('data-fid'))));
 const crossPolySlug = [...new Set(crossings2.map((i) => i.slug))].find((s) => {
   const g = guideBySlug.get(s);
-  return g?.featureId && primaryByFid[g.featureId] === s && s !== crossPinTarget;
+  return g?.featureId && primaryByFid[g.featureId] === s && s !== crossPinTarget && drawnFids.has(String(g.featureId));
 });
 const crossPoly = crossPolySlug ? await polygonClick('.cmb-map', crossPolySlug) : false;
 await page.waitForTimeout(450);
@@ -386,11 +406,119 @@ check(
   `${stops2.length} stop clues`,
 );
 check('signage: stop subpage marks Stop signs chip active', /stop signs/i.test(await page.locator('.sign-subnav a.is-on').innerText()));
+
+// GeoHints sign library wall on the stop subpage
+await page.waitForSelector('.signlib-card', { timeout: 8000 });
+const stopLibImgs = libImgCount(['stop']);
+const stopLibCountries = libCountryCount(['stop']);
+check(
+  'signage: stop subpage shows the full GeoHints stop wall',
+  (await page.locator('.signlib-card').count()) === 24 &&
+    (await page.locator('.signlib-head h3').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'all stop signs on geohints, in one place.' &&
+    (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${stopLibImgs.toLocaleString()} photos`,
+  `${await page.locator('.signlib-result').innerText()}`,
+);
+check(
+  'signage: stop wall copy reports the full library',
+  (await page.locator('.signlib-copy').innerText()).replace(/\s+/g, ' ').includes(`${stopLibImgs.toLocaleString()} stop sign photos from ${stopLibCountries} countries`),
+  (await page.locator('.signlib-copy').innerText()).replace(/\s+/g, ' ').slice(0, 90),
+);
+await page.locator('.signlib-imgbtn').first().click();
+await page.waitForTimeout(400);
+check(
+  'signage: stop wall photo opens the lightbox',
+  (await page.locator('.lightbox').count()) === 1 && /geohints\/signs\/stop\//.test(await page.locator('.lightbox-figure img').getAttribute('src')),
+  await page.locator('.lightbox-figure img').getAttribute('src'),
+);
+await page.locator('.lightbox-close').click();
+await page.waitForTimeout(300);
+check('signage: stop wall lightbox closes', (await page.locator('.lightbox').count()) === 0);
+await page.locator('.signlib-select select').selectOption('Netherlands');
+await page.waitForTimeout(350);
+check(
+  'signage: stop wall country picker narrows to one country',
+  (await page.locator('.signlib-card').count()) === 1 && /NETHERLANDS/i.test(await page.locator('.signlib-card').innerText()),
+  (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.signlib-resultbar .poles-clear').click();
+await page.waitForTimeout(300);
+await page.locator('.signlib-continents .filter-chip', { hasText: 'Europe' }).click();
+await page.waitForTimeout(350);
+check(
+  'signage: stop wall continent filter narrows the wall',
+  /of /i.test(await page.locator('.signlib-result').innerText()) && (await page.locator('.signlib-card').count()) === 24,
+  (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.signlib-resultbar .poles-clear').click();
+await page.waitForTimeout(250);
+await page.locator('.signlib-head .plate-search input').fill('kenya');
+await page.waitForTimeout(350);
+check(
+  'signage: stop wall search finds a country',
+  (await page.locator('.signlib-card').count()) >= 1 && /KENYA/i.test(await page.locator('.signlib-grid').innerText()),
+  `${await page.locator('.signlib-card').count()} cards`,
+);
+await page.locator('.signlib-head .plate-search input').fill('');
+await page.waitForTimeout(250);
+await page.locator('.signlib').scrollIntoViewIfNeeded();
+await page.waitForTimeout(350);
+await page.locator('.signlib').screenshot({ path: `${OUT}/qa-signlib-stop.png` });
+
 await page.locator('.cmb-card-btn').first().click();
 await page.waitForTimeout(400);
 check('signage: stop clue drawer shows its tell', (await page.locator('.drawer .rich').innerText()).length > 20);
 await page.locator('.drawer-close').click();
 await page.waitForTimeout(250);
+
+// Road numbering subpage: Plonk It highway clues + GeoHints road-numbering wall
+await go('signage/signs/road-numbers');
+await page.waitForSelector('.signlib-card', { timeout: 8000 });
+const roadNum2 = signs2.filter((i) => i.signType === 'road-numbers');
+const mrClue = allTabs.signs.find((i) => i.slug === 'eswatini' && i.signType === 'road-numbers' && /\bMR\b/.test(i.text.join(' ')));
+check(
+  'signage: road numbering subpage plots its clues and covers Eswatini MR roads',
+  (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'road numbering' &&
+    (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(roadNum2.map((i) => i.slug)).size &&
+    Boolean(mrClue) && mrClue.level <= 2,
+  `MR clue level ${mrClue?.level}; pins ${await page.locator('.cmb-map .wmap-pin-img').count()}`,
+);
+await page.locator('.cmb-gallery .cmb-search input').fill('eswatini');
+await page.waitForTimeout(350);
+check(
+  'signage: road numbering gallery finds the Eswatini MR clue',
+  (await page.locator('.cmb-card').count()) >= 1 && /ESWATINI/i.test(await page.locator('.cmb-gallery').innerText()) && /\bMR\b/.test(await page.locator('.cmb-gallery').innerText()),
+  (await page.locator('.cmb-card').count()) + ' cards',
+);
+check(
+  'signage: road numbering page shows the GeoHints road-numbering wall',
+  (await page.locator('.signlib-head h3').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'all road numbering on geohints, in one place.' &&
+    (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${libImgCount(['roadNumbering']).toLocaleString()} photos`,
+  (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' '),
+);
+await page.screenshot({ path: `${OUT}/qa-road-numbering.png` });
+
+// Traffic lights and bus/tram stops are first-class sign types
+await go('signage/signs/traffic-lights');
+await page.waitForSelector('.signlib-card', { timeout: 8000 });
+const tl2 = signs2.filter((i) => i.signType === 'traffic-lights');
+check(
+  'signage: traffic lights subpage maps its clues and loads the GeoHints traffic-light wall',
+  (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'traffic lights' &&
+    (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(tl2.map((i) => i.slug)).size &&
+    (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${libImgCount(['trafficLights']).toLocaleString()} photos`,
+  `${tl2.length} clues; ${(await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ')}`,
+);
+await go('signage/signs/bus-stops');
+await page.waitForSelector('.signlib-card', { timeout: 8000 });
+const bus2 = signs2.filter((i) => i.signType === 'bus-stops');
+check(
+  'signage: bus & tram stops subpage maps its clues and loads the GeoHints bus/tram walls',
+  (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'bus & tram stops' &&
+    (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(bus2.map((i) => i.slug)).size &&
+    (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${libImgCount(['busStop', 'tramStop']).toLocaleString()} photos`,
+  `${bus2.length} clues; ${await page.locator('.signlib-copy').innerText()}`.replace(/\s+/g, ' ').slice(0, 120),
+);
+await page.screenshot({ path: `${OUT}/qa-bus-stops.png` });
 
 // Back to all signs catalogue
 await go('signage/signs');
@@ -596,6 +724,58 @@ check(
   (await page.locator('.cmb-gallery-head p').innerText()).replace(/\s+/g, ' '),
 );
 await page.screenshot({ path: `${OUT}/qa-roadcraft-guardrails.png` });
+
+// Street furniture subsection
+const furn2 = tier(allTabs.furniture, 2);
+const furnCountries2 = new Set(furn2.map((i) => i.slug)).size;
+await page.locator('.rc-subnav a', { hasText: 'Street furniture' }).click();
+await page.waitForTimeout(650);
+check(
+  'roadcraft: street furniture subpage opens via hash route',
+  page.url().endsWith('#roadcraft/furniture') &&
+    (await page.locator('.rc-furniture h2').first().innerText()).replace(/\s+/g, ' ').toLowerCase() === 'street furniture.' &&
+    /street furniture/i.test(await page.locator('.rc-subnav a.is-on').innerText()),
+  page.url(),
+);
+check(
+  'roadcraft: street furniture map plots one photo pin per country',
+  (await page.locator('.cmb-map .wmap-pin-img').count()) === furnCountries2 && furnCountries2 >= 45,
+  `${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${furnCountries2} countries`,
+);
+check(
+  'roadcraft: street furniture covers lamps, hydrants, kerbs, water tanks, fences and walls',
+  furn2.length >= 100 &&
+    /hydrants?/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /kerbs?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /water tanks?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /fences?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /(rock|stone) walls?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /lamps?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')),
+  `${furn2.length} clues`,
+);
+check(
+  'roadcraft: street furniture panel shows clue photo + tell',
+  (await page.locator('.cmb-panel .bp-img').count()) === 1 && (await page.locator('.cmb-panel .bp-text .rich').innerText()).length > 20,
+);
+check('roadcraft: street furniture gallery shows 12 cards', (await page.locator('.cmb-card').count()) === Math.min(12, furn2.length), String(await page.locator('.cmb-card').count()));
+await zoomMap('.cmb-map');
+const furnT = await geoTransform('.cmb-map');
+const furnPinTarget = ['united-states', 'kenya', 'australia', 'new-zealand', 'turkey', 'brazil'].find((s) => furn2.some((i) => i.slug === s));
+await pinClick('.cmb-map', furnPinTarget);
+await page.waitForTimeout(450);
+check(
+  'roadcraft: street furniture photo-pin click keeps map view + changes country',
+  (await geoTransform('.cmb-map')) === furnT && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(furnPinTarget).title.toUpperCase(),
+  await page.locator('.cmb-panel .bp-head h2').innerText(),
+);
+await page.locator('.cmb-gallery .cmb-search input').fill('hydrant');
+await page.waitForTimeout(350);
+check(
+  'roadcraft: street furniture gallery search finds hydrants',
+  (await page.locator('.cmb-card').count()) >= 1 && /hydrant/i.test(await page.locator('.cmb-gallery').innerText()),
+  (await page.locator('.cmb-gallery-head p').innerText()).replace(/\s+/g, ' '),
+);
+await page.screenshot({ path: `${OUT}/qa-roadcraft-furniture.png` });
 await page.locator('.rc-subnav a', { hasText: 'Driving side' }).click();
 await page.waitForTimeout(550);
 check(
@@ -940,7 +1120,7 @@ check(
 );
 check(
   'level beginner: empty sign types are marked in the nav',
-  (await page.locator('.sign-subnav a').count()) === 12 && (await page.locator('.sign-subnav a.is-empty').count()) === 9,
+  (await page.locator('.sign-subnav a').count()) === 14 && (await page.locator('.sign-subnav a.is-empty').count()) === 11,
   `${await page.locator('.sign-subnav a.is-empty').count()} empty types`,
 );
 
@@ -1114,7 +1294,7 @@ check('history: back returns to atlas', page.url().includes('#atlas'));
 /* ------------------------------------------------------------------ */
 await page.setViewportSize({ width: 390, height: 844 });
 let mobileOverflow = [];
-for (const hash of ['home', 'bollards', 'signage', 'signage/signs/crossings', 'signage/plates', 'roadcraft/guardrails', 'quiz', 'atlas', 'geohints', 'geohints/flags', 'geohints/companies', 'geohints/years']) {
+for (const hash of ['home', 'bollards', 'signage', 'signage/signs/crossings', 'signage/signs/stop', 'signage/signs/road-numbers', 'signage/plates', 'roadcraft/guardrails', 'roadcraft/furniture', 'quiz', 'atlas', 'geohints', 'geohints/flags', 'geohints/companies', 'geohints/years']) {
   await go(hash);
   const ox = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (ox > 0) mobileOverflow.push(`${hash}:${ox}`);

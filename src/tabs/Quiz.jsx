@@ -46,15 +46,20 @@ function buildGroups(atlas, level) {
       decorate(i, 'language', 'Words & script', 'Language clue', '#signage'),
     ),
     plates: of(atlas.tabs.signage.plates).map((i) => decorate(i, 'plates', 'Licence plates', 'Licence plate', '#signage')),
-    roadcraft: of(atlas.tabs.roadcraft).map((i) =>
-      decorate(
-        i,
-        'roadcraft',
-        'Roadcraft',
-        `Roadcraft · ${(i.kinds || []).map((k) => ROAD_LABELS[k] || k).join(' / ')}`,
-        '#roadcraft',
+    roadcraft: [
+      ...of(atlas.tabs.roadcraft).map((i) =>
+        decorate(
+          i,
+          'roadcraft',
+          'Roadcraft',
+          `Roadcraft · ${(i.kinds || []).map((k) => ROAD_LABELS[k] || k).join(' / ')}`,
+          '#roadcraft',
+        ),
       ),
-    ),
+      ...of(atlas.tabs.furniture).map((i) =>
+        decorate(i, 'roadcraft', 'Roadcraft', 'Roadcraft · Street furniture', '#roadcraft/furniture'),
+      ),
+    ],
     ground: of(atlas.tabs.ground).map((i) =>
       decorate(i, 'ground', 'Ground', `Ground · ${GROUND_LABELS[i.theme] || i.theme}`, '#ground'),
     ),

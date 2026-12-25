@@ -495,25 +495,59 @@ function poleTraits(t) {
 
 /* ---- Signage: signs, language, plates ---- */
 const SIGN_STRICT_RE =
-  /\b(signposts?|chevrons?|road signs?|traffic signs?|direction(?:al)? signs?|warning signs?|stop signs?|give way|yield signs?|speed limits?|route markers?|kilomet(?:er|re) markers?|waystones?|town (?:entry |entrance )?signs?|entry signs?|street signs?|street names?|sign backs?|highway shields?|route shields?|county shields?|road markers?|tourist signs?|brown signs?|chevron boards?|pedestrian crossing signs?|pedestrian signs?|road sign backs?)\b/i;
+  /\b(signposts?|sign posting|chevrons?|road signs?|traffic signs?|traffic lights?|traffic signals?|stop ?lights?|direction(?:al)? signs?|warning signs?|stop[ -]?signs?|give[ -]?way(?: signs?)?|yield[ -]?signs?|speed[ -]?limits?|speed[ -]?signs?|route markers?|road markers?|kilomet(?:er|re) (?:markers?|stones?|posts?)|km (?:markers?|stones?)|waystones?|milestones?|hectomet(?:er|re) markers?|bridge markers?|town (?:entry |entrance )?signs?|entry signs?|city signs?|street signs?|street names?|sign backs?|backs? of (?:the )?(?:road )?signs?|(?:highway|route|road|county|state) (?:shields?|numbers?|numbering)|highway numbering|road numbering|tourist signs?|brown signs?|chevron boards?|pedestrian (?:crossing )?signs?|crossing signs?|railway crossings?|level crossings?|bus (?:stops?|shelters?|stop signs?)|tram (?:stops?|stop signs?)|no[ _-]?(?:stopping|waiting|parking|entry)\b(?=[^.]{0,40}\bsigns?\b)|keep[ _-]?left|one[ _-]?way|passing place|adopt-a-highway)\b/i;
 const SIGN_STRICT_G = new RegExp(SIGN_STRICT_RE.source, 'gi');
 const SIGN_GENERAL_STRONG =
-  /\b(?:signs? (?:are|have|has|use|using|with|of|in|often|usually|typically|tend|feature|display|show|can|could|will|may|mark|indicate)|(?:most|many|some|all|typical|common|unique|colou?red|white|yellow|blue|green|red|black|brown|orange|rectangular|round|triangular|old|new|warning|road|traffic|street|direction(?:al)?|town|entry|pedestrian|speed|stop|yield|give way)\s+signs?\b|signs? (?:in|on) (?:the )?(?:country|state|region|area|city))\b/i;
-const SIGN_OTHER_TAGS = ['language', 'pole', 'bollard', 'coverage', 'moving info', 'license plates', 'roadline', 'guardrail', 'architecture', 'landscape', 'vegetation'];
+  /\b(?:signs? (?:are|have|has|use|often|usually|typically|tend|feature|display|show|can|could|will|may|mark|indicate)\b|(?:typical|common|unique|colou?red|white|yellow|blue|green|red|black|brown|orange|rectangular|round|triangular|old|new|warning|road|traffic|street|direction(?:al)?|town|entry|pedestrian|speed|stop|yield|give way|highway|route|bilingual|wooden|metal)\s+signs?\b|signs? (?:in|on) (?:the )?(?:country|state|region|area|city)\b)/i;
+const SIGN_OTHER_TAGS = ['language', 'coverage', 'license plates', 'roadline', 'guardrail', 'architecture', 'landscape', 'vegetation'];
 const SIGN_FILE = /(^|[_-])(sign|signs|signpost|signposts|chevron|chevrons|shield|shields|waystone|skylt|schild|panneau)|(streetsigns?|roadsigns?|directionalsigns?|directionsigns?|signposts?)/i;
+const ROAD_NUM_RE =
+  /\b(road[ _-]?numbers?|route[ _-]?numbers?|highway[ _-]?numbers?|road[ _-]?numbering|highway[ _-]?numbering|route[ _-]?numbering|numbered[ _-]?(?:roads?|routes?|highways?|interstates?)|(?:even|odd)[ -]?numbered|(?:highway|route|road|county|state|interstate)[ _-]?shields?|shields? (?:are|is) (?:used )?(?:for|on|to (?:mark|indicate|show|denote))[^.]{0,30}(?:roads?|routes?|highways?)|prefecture[ _-]?roads?|township[ _-]?roads?|(?:roads?|routes?|highways?)[^.]{0,50}(?:first digit|numbered|prefixed|grouped|ordered|unique letter)|(?:first digit|grouped|numbered|prefixed)[^.]{0,50}(?:roads?|routes?|highways?|road numbers?)|roads? (?:that )?(?:start|begin)(?:s|ing)? with (?:the )?(?:letters?|numbers?)|two-letter abbreviation|hectomet(?:er|re)|milestones?|bridge[ _-]?markers?|km[ _-]?markers?|kilomet(?:er|re)[ _-]?markers?|route[ _-]?markers?|road[ _-]?markers?)\b/i;
+const ROAD_NUM_FILE = /road.?numbers?|roadnumbers|highway.?shields?|highway.?numbering|highway.?number|highway.?map|roadshields?|road.?shields|road.?numbering|(^|[_-])shield|kmmarker|km.?marker|waystone|bridgemarker|bridge.?marker|hectometer/i;
+const TRAFFIC_LIGHT_RE = /\b(traffic[ _-]?lights?|traffic[ _-]?signals?|trafficlight|stop ?lights?|stoplights?)\b/i;
+const TRAFFIC_LIGHT_FILE = /trafficlight|stoplight/i;
+const BUS_STOP_RE = /\b(bus (?:stops?|shelters?)|busstops?|busskurer|busskur|busskylt|tram (?:stops?|shelters?)|tramstops?)\b/i;
+const BUS_STOP_FILE = /bus[ _-]?stop|busstop|busskylt|busskurer|busskur|bus.?shelter|tram[ _-]?stop|tramstop/i;
+const PHONE_HEAD_RE = /\b(area codes?|phone numbers?|telephone numbers?|post ?codes?|postcodes?|zip codes?|dialling codes?|licen[cs]e plates?|number plates?)\b/i;
+// Individual tips that pass the keyword rules but are not road-sign clues (pole markings, language notes, grab-bags).
+const SIGN_DENY = new Set([
+  'kenya|warning_sign.png',
+  'japan|58.png',
+  'azores|portugueseinfra_az.png',
+  'madeira|portugueseinfra_ma.png',
+  'tunisia|tunisia_language_tips.png',
+  'hong-kong|bilingual.png',
+  'cambodia|cambodian_peoples_party.png',
+  'belarus|by_language.png',
+  'bulgaria|bg_language.png',
+  'estonia|russian_in_estonia.png',
+  'vietnam|vn_cyrillic.png',
+  'mongolia|3._townzamiin-uud.png',
+]);
 
 function signRelevant(t) {
   if (!t._guide.isLocation) return false;
   if (t.slug === 'oman' && /^34\.png$/i.test(t._file)) return false; // bin stickers, not a road sign
+  if (SIGN_DENY.has(`${t.slug}|${t._file}`)) return false;
   if (t.tags.includes('chevron/sign')) return true;
-  if (t.tags.some((tag) => SIGN_OTHER_TAGS.includes(tag))) return false;
   const clean = t._clean;
-  const first160 = clean.slice(0, 160);
-  const strictEarly = SIGN_STRICT_RE.test(first160);
+  const first = clean.slice(0, 160);
+  const first120 = clean.slice(0, 120);
+  const firstSentence = first.split(/(?<=[.!?])\s/)[0] || first;
+  if (/\bhouse numbers?\b/i.test(firstSentence)) return false;
+  if (/\bsigns? of life\b/i.test(first)) return false;
+  if (/\b(commercial signs?|political|advertis\w*|billboards?|storefronts?|shopfronts?)\b/i.test(first.slice(0, 120))) return false;
+  if (PHONE_HEAD_RE.test(first) && !/\b(signs?|shields?|markers?|signposts?|road numbers?|route numbers?|highway numbers?)\b/i.test(first)) return false;
+  const strictEarly = SIGN_STRICT_RE.test(first) || SIGN_GENERAL_STRONG.test(first);
   const fileSign = SIGN_FILE.test(t._file);
-  if (!(strictEarly || fileSign)) return false;
-  if (/\b(language|alphabet|script)\b/i.test(first160) && !fileSign) return false;
-  if (/\b(google car|coverage in|generation [234]|street view car)\b/i.test(first160) && !fileSign) return false;
+  const roadNum = ROAD_NUM_RE.test(first) || (ROAD_NUM_FILE.test(t._file) && /\b(roads?|routes?|highways?|numbers?|shields?|signs?|markers?)\b/i.test(clean));
+  const lights = TRAFFIC_LIGHT_RE.test(first) || TRAFFIC_LIGHT_FILE.test(t._file);
+  const bus = BUS_STOP_RE.test(first) || BUS_STOP_FILE.test(t._file);
+  if (!(strictEarly || fileSign || roadNum || lights || bus)) return false;
+  // Tagged as another family: only keep when the opening plainly describes a sign or numbering clue.
+  if (!fileSign && !ROAD_NUM_FILE.test(t._file) && t.tags.some((tag) => SIGN_OTHER_TAGS.includes(tag))) {
+    if (!(SIGN_STRICT_RE.test(first120) || ROAD_NUM_RE.test(first120))) return false;
+  }
   return true;
 }
 
@@ -628,6 +662,65 @@ const roadcraftSel = [];
   }
   roadcraftSel.sort((a, b) => a.order - b.order);
 }
+
+/* ---- Roadcraft: street furniture (lamps, hydrants, kerbs, water tanks, fences, walls) ---- */
+const FURN_RE =
+  /\b(fire hydrants?|hydrants?|street ?lamps?|street ?lights?|streetlights?|lamp ?posts?|lampposts?|lamps?|kerbs?|curbs?|water tanks?|watertanks?|satellite dishes?|fences?|fenced|rock walls?|stone walls?|dry[ -]?stone walls?|retaining walls?|mailboxes?|post ?boxes?)\b/i;
+const FURN_FILE = /hydrant|lamp|street.?light|kerb|curb|watertank|water.?tank|satellite|dish|fence|rock.?wall|mailbox|post.?box/i;
+const FURN_BAD_TAGS = ['coverage', 'license plates', 'roadline', 'guardrail', 'language', 'vegetation'];
+// Tips that mention a furniture word in passing but are really signs, landscapes or building notes.
+const FURN_DENY = new Set([
+  'isle-of-man|airport.png',
+  'jersey|airport.png',
+  'india|in_spurgetree.png',
+  'ukraine|flag_colours.png',
+  'kyrgyzstan|arkit_road_section_1.png',
+  'spain|olivares_costa_este.png',
+  'kyrgyzstan|em14_section_1.png',
+  'mexico|mx_yellowkerbs.png',
+  'sweden|tr_c3_a4df_c3_a4llningsskylt.png',
+  'united-kingdom|aa231.png',
+  'finland|tampere_plates_meta.png',
+  'macau|rural.png',
+  'hong-kong|legoland.png',
+  'laos|nong_beuak_map.png',
+  'mongolia|3._townzamiin-uud.png',
+  'mongolia|1._infrastructure.png',
+  'madeira|terracefarming.png',
+  'croatia|croatia_red_brick.png',
+  'sweden|skanehus.png',
+  'poland|poland-architecture-comp.png',
+  'estonia|ee_architecture.png',
+  'hawaii|hawaii_architecture.png',
+  'egypt|citadel_of_cairo_walls.png',
+  'turkey|tr_greekarchitecture.png',
+  'pakistan|pk_mughalgardens.png',
+  'pakistan|pk_lahorefortroad.png',
+  'chile|mr_pedro.png',
+  'croatia|dubrovnik-city-walls.png',
+  'hong-kong|not_so_great_wall_of_china.png',
+  'norway|no_streetsignattachment.png',
+  'hungary|hu_bluegreenarrowstreetsignsonutilitypolesthistitleistoodamnlong.png',
+  'iceland|screenshot__281163_29.png',
+  'italy|it_alpinehouses.png',
+  'germany|sylt_hint.png',
+]);
+
+function furnitureRelevant(t) {
+  if (!t._guide.isLocation) return false;
+  if (FURN_DENY.has(`${t.slug}|${t._file}`)) return false;
+  if (t.tags.some((tag) => FURN_BAD_TAGS.includes(tag))) return false;
+  const first = t._clean.slice(0, 160);
+  if (/\b(google car|coverage in|generation [234]|street view car|licen[cs]e plates?|phone numbers?|area codes?|post ?codes?|signs? of life)\b/i.test(first)) return false;
+  if (/\bhouse numbers?\b/i.test(first.split(/(?<=[.!?])\s/)[0] || first)) return false;
+  return (
+    FURN_RE.test(first) ||
+    (FURN_FILE.test(t._file) &&
+      /\b(hydrants?|lamps?|lamp posts?|kerbs?|curbs?|water tanks?|satellite dishes?|fences?|walls?|mailboxes?|post ?boxes?)\b/i.test(t._clean.slice(0, 220)))
+  );
+}
+const furnitureCandidates = allTips.filter(furnitureRelevant);
+const furnitureSel = [...furnitureCandidates].sort((a, b) => a.order - b.order);
 
 /* ---- Ground: landscape / architecture / vegetation ---- */
 
@@ -871,6 +964,7 @@ const stats = {
   language: [languageSel.length, countLanguages(languageSel)],
   plates: [platesSel.length, countCountries(platesSel)],
   roadcraft: [roadcraftSel.length, countCountries(roadcraftSel)],
+  furniture: [furnitureSel.length, countCountries(furnitureSel)],
   ground: [groundSel.length, countCountries(groundSel)],
   camera: [cameraSel.length, countCountries(cameraSel)],
 };
@@ -879,9 +973,14 @@ function countLanguages(arr) {
 }
 console.log('Guides:', guides.length, '| tips:', totalTips, '| steps:', totalSteps);
 console.log('Selection:', JSON.stringify(stats));
-console.log('AUDIT candidates', JSON.stringify({ bollards: [bollardCandidates.length, countCountries(bollardCandidates), bollardsSel.length], poles: [poleCandidates.length, countCountries(poleCandidates), polesSel.length], signs: [signCandidates.length, countCountries(signCandidates), signsSel.length], language: [languageCandidates.length, languageSel.length], plates: [plateCandidates.length, platesSel.length], lines: [lineCandidates.length, lineCountryCount(lineCandidates), lineSelCount()], rails: [railCandidates.length, countCountries(railCandidates), railSelCount()], ground: [landCandidates.length, archCandidates.length, vegCandidates.length, groundSel.length], camera: [cameraPool.length, cameraSel.length] }));
+console.log('AUDIT candidates', JSON.stringify({ bollards: [bollardCandidates.length, countCountries(bollardCandidates), bollardsSel.length], poles: [poleCandidates.length, countCountries(poleCandidates), polesSel.length], signs: [signCandidates.length, countCountries(signCandidates), signsSel.length], language: [languageCandidates.length, languageSel.length], plates: [plateCandidates.length, platesSel.length], lines: [lineCandidates.length, lineCountryCount(lineCandidates), lineSelCount()], rails: [railCandidates.length, countCountries(railCandidates), railSelCount()], furniture: [furnitureCandidates.length, countCountries(furnitureCandidates), furnitureSel.length], ground: [landCandidates.length, archCandidates.length, vegCandidates.length, groundSel.length], camera: [cameraPool.length, cameraSel.length] }));
 console.log('Bollard noise dropped:', bollardNoise.length, bollardNoise.map((t) => `${t.slug}:${t.sourceImage?.split('/').pop()}`).join(', '));
 console.log('Camera stops:', Object.fromEntries(CAMERA_STOPS.map((s) => [s.id, cameraSel.filter((t) => t._stop === s.id).length])));
+{
+  const st = {};
+  for (const t of signsSel) { const ty = signTypeFor(t); st[ty] = (st[ty] || 0) + 1; }
+  console.log('Sign types:', JSON.stringify(st));
+}
 console.log('Ground:', Object.fromEntries(Object.entries(groundByTheme).map(([k, v]) => [k, v.length])));
 const noCoords = guides.filter((g) => g.isLocation && (!Number.isFinite(g.lat) || !Number.isFinite(g.lng)));
 console.log('Location guides without coords:', noCoords.map((g) => g.slug));
@@ -898,6 +997,7 @@ const snapshot = {
   language: languageSel.map((t) => ({ slug: t.slug, img: t.sourceImage, text: textOf(t).slice(0, 140) })),
   plates: platesSel.map((t) => ({ slug: t.slug, img: t.sourceImage, text: textOf(t).slice(0, 140) })),
   roadcraft: roadcraftSel.map((t) => ({ slug: t.slug, img: t.sourceImage, kinds: t._kinds, text: textOf(t).slice(0, 140) })),
+  furniture: furnitureSel.map((t) => ({ slug: t.slug, img: t.sourceImage, text: textOf(t).slice(0, 140) })),
   ground: groundSel.map((t) => ({ slug: t.slug, img: t.sourceImage, theme: t._theme, text: textOf(t).slice(0, 140) })),
   camera: cameraSel.map((t) => ({ slug: t.slug, img: t.sourceImage, stop: t._stop, stops: t._stops, text: textOf(t).slice(0, 160) })),
 };
@@ -1059,6 +1159,7 @@ const selectionBuckets = {
   language: languageSel,
   plates: platesSel,
   roadcraft: roadcraftSel,
+  furniture: furnitureSel,
   ground: groundSel,
   camera: cameraSel,
 };
@@ -1156,6 +1257,7 @@ const tabsData = {
     plates: platesSel.map((t) => itemFor(t, {}, 'plates')),
   },
   roadcraft: roadcraftSel.map((t) => itemFor(t, { kinds: t._kinds }, 'roadcraft')),
+  furniture: furnitureSel.map((t) => itemFor(t, {}, 'furniture')),
   ground: groundSel.map((t) => itemFor(t, { theme: t._theme }, 'ground')),
   camera: cameraSel.map((t) => itemFor(t, { primaryStop: t._stop, stops: t._stops }, 'camera')),
 };
@@ -1237,6 +1339,7 @@ const atlas = {
         countries: new Set([...signsSel, ...languageSel, ...platesSel].map((t) => t.slug)).size,
       },
       roadcraft: { count: tabsData.roadcraft.length, countries: countCountries(roadcraftSel) },
+      furniture: { count: tabsData.furniture.length, countries: countCountries(furnitureSel) },
       ground: {
         count: tabsData.ground.length,
         countries: countCountries(groundSel),
@@ -1286,6 +1389,7 @@ const manifest = {
     language: tabsData.signage.language.length,
     plates: tabsData.signage.plates.length,
     roadcraft: tabsData.roadcraft.length,
+    furniture: tabsData.furniture.length,
     ground: tabsData.ground.length,
     camera: tabsData.camera.length,
   },

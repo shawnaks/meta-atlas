@@ -1,6 +1,6 @@
 # Meta Atlas
 
-An interactive field guide to GeoGuessr metas, re-cut from [Plonk It](https://www.plonkit.net/guide)'s country guides by **clue type**, with a player-level lens, a cross-meta quiz, full sign-type subpages with photo-pin maps, a picture-led licence-plate key and plate wall, interactive dichotomous keys, and a complete 26-section [GeoHints](https://geohints.com/) library.
+An interactive field guide to GeoGuessr metas, re-cut from [Plonk It](https://www.plonkit.net/guide)'s country guides by **clue type**, with a player-level lens, a cross-meta quiz, 13 sign-type subpages with photo-pin maps and full GeoHints sign photo walls, a picture-led licence-plate key and plate wall, highway and road-numbering systems, traffic lights, bus stops, street furniture, interactive dichotomous keys, and a complete 26-section [GeoHints](https://geohints.com/) library.
 
 Live site (GitHub Pages): **https://shawnaks.github.io/meta-atlas/**
 
@@ -28,9 +28,9 @@ The header has a **Player level** dropdown with three cumulative cuts. Every fie
 
 | Level | What it shows | Clues in the cut |
 |---|---|---|
-| **New / Beginner** | Starter clues only: sun/driving side guidance, stop & yield signs, iconic national posts, basic camera generations. Basecamp shows a 3-step starter path; the Field Manual opens on the sun question. | 120 |
-| **Intermediate** | Starter basics plus country-level metas — all the national bollards, poles, all 568 road signs, plates, road paint, guardrails, landscapes and camera/car metas. | 1,235 |
-| **Advanced** | Everything, with deep regional / sub-national cuts sorted first and badged **Deep cut**; the quiz leads with deep cuts. | 1,517 |
+| **New / Beginner** | Starter clues only: sun/driving side guidance, stop & yield signs, iconic national posts, basic camera generations. Basecamp shows a 3-step starter path; the Field Manual opens on the sun question. | 125 |
+| **Intermediate** | Starter basics plus country-level metas — all the national bollards, poles, road signs (including road numbering, traffic lights and bus stops), plates, road paint, guardrails, street furniture, landscapes and camera/car metas. | 1,461 |
+| **Advanced** | Everything, with deep regional / sub-national cuts sorted first and badged **Deep cut**; the quiz leads with deep cuts. | 1,810 |
 
 Every clue in `atlas.json` carries a `level` tier (1 Starter, 2 Core, 3 Deep). The classifier lives in `scripts/classify.mjs`.
 
@@ -41,16 +41,16 @@ Every clue in `atlas.json` carries a `level` tier (1 Starter, 2 Core, 3 Deep). T
 | **Basecamp** | Cover and way in | A dark specimen-board hero, level-specific path, six field-tab tiles (counts follow the level), four secondary entries (Quiz, GeoHints, Country Atlas, Field Manual) and recent guides |
 | **Bollards** | Map-first study + quiz + nuance lab | 135 clues / 79 countries. Clickable pins and country polygons (map view never moves on click), country panel with variants, shelf, **dichotomous key**, four curated lookalike pairs with zoomed detail plates, and a level-aware "Quiz me" mode |
 | **Poles** | Filterable photo wall | 181 clues / 94 countries. Clickable mini map (pins + shaded countries, no zoom jump), material/detail chips, region chips, search, pagination and side-by-side compare |
-| **Signage** | Catalogue shelves + sign-type subpages | 757 clues / 121 countries across Road signs (568), Words & script (82) and Licence plates (107). Road signs carry a **sign-type nav** of 11 types (Stop signs, Yield & give way, Chevrons, Crossings, Warnings, Speed limits, Directional & towns, Route & km markers, Street signs, Signposts & backs, Other signs); each opens its own subpage (`#signage/signs/crossings`) with a world map of **photo pins** showing the actual sign, specimen panel and gallery. The plates shelf has a **picture-led licence-plate key** and a **plate wall** grouping all 299 GeoHints plate cards (321 pictures) into 13 visual families |
-| **Roadcraft** | Driving-side map + guardrails | 240 clues / 107 countries. Countries coloured by driving side; clickable pins and polygons without zooming; side filters keep the view; deep links `#roadcraft/left` and `#roadcraft/right`. A **Guardrails** subsection (`#roadcraft/guardrails`, 89 clues / 50 countries) maps one photo pin per country with a specimen panel and searchable gallery |
+| **Signage** | Catalogue shelves + 13 sign-type subpages | 899 clues / 122 countries across Road signs (710), Words & script (82) and Licence plates (107). Road signs carry a **sign-type nav** of 13 types (Stop signs, Yield & give way, Chevrons, Crossings, Warnings, Speed limits, Directional & towns, Road numbering, Traffic lights, Street signs, Signposts & backs, Bus & tram stops, Other signs); each opens its own subpage (`#signage/signs/crossings`) with a world map of **photo pins** showing the actual sign, specimen panel, gallery, and a **GeoHints sign photo wall** — every photo GeoHints has for that type, grouped by country with continent chips, country picker, search and lightbox (7,428 photos across 18 GeoHints sign sheets; stop signs alone = 352 photos from 122 countries). The plates shelf has a **picture-led licence-plate key** and a **plate wall** grouping all 299 GeoHints plate cards (321 pictures) into 13 visual families |
+| **Roadcraft** | Driving-side map, guardrails + street furniture | 240 clues / 107 countries, plus a 151-clue street-furniture set. Countries coloured by driving side; clickable pins and polygons without zooming; side filters keep the view; deep links `#roadcraft/left` and `#roadcraft/right`. A **Guardrails** subsection (`#roadcraft/guardrails`, 89 clues / 50 countries) and a **Street furniture** subsection (`#roadcraft/furniture`, 151 clues / 58 countries: street lamps, fire hydrants, painted kerbs, roof water tanks, satellite dishes, mailboxes, fences and rock walls) each map one photo pin per country with a specimen panel and searchable gallery |
 | **Ground Truth** | Theme-led photo mosaic | 78 clues / 50 countries (landscape, architecture, vegetation). Clickable pins and polygons isolate a country without moving the map; deep links like `#ground/architecture` |
 | **Camera & Coverage** | Camera timeline + key | 126 clues / 75 countries across Gen 2, Gen 3, Gen 4, Smallcam, Lowcam, Car meta and Ari & unofficial. Includes a **camera-generation dichotomous key** whose results jump to the matching stop; deep links like `#camera/car` |
-| **Quiz** | Cross-meta quiz | General meta (mixed across all families, cycling types so none dominates) or any of 8 specific types: Bollards, Poles, Road signs, Words & script, Licence plates, Roadcraft, Ground, Camera. Four choices per clue, reveal with the full tip, streak tracking; the pool follows the player level |
+| **Quiz** | Cross-meta quiz | General meta (mixed across all families, cycling types so none dominates) or any of 8 specific types: Bollards, Poles, Road signs, Words & script, Licence plates, Roadcraft (road lines, guardrails and street furniture), Ground, Camera. Four choices per clue, reveal with the full tip, streak tracking; the pool follows the player level |
 | **Country Atlas** | The whole guide library on one map | 136 location guides, continent map with clickable polygons and pins that don't move the view, country sheet with level-matched key tells, searchable/sortable directory and four library pages |
-| **GeoHints** | Complete 26-section meta library | The GeoHints index: 11 sections link into Meta Atlas deep-dives with sample galleries (licence plates opens the Signage key and wall); 15 are local, searchable copies of the GeoHints sheets (2,449 entries, 1,774 entry images) including Companies, Currencies, Domains, Flags, Follow Cars, Google Vehicles, House Numbers, Phone Numbers, Post Boxes, Rifts, Sidewalks, Snow, Street Suffix, Traffic Lights and Years. The cached plate sheet adds 299 cards / 321 pictures to the Signage plate wall |
+| **GeoHints** | Complete 26-section meta library | The GeoHints index: 11 sections link into Meta Atlas deep-dives with sample galleries (licence plates opens the Signage key and wall); 15 are local, searchable copies of the GeoHints sheets (2,449 entries, 1,774 entry images) including Companies, Currencies, Domains, Flags, Follow Cars, Google Vehicles, House Numbers, Phone Numbers, Post Boxes, Rifts, Sidewalks, Snow, Street Suffix, Traffic Lights and Years. The cached plate sheet adds 299 cards / 321 pictures to the Signage plate wall, and the 17 GeoHints sign sheets (7,251 sign photos; 177 more traffic-light photos come from the Traffic Lights sheet) power the sign-type photo walls |
 | **Field Manual** | The beginner's guide, distilled | Six-question round checklist with level-specific guidance, cockpit/hotkey reference, practice habits and an 18-term glossary |
 
-Deep links work throughout, for example `#bollards`, `#atlas/japan`, `#quiz`, `#signage/plates`, `#signage/signs/crossings`, `#roadcraft/guardrails`, `#camera/lowcam`, `#geohints/flags`, `#geohints/googleVehicles`.
+Deep links work throughout, for example `#bollards`, `#atlas/japan`, `#quiz`, `#signage/plates`, `#signage/signs/crossings`, `#signage/signs/road-numbers`, `#signage/signs/traffic-lights`, `#roadcraft/guardrails`, `#roadcraft/furniture`, `#camera/lowcam`, `#geohints/flags`, `#geohints/googleVehicles`.
 
 ## Dichotomous keys
 
@@ -63,15 +63,18 @@ Three interactive keys walk down numbered couplets and build a visible path; res
 ## Content in numbers
 
 - **140** Plonk It guide pages read; **5,304** individual tips parsed; **136** location guides + **4** library pages
-- **1,517** Plonk It clue placements:
-  - 135 bollards (79 countries) · 181 poles (94) · 757 signage (568 signs, 82 language, 107 plates; 121 countries)
-  - 240 roadcraft (107; 152 road-line clues, 89 guardrail clues in 50 countries) · 78 ground (30 landscape, 24 architecture, 24 vegetation; 50) · 126 camera (75)
-- **Sign types (all 568 signs selected, not capped per country):** 114 street signs · 99 other signs · 90 signposts & backs · 67 directional & towns · 60 chevrons · 57 route & km markers · 35 crossings (pedestrian + railway) · 17 stop · 15 speed limits · 9 warnings · 5 yield
-- **Tier split:** 120 Starter · 1,115 Core · 282 Deep
-- **GeoHints:** 26 sections; 15 library sheets with **2,449 entries** and **1,774 entry images**, plus the cached **licence-plate sheet** (299 cards, 321 plate pictures) that feeds the Signage plate wall; 26 section covers
-- **Local images:** 3,959 WebP/asset files (about 148 MB): 1,670 clue images, 139 covers, 21 manual images, 8 nuance detail plates, 2,121 GeoHints images (2,095 entries + 26 covers)
+- **1,810** Plonk It clue placements (1,764 unique clues):
+  - 135 bollards (79 countries) · 181 poles (94) · 899 signage (710 signs, 82 language, 107 plates; 122 countries)
+  - 240 roadcraft (107; 152 road-line clues, 89 guardrail clues in 50 countries) · 151 street furniture (58) · 78 ground (30 landscape, 24 architecture, 24 vegetation; 50) · 126 camera (75)
+- **Sign types (all 710 signs selected, not capped per country):** 125 street signs · 115 road numbering · 112 other signs · 91 signposts & backs · 61 chevrons · 55 directional & towns · 42 crossings (pedestrian + railway) · 40 bus & tram stops · 18 stop · 16 speed limits · 15 traffic lights · 11 warnings · 9 yield
+- **Street furniture (151 clues / 58 countries):** street lamps and lamp posts (the largest group), fire hydrants, painted kerbs, roof water tanks, satellite dishes, mailboxes, fences (timber, metal, tree, cacti) and rock / retaining walls. 122 clues in 53 countries are Intermediate, 29 are Advanced regional cuts.
+- **Tier split:** 125 Starter · 1,336 Core · 349 Deep
+- **GeoHints:** 26 sections; 15 library sheets with **2,449 entries** and **1,774 entry images**; the cached **licence-plate sheet** (299 cards, 321 plate pictures) feeding the Signage plate wall; **18 sign sheets** with **7,428 sign photos** (7,251 from the 17 sign subpages + 177 traffic-light photos) feeding the sign-type photo walls — stop signs alone have 352 photos from 122 countries; 26 section covers
+- **Local images:** 11,475 WebP/asset files (about 225 MB): 1,935 clue images, 139 covers, 21 manual images, 8 nuance detail plates and 9,372 GeoHints images (2,095 library entries + 7,251 sign-wall photos + 26 covers)
 
-Plonk It only tags about a quarter of its tips with clue categories, so untagged guides are classified with keyword/scoring rules; sign types, plate families, material traits, camera stops, levels and GeoHints groupings are **reading aids**, not official categories. The original guide text is always shown in full. Sign coverage comes from a coverage audit of 569 sign candidates across 103 countries: every candidate is now kept (568; one non-sign image dropped), which recovers 39 pedestrian/crossing clues and hundreds of other signs a top-2-per-country cap was dropping. Guardrails likewise keep all 89 candidates.
+Plonk It only tags about a quarter of its tips with clue categories, so untagged guides are classified with keyword/scoring rules; sign types (including highway / road numbering, traffic lights and bus & tram stops), street furniture, plate families, material traits, camera stops, levels and GeoHints groupings are **reading aids**, not official categories. The original guide text is always shown in full.
+
+Sign coverage comes from two audits. The first found that a top-2-per-country cap was dropping hundreds of sign tips (569 candidates, only 187 kept); the second found that the selector itself missed numbering, stop and road-furniture tips — rules excluded any tip mentioning “script”, required a filename match, or ignored numbering vocabulary such as “MR roads”, “D-roads”, “R-roads”, “state highway numbers”, “road shields” and “first digit”. The current selector keeps **710 signs across 108 countries** (including Eswatini’s MR roads, Japan’s prefecture shields, Thailand’s stop signs and the US state highway shields), 9 yield signs (Australia / New Zealand give-way, Belgium priority signs) and 18 stop signs. Guardrails keep all 89 candidates; street furniture keeps 151 curated candidates. GeoHints’ community sign sheets fill the remaining gallery gap: the GeoHints stop sheet alone holds 352 stop-sign photos from 122 countries.
 
 ## Source and attribution
 
@@ -89,9 +92,10 @@ src/
   App.jsx                     Hash-routed tab shell + player-level state
   tabs/                       Basecamp, Bollards, Poles, Signage, Roadcraft,
                               Ground, Camera, Quiz, Atlas, GeoHints, Manual
-  components/                 Header, WorldMap, ClueMapBoard, PlateFinder, SpecimenDrawer,
-                              DichotomousKey, LevelBar, ChapterHead, RichText, TabIcon, Footer
-  data/                       atlas.json, geohints.json, bollardNuances.js,
+  components/                 Header, WorldMap, ClueMapBoard, SignLibraryWall, PlateFinder,
+                              SpecimenDrawer, DichotomousKey, LevelBar, ChapterHead, RichText,
+                              TabIcon, Footer
+  data/                       atlas.json, geohints.json, signLibrary.json, bollardNuances.js,
                               dichotomousKeys.js, plateFamilies.js, geohintsIndex.js
   lib/                        levels.js, featureMap.js, signTypes.js
 scripts/
@@ -113,15 +117,15 @@ With the dev server on port 5173 (`npm run dev`):
 npm run qa
 ```
 
-Drives Chrome through every tab: level switching and persistence across all tabs, quiz categories and deep-cut ordering, map zoom preservation on pin and polygon clicks, clickable country polygons, the 11 sign-type subpages with photo pins and galleries, the visual plate key and plate wall, the guardrails subsection, the nuance lab, all three dichotomous keys, 26 GeoHints sections and deep links, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **182/182** with zero console errors.
+Drives Chrome through every tab: level switching and persistence across all tabs, quiz categories and deep-cut ordering, map zoom preservation on pin and polygon clicks, clickable country polygons, the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the visual plate key and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three dichotomous keys, 26 GeoHints sections and deep links, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **202/202** with zero console errors.
 
 ## Rebuilding data (optional)
 
 Generated JSON is checked in; you do not need to rebuild it to run or build the site.
 
 - `npm run atlas:data` — re-parses the cached Plonk It scrape at `C:/Users/shawn/AppData/Local/Temp/opencode/plonkit` (override with `PLONK_CACHE`), re-applies clue selection + level tiers + sign subtypes and re-converts images.
-- `node scripts/fetch-geohints.mjs` — caches GeoHints meta pages (via r.jina.ai HTML) and cover images at `C:/Users/shawn/AppData/Local/Temp/opencode/geohints` (override with `GEOHINTS_CACHE`). Subcategory pages (`companies/*`, `googleVehicles/*`) are cached alongside them.
-- `node scripts/build-geohints.mjs` — parses the GeoHints cache (including the licence-plate sheet, whose cards can hold several labelled plate photos), downloads entry images (falling back to images.weserv.nl when the CDN blocks a folder), converts them to WebP and writes `src/data/geohints.json`.
+- `node scripts/fetch-geohints.mjs` — caches GeoHints meta pages (via r.jina.ai HTML) and cover images at `C:/Users/shawn/AppData/Local/Temp/opencode/geohints` (override with `GEOHINTS_CACHE`). Subcategory pages (`companies/*`, `googleVehicles/*`, `signs/*`) are cached alongside them.
+- `node scripts/build-geohints.mjs` — parses the GeoHints cache (including the licence-plate sheet, whose cards can hold several labelled plate photos, and the 17 sign subpages), downloads entry images (falling back to images.weserv.nl when the CDN blocks a folder), converts them to WebP and writes `src/data/geohints.json` + `src/data/signLibrary.json` plus `public/images/geohints/signs/`. New sign images are skipped once cached; 7,251 sign photos take a few minutes on a cold cache.
 - `node scripts/make-nuance-plates.mjs` — regenerates the eight detail plates in `public/images/details/`.
 
 ## Deploying

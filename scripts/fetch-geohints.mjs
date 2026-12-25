@@ -105,6 +105,24 @@ const EXTRA = [
   'googleVehicles/others',
   'googleVehicles/snowmobiles',
   'googleVehicles/trains',
+  // GeoHints sign subpages: full photo galleries shown under each sign-type subpage.
+  'signs/stop',
+  'signs/yield',
+  'signs/chevrons',
+  'signs/pedestrian',
+  'signs/railwayCrossing',
+  'signs/animalWarning',
+  'signs/roadNumbering',
+  'signs/directions',
+  'signs/speed',
+  'signs/streetNames',
+  'signs/backOfSigns',
+  'signs/signPosts',
+  'signs/citySigns',
+  'signs/river',
+  'signs/busStop',
+  'signs/tramStop',
+  'signs/tramSpeed',
 ];
 if (!only.length) {
   for (const sub of EXTRA) {

@@ -17,11 +17,14 @@ const PIN_COLORS = { left: '#1740D6', right: '#C88900' };
 const KIND_LABELS = {
   line: 'Road lines',
   rail: 'Guardrail',
+  furniture: 'Street furniture',
 };
 
 export default function Roadcraft({ atlas = atlasData, level = 'intermediate', target = null }) {
   const allItems = atlas.tabs.roadcraft;
+  const allFurn = atlas.tabs.furniture || [];
   const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const furnItems = useMemo(() => byLevel(allFurn, level), [allFurn, level]);
   const railItems = useMemo(() => items.filter((i) => i.kinds.includes('rail')), [items]);
   const guidesBySlug = useMemo(() => new Map(atlas.guides.map((g) => [g.slug, g])), [atlas.guides]);
 
@@ -70,7 +73,13 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const stageRef = useRef(null);
   const isGuardrails = target === 'guardrails';
-  const [railDrawer, setRailDrawer] = useState(null);
+  const isFurniture = target === 'furniture';
+  const [subDrawer, setSubDrawer] = useState(null);
+  useEffect(() => {
+    setSubDrawer(null);
+  }, [target]);
+  const furnCountries = useMemo(() => new Set(furnItems.map((i) => i.slug)).size, [furnItems]);
+  const railCountries = useMemo(() => new Set(railItems.map((i) => i.slug)).size, [railItems]);
 
   const visibleGroups = useMemo(
     () => (sideFilter === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === sideFilter)),
@@ -179,37 +188,56 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
         accent="var(--yellow)"
         deck={
           <>
-            Which side drives, how the paint is dashed, and which guardrail keeps watch. Read the road itself: the lines,
-            the pavement, the barriers and the handedness of a country.
+            Which side drives, how the paint is dashed, which guardrail keeps watch and what the street lamps are made
+            of. Read the road itself: the lines, the pavement, the barriers, the roadside furniture and the handedness of
+            a country.
           </>
         }
         stats={
           isGuardrails
             ? [
                 { value: railItems.length, label: 'guardrail clues' },
-                { value: new Set(railItems.map((i) => i.slug)).size, label: 'countries' },
+                { value: railCountries, label: 'countries' },
                 { value: items.length, label: 'road clues in cut' },
               ]
-            : [
-                { value: items.length, label: 'road clues' },
-                { value: sortedGroups.length, label: 'countries' },
-                { value: leftCount, label: 'drive on the left' },
-                { value: rightCount, label: 'drive on the right' },
-              ]
+            : isFurniture
+              ? [
+                  { value: furnItems.length, label: 'furniture clues' },
+                  { value: furnCountries, label: 'countries' },
+                  { value: allItems.length + allFurn.length, label: 'roadcraft clues total' },
+                ]
+              : [
+                  { value: items.length, label: 'road clues' },
+                  { value: sortedGroups.length, label: 'countries' },
+                  { value: leftCount, label: 'drive on the left' },
+                  { value: rightCount, label: 'drive on the right' },
+                ]
         }
       >
-        <LevelBar level={level} count={items.length} total={allItems.length} noun="road clues" />
+        {isFurniture ? (
+          <LevelBar level={level} count={furnItems.length} total={allFurn.length} noun="street furniture clues" />
+        ) : (
+          <LevelBar level={level} count={items.length} total={allItems.length} noun="road clues" />
+        )}
       </ChapterHead>
 
       <section className="roadcraft-section" ref={stageRef}>
         <div className="shell">
           <nav className="rc-subnav" aria-label="Roadcraft sections">
-            <a href="#roadcraft" className={!isGuardrails ? 'is-on' : ''} aria-current={!isGuardrails ? 'page' : undefined}>
+            <a
+              href="#roadcraft"
+              className={!isGuardrails && !isFurniture ? 'is-on' : ''}
+              aria-current={!isGuardrails && !isFurniture ? 'page' : undefined}
+            >
               Driving side &amp; road lines
             </a>
             <a href="#roadcraft/guardrails" className={isGuardrails ? 'is-on' : ''} aria-current={isGuardrails ? 'page' : undefined}>
               Guardrails
               <span>{railItems.length}</span>
+            </a>
+            <a href="#roadcraft/furniture" className={isFurniture ? 'is-on' : ''} aria-current={isFurniture ? 'page' : undefined}>
+              Street furniture
+              <span>{furnItems.length}</span>
             </a>
           </nav>
 
@@ -224,10 +252,11 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 </p>
                 <p className="stype-meta mono">
                   {railItems.length} guardrail {railItems.length === 1 ? 'clue' : 'clues'} <span>/</span>{' '}
-                  {new Set(railItems.map((i) => i.slug)).size} {new Set(railItems.map((i) => i.slug)).size === 1 ? 'country' : 'countries'} in the {level} cut
+                  {railCountries} {railCountries === 1 ? 'country' : 'countries'} in the {level} cut
                 </p>
               </header>
               <ClueMapBoard
+                key="guardrails"
                 items={railItems}
                 guides={atlas.guides}
                 mapLabel="Guardrail map"
@@ -237,7 +266,35 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 searchPlaceholder="Search guardrails…"
                 emptyTitle="No guardrail clues in this cut"
                 emptyBody="Switch player level in the header to add more guardrail clues."
-                onOpen={setRailDrawer}
+                onOpen={setSubDrawer}
+              />
+            </div>
+          ) : isFurniture ? (
+            <div className="rc-furniture">
+              <header className="stype-head">
+                <h2>Street furniture.</h2>
+                <p className="stype-blurb">
+                  Street lamps, fire hydrants, painted kerbs, roof water tanks, fences and rock walls. The small roadside
+                  objects are some of the best regional and city clues in the game once you know the local design.
+                  Every street-furniture clue in the current cut is plotted with its own photo pin.
+                </p>
+                <p className="stype-meta mono">
+                  {furnItems.length} street-furniture {furnItems.length === 1 ? 'clue' : 'clues'} <span>/</span>{' '}
+                  {furnCountries} {furnCountries === 1 ? 'country' : 'countries'} in the {level} cut
+                </p>
+              </header>
+              <ClueMapBoard
+                key="furniture"
+                items={furnItems}
+                guides={atlas.guides}
+                mapLabel="Street furniture map"
+                mapAria="World map of countries with street furniture clues; photo pins show actual street lamp, hydrant, kerb, water tank, fence and wall images"
+                panelLabel="Street furniture"
+                galleryTitle="All street furniture clues"
+                searchPlaceholder="Search lamps, hydrants, kerbs, water tanks, fences…"
+                emptyTitle="No street-furniture clues in this cut"
+                emptyBody="Switch player level in the header to add more street furniture clues."
+                onOpen={setSubDrawer}
               />
             </div>
           ) : (
@@ -391,15 +448,19 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
           </div>
 
           <p className="tab-credit">
-            Road-line and guardrail clues from Plonk It’s public country guides. Driving side is drawn from the guides
-            and the beginner’s guide driving-direction map. Right-hand traffic is the default for guides not shown in
-            colour.
+            Road-line, guardrail and street-furniture clues from Plonk It’s public country guides. Driving side is drawn
+            from the guides and the beginner’s guide driving-direction map. Right-hand traffic is the default for guides
+            not shown in colour.
           </p>
             </>
           )}
         </div>
       </section>
-      <SpecimenDrawer item={railDrawer} onClose={() => setRailDrawer(null)} label="Guardrail clue" />
+      <SpecimenDrawer
+        item={subDrawer}
+        onClose={() => setSubDrawer(null)}
+        label={isFurniture ? 'Street furniture clue' : 'Guardrail clue'}
+      />
     </div>
   );
 }

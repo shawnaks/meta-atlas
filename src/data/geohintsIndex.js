@@ -198,7 +198,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Signs',
     kind: 'dive',
     cover: 'images/geohints/covers/signs.webp',
-    blurb: 'Stops, yields, chevrons, crossings, street signs and more — full Plonk It sign coverage split into 11 sign-type subpages with photo-pin maps.',
+    blurb: 'Stops, yields, chevrons, crossings, speed limits, street signs, road numbering, traffic lights and bus stops — 710 Plonk It clues across 13 sign-type subpages, each backed by the full GeoHints sign photo library (7,250+ photos).',
     links: [
       { href: '#signage/signs', label: 'Open Road signs by type' },
       { href: '#signage', label: 'All Signage shelves' },

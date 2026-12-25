@@ -1,0 +1,275 @@
+/* =========================================================
+   SignLibraryWall — full GeoHints photo wall per sign type
+   ========================================================= */
+
+.signlib {
+  margin-top: clamp(22px, 3vw, 34px);
+  padding: clamp(16px, 2vw, 24px);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.signlib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 14px;
+}
+
+.signlib-kicker {
+  margin-bottom: 6px;
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.signlib-head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 3.1vw, 2.9rem);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.signlib-copy {
+  max-width: 68ch;
+  margin-top: 7px;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.signlib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.signlib-continents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.signlib-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+.signlib-select span {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.signlib-select select {
+  max-width: 220px;
+  padding: 5px 6px 4px;
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.signlib-resultbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 12px;
+}
+
+.signlib-result {
+  color: var(--ink-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.signlib-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.signlib-card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s ease;
+}
+
+.signlib-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -22px rgba(7, 12, 9, 0.55);
+}
+
+.signlib-imgbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 96px;
+  padding: 7px;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  background: #fff;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.signlib-imgbtn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.signlib-card:hover .signlib-imgbtn img {
+  transform: scale(1.05);
+}
+
+.signlib-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 6px 7px 7px;
+  min-height: 34px;
+}
+
+.signlib-country {
+  flex: 1 1 100%;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.signlib-tag {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.signlib-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.signlib-link:hover {
+  text-decoration: underline;
+}
+
+.signlib-loading {
+  padding: 20px 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.signlib-empty {
+  margin-top: 4px;
+  padding-block: 26px 20px;
+}
+
+.signlib-credit {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.55;
+}
+
+@media (max-width: 1180px) {
+  .signlib-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .signlib-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .signlib-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .signlib-head .plate-search {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+  .signlib-select {
+    flex: 1 1 100%;
+  }
+  .signlib-select select {
+    flex: 1;
+    max-width: none;
+  }
+  .signlib-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .signlib-imgbtn {
+    height: 86px;
+  }
+}

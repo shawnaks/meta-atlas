@@ -5,6 +5,7 @@ import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import ClueMapBoard from '../components/ClueMapBoard.jsx';
+import SignLibraryWall from '../components/SignLibraryWall.jsx';
 import PlateFinder from '../components/PlateFinder.jsx';
 import { byLevel } from '../lib/levels.js';
 import { SIGN_TYPES, SIGN_TYPE_IDS, SIGN_TYPE_BY_ID, SIGN_TYPE_LABELS } from '../lib/signTypes.js';
@@ -14,7 +15,7 @@ const TYPES = [
     id: 'signs',
     label: 'Road signs',
     short: 'Signs',
-    copy: 'Stops, chevrons, crossings, street signs and sign backs: the shape-and-colour system of a country. Open a sign type for its map and full image gallery.',
+    copy: 'Stops, chevrons, crossings, street signs, road numbering, traffic lights, bus stops and sign backs: the shape-and-colour system of a country. Open a sign type for its photo-pin map, Plonk It clues and the full GeoHints photo wall for that type.',
     drawerLabel: 'Sign clue',
   },
   {
@@ -261,6 +262,8 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
                 emptyBody="Switch player level in the header to add more clues, or choose another sign type above."
                 onOpen={setDrawerItem}
               />
+
+              <SignLibraryWall key={`signlib-${activeSub.id}`} subs={activeSub.gh || []} label={activeSub.label} />
             </>
           ) : (
             <>
@@ -405,7 +408,8 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
 
           <p className="tab-credit">
             Sign, language and plate clues from Plonk It’s public country guides. Open any specimen to see the full tip
-            and its source location.
+            and its source location. Sign-type subpages also show the GeoHints sign photo library for that type
+            (geohints.com), stored locally.
           </p>
         </div>
       </section>

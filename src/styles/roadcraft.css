@@ -584,6 +584,7 @@
   color: var(--ink);
 }
 
-.rc-guardrails .stype-head {
+.rc-guardrails .stype-head,
+.rc-furniture .stype-head {
   margin-top: 0;
 }

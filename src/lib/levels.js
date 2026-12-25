@@ -60,7 +60,7 @@ export function levelTabStats(atlas, level) {
   const signs = keep(atlas.tabs.signage.signs);
   const language = keep(atlas.tabs.signage.language);
   const plates = keep(atlas.tabs.signage.plates);
-  const roadcraft = keep(atlas.tabs.roadcraft);
+  const roadcraft = [...keep(atlas.tabs.roadcraft), ...keep(atlas.tabs.furniture)];
   const ground = keep(atlas.tabs.ground);
   const camera = keep(atlas.tabs.camera);
   const signageAll = [...signs, ...language, ...plates];
