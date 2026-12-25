@@ -122,7 +122,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'License Plates',
     kind: 'dive',
     cover: 'images/geohints/covers/licensePlates.webp',
-    blurb: 'Plate shape, colour, strips and fonts — with an interactive licence-plate key.',
+    blurb: 'Plate shape, colour, strips and fonts — with a picture-led licence-plate key and a visual plate wall grouped by look.',
     links: [
       { href: '#signage/plates', label: 'Open Licence plates' },
       { href: '#signage', label: 'All Signage shelves' },
@@ -198,7 +198,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Signs',
     kind: 'dive',
     cover: 'images/geohints/covers/signs.webp',
-    blurb: 'Stops, yields, chevrons, directions, road numbers, street names and more — split into 8 sign subtypes.',
+    blurb: 'Stops, yields, chevrons, crossings, street signs and more — full Plonk It sign coverage split into 11 sign-type subpages with photo-pin maps.',
     links: [
       { href: '#signage/signs', label: 'Open Road signs by type' },
       { href: '#signage', label: 'All Signage shelves' },

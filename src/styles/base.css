@@ -1553,3 +1553,30 @@ ol {
 .rc-clue-kinds .deep-tag {
   border-color: var(--ink);
 }
+
+
+/* image pins (photo markers on clue maps) */
+.wmap-pin-img {
+  pointer-events: none;
+}
+.wmap-pin-imgring {
+  fill: var(--pin-ring);
+  stroke: var(--pin-ring);
+  stroke-width: 2;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+.wmap-pin-imgactive {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.6;
+  pointer-events: none;
+}
+.wmap-pin:hover .wmap-pin-imgring,
+.wmap-pin:focus-visible .wmap-pin-imgring {
+  fill: var(--lime);
+  stroke: var(--lime);
+}
+.wmap-pin:focus-visible .wmap-pin-hit {
+  stroke: var(--lime);
+  stroke-width: 2;
+}

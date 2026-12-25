@@ -504,6 +504,7 @@ const SIGN_FILE = /(^|[_-])(sign|signs|signpost|signposts|chevron|chevrons|shiel
 
 function signRelevant(t) {
   if (!t._guide.isLocation) return false;
+  if (t.slug === 'oman' && /^34\.png$/i.test(t._file)) return false; // bin stickers, not a road sign
   if (t.tags.includes('chevron/sign')) return true;
   if (t.tags.some((tag) => SIGN_OTHER_TAGS.includes(tag))) return false;
   const clean = t._clean;
@@ -527,7 +528,8 @@ function signScore(t) {
     (/\b(unique|exclusive|only|recogni[sz]able|distinct|different from)\b/i.test(t._clean) ? 16 : 0)
   );
 }
-const signsSel = pickByScore(signCandidates, signScore, { base: 2, cap: 2 });
+// Full sign coverage: keep every sign-relevant clue instead of capping per country.
+const signsSel = [...signCandidates].sort(orderForOutput);
 
 const LANG_STRICT_RE =
   /\b(languages?|alphabets?|scripts?|diacritics?|cyrillic|greek alphabet|hangul|katakana|hiragana|kanji|hanzi|devanagari|hebrew|word for|official language|spelling|special letters|latin script|latin alphabet|umlaut|acute accents?|cedilla|tilde|diaeresis|orthography)\b/i;
@@ -613,10 +615,8 @@ const roadcraftSel = [];
   for (const slug of railLineSlugs) {
     const lines = lineCandidates.filter((t) => t.slug === slug).sort((a, b) => lineScore(b) - lineScore(a));
     const rails = railCandidates.filter((t) => t.slug === slug).sort((a, b) => railScore(b) - railScore(a));
-    let picked = [...lines.slice(0, 2), ...rails.slice(0, 1)];
-    if (picked.length < 2) picked = [...lines.slice(0, 2), ...rails.slice(0, 2), ...rails.slice(2, 3)].slice(0, 2);
-    // cap at three, but never let a rail crowd out a second strong line
-    if (picked.length > 3) picked = picked.sort((a, b) => (a.tags.includes('roadline') ? lineScore(a) : railScore(a)) - (b.tags.includes('roadline') ? lineScore(b) : railScore(b))).slice(-3);
+    // top two line clues per country, plus every guardrail clue so the guardrail subsection is complete
+    const picked = [...new Set([...lines.slice(0, 2), ...rails])];
     for (const t of picked) {
       const kinds = [];
       if (t.tags.includes('roadline') || RX.roadlineText.test(t._clean) || RX.roadlineFile.test(t._file)) kinds.push('line');
@@ -858,6 +858,9 @@ for (const g of guides) {
 /* ------------------------------------------------------------------ */
 
 const countCountries = (arr) => new Set(arr.map((t) => t.slug)).size;
+const lineCountryCount = (arr) => countCountries(arr);
+const lineSelCount = () => roadcraftSel.filter((t) => (t._kinds || []).includes('line')).length;
+const railSelCount = () => roadcraftSel.filter((t) => (t._kinds || []).includes('rail')).length;
 const stats = {
   totalTips,
   totalSteps,
@@ -876,6 +879,7 @@ function countLanguages(arr) {
 }
 console.log('Guides:', guides.length, '| tips:', totalTips, '| steps:', totalSteps);
 console.log('Selection:', JSON.stringify(stats));
+console.log('AUDIT candidates', JSON.stringify({ bollards: [bollardCandidates.length, countCountries(bollardCandidates), bollardsSel.length], poles: [poleCandidates.length, countCountries(poleCandidates), polesSel.length], signs: [signCandidates.length, countCountries(signCandidates), signsSel.length], language: [languageCandidates.length, languageSel.length], plates: [plateCandidates.length, platesSel.length], lines: [lineCandidates.length, lineCountryCount(lineCandidates), lineSelCount()], rails: [railCandidates.length, countCountries(railCandidates), railSelCount()], ground: [landCandidates.length, archCandidates.length, vegCandidates.length, groundSel.length], camera: [cameraPool.length, cameraSel.length] }));
 console.log('Bollard noise dropped:', bollardNoise.length, bollardNoise.map((t) => `${t.slug}:${t.sourceImage?.split('/').pop()}`).join(', '));
 console.log('Camera stops:', Object.fromEntries(CAMERA_STOPS.map((s) => [s.id, cameraSel.filter((t) => t._stop === s.id).length])));
 console.log('Ground:', Object.fromEntries(Object.entries(groundByTheme).map(([k, v]) => [k, v.length])));

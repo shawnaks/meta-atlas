@@ -4,6 +4,8 @@ import atlasData from '../data/atlas.json';
 import ChapterHead from '../components/ChapterHead.jsx';
 import RichText from '../components/RichText.jsx';
 import WorldMap from '../components/WorldMap.jsx';
+import ClueMapBoard from '../components/ClueMapBoard.jsx';
+import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import LevelBar from '../components/LevelBar.jsx';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
@@ -20,6 +22,7 @@ const KIND_LABELS = {
 export default function Roadcraft({ atlas = atlasData, level = 'intermediate', target = null }) {
   const allItems = atlas.tabs.roadcraft;
   const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const railItems = useMemo(() => items.filter((i) => i.kinds.includes('rail')), [items]);
   const guidesBySlug = useMemo(() => new Map(atlas.guides.map((g) => [g.slug, g])), [atlas.guides]);
 
   const groups = useMemo(() => {
@@ -66,6 +69,8 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   })();
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const stageRef = useRef(null);
+  const isGuardrails = target === 'guardrails';
+  const [railDrawer, setRailDrawer] = useState(null);
 
   const visibleGroups = useMemo(
     () => (sideFilter === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === sideFilter)),
@@ -178,18 +183,65 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
             the pavement, the barriers and the handedness of a country.
           </>
         }
-        stats={[
-          { value: items.length, label: 'road clues' },
-          { value: sortedGroups.length, label: 'countries' },
-          { value: leftCount, label: 'drive on the left' },
-          { value: rightCount, label: 'drive on the right' },
-        ]}
+        stats={
+          isGuardrails
+            ? [
+                { value: railItems.length, label: 'guardrail clues' },
+                { value: new Set(railItems.map((i) => i.slug)).size, label: 'countries' },
+                { value: items.length, label: 'road clues in cut' },
+              ]
+            : [
+                { value: items.length, label: 'road clues' },
+                { value: sortedGroups.length, label: 'countries' },
+                { value: leftCount, label: 'drive on the left' },
+                { value: rightCount, label: 'drive on the right' },
+              ]
+        }
       >
         <LevelBar level={level} count={items.length} total={allItems.length} noun="road clues" />
       </ChapterHead>
 
       <section className="roadcraft-section" ref={stageRef}>
         <div className="shell">
+          <nav className="rc-subnav" aria-label="Roadcraft sections">
+            <a href="#roadcraft" className={!isGuardrails ? 'is-on' : ''} aria-current={!isGuardrails ? 'page' : undefined}>
+              Driving side &amp; road lines
+            </a>
+            <a href="#roadcraft/guardrails" className={isGuardrails ? 'is-on' : ''} aria-current={isGuardrails ? 'page' : undefined}>
+              Guardrails
+              <span>{railItems.length}</span>
+            </a>
+          </nav>
+
+          {isGuardrails ? (
+            <div className="rc-guardrails">
+              <header className="stype-head">
+                <h2>Guardrails.</h2>
+                <p className="stype-blurb">
+                  A-type or B-type, rounded or square, reflector colour, bolt pattern and how the barrier ends: guardrails
+                  are one of the most dependable roadside tells. Every guardrail clue in the current cut is plotted with
+                  its own photo pin.
+                </p>
+                <p className="stype-meta mono">
+                  {railItems.length} guardrail {railItems.length === 1 ? 'clue' : 'clues'} <span>/</span>{' '}
+                  {new Set(railItems.map((i) => i.slug)).size} {new Set(railItems.map((i) => i.slug)).size === 1 ? 'country' : 'countries'} in the {level} cut
+                </p>
+              </header>
+              <ClueMapBoard
+                items={railItems}
+                guides={atlas.guides}
+                mapLabel="Guardrail map"
+                mapAria="World map of countries with guardrail clues; photo pins show actual guardrail images"
+                panelLabel="Guardrail"
+                galleryTitle="All guardrail clues"
+                searchPlaceholder="Search guardrails…"
+                emptyTitle="No guardrail clues in this cut"
+                emptyBody="Switch player level in the header to add more guardrail clues."
+                onOpen={setRailDrawer}
+              />
+            </div>
+          ) : (
+            <>
           <div className="rc-stage-head">
             <h2>Which side of the road?</h2>
             <div className="side-toggle" role="group" aria-label="Filter by driving side">
@@ -343,8 +395,11 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
             and the beginner’s guide driving-direction map. Right-hand traffic is the default for guides not shown in
             colour.
           </p>
+            </>
+          )}
         </div>
       </section>
+      <SpecimenDrawer item={railDrawer} onClose={() => setRailDrawer(null)} label="Guardrail clue" />
     </div>
   );
 }

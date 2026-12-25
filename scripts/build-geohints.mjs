@@ -220,6 +220,44 @@ function parseYears() {
   });
 }
 
+function parseLicensePlates() {
+  return parse('licensePlates', () => {
+    const n = (s) => (s || '').replace(/[\u200b\u200c]/g, '').replace(/\s+/g, ' ').trim();
+    const sr = document.querySelector('#search-results');
+    const out = [];
+    let group = '';
+    for (const child of sr.children) {
+      if (child.matches('.text-center') && !child.querySelector('img') && !/flex/.test(child.className)) {
+        group = n(child.textContent);
+        continue;
+      }
+      const cards = [...child.children].filter((c) => /text-white/.test(c.className) && /text-md/.test(c.className));
+      for (const c of cards) {
+        const title = n(c.querySelector('.font-bold')?.textContent);
+        let variant = '';
+        let current = '';
+        const imgs = [];
+        for (const node of c.childNodes) {
+          if (node.nodeType === 3) {
+            const t = n(node.textContent);
+            if (t) current = t.replace(/:$/, '');
+          } else if (node.nodeType === 1) {
+            if (node.tagName === 'IMG') {
+              imgs.push({ label: current, src: node.getAttribute('src') });
+              current = '';
+            } else if (node.classList?.contains('font-thin')) {
+              const t = n(node.textContent);
+              if (t) variant = t;
+            }
+          }
+        }
+        if (title || imgs.length) out.push({ group, title, variant, imgs: imgs.filter((i) => i.src) });
+      }
+    }
+    return out;
+  });
+}
+
 /* ---------- image fetching ---------- */
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -418,12 +456,29 @@ const years = await parseYears();
 sections.years = { layout: 'years', byCountry: years.byCountry, byYear: years.byYear };
 console.log('years byCountry', years.byCountry.length, 'byYear', years.byYear.length);
 
+// Licence plates (GeoHints plate wall): every card can hold several labelled plate images.
+{
+  const raw = await parseLicensePlates();
+  const entries = [];
+  for (const r of raw) {
+    const id = nextId('licensePlates');
+    const images = r.imgs.map((im, ii) => {
+      const rel = `images/geohints/licensePlates/${id}-${ii}.webp`;
+      imageJobs.push({ url: im.src, rel, kind: 'plate' });
+      return { src: rel, label: im.label };
+    });
+    entries.push({ id, group: r.group, title: r.title, variant: r.variant, images, image: images[0]?.src || '' });
+  }
+  sections.licensePlates = { layout: 'plates', entries };
+  console.log('licensePlates entries', entries.length, 'images', entries.reduce((sum, e) => sum + e.images.length, 0));
+}
+
 /* ---------- download entry images + covers ---------- */
 
 console.log('image jobs', imageJobs.length);
 if (!NO_IMAGES) {
   await mapLimit(imageJobs, 8, async (job) => {
-    const opts = job.kind === 'flag' ? { width: 420, quality: 78 } : job.kind === 'logo' ? { width: 360, quality: 74 } : { width: 520, quality: 68 };
+    const opts = job.kind === 'flag' ? { width: 420, quality: 78 } : job.kind === 'logo' ? { width: 360, quality: 74 } : job.kind === 'plate' ? { width: 520, quality: 74 } : { width: 520, quality: 68 };
     return buildImage(job.url, job.rel, opts);
   });
 }

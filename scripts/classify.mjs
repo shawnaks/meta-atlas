@@ -361,7 +361,7 @@ export function classifyLevel(t, tab, extras = {}) {
 
   const starterRules = kind === 'signs' ? STARTER.signs : STARTER[kind];
   if (starterRules && starterRules.some(([s, re]) => s === slug && re.test(file))) return TIER.STARTER;
-  if (kind === 'signs' && signTypeFor(t) === 'stop-yield') return TIER.STARTER;
+  if (kind === 'signs' && ['stop', 'yield'].includes(signTypeFor(t))) return TIER.STARTER;
 
   const stop = extras.primaryStop || t._stop || '';
   if (DEEP_KEYS.has(key)) return TIER.DEEP;

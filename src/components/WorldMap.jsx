@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import worldTopo from 'world-atlas/countries-110m.json';
@@ -72,6 +72,8 @@ export default function WorldMap({
   compact = false,
 }) {
   const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+  const clipPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const IMG_R = 15;
   const [hoverPin, setHoverPin] = useState(null);
   const [hoverCountry, setHoverCountry] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -190,7 +192,8 @@ export default function WorldMap({
           sx: px * view.k + view.x,
           sy: py * view.k + view.y,
         };
-      });
+      })
+      .sort((a, b) => Number(Boolean(a.active)) - Number(Boolean(b.active)));
   }, [pins, view]);
 
   const hovered = hoverPin
@@ -274,6 +277,16 @@ export default function WorldMap({
           )}
         </g>
 
+        <defs>
+          {renderedPins
+            .filter((p) => p.image)
+            .map((p) => (
+              <clipPath key={p.id} id={`${clipPrefix}-${p.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`}>
+                <circle cx="0" cy="0" r={p.r || IMG_R} />
+              </clipPath>
+            ))}
+        </defs>
+
         <g className="wmap-pins">
           {renderedPins.map((p) => {
             const active = Boolean(p.active);
@@ -310,17 +323,38 @@ export default function WorldMap({
                 onFocus={() => setHoverPin(p.id)}
                 onBlur={() => setHoverPin((cur) => (cur === p.id ? null : cur))}
               >
-                <circle className="wmap-pin-hit" r="14" />
-                {active && <circle className="wmap-pin-pulse" r="13" />}
-                <circle
-                  className="wmap-pin-dot"
-                  r={active ? 6.5 : 5}
-                  style={p.color ? { fill: p.color } : undefined}
-                />
-                {p.count > 1 && !compact && (
-                  <text className="wmap-pin-count" y="2.8" textAnchor="middle">
-                    {p.count}
-                  </text>
+                {p.image ? (
+                  <>
+                    <circle className="wmap-pin-hit" r="22" />
+                    {active && <circle className="wmap-pin-pulse" r="22" />}
+                    <circle className="wmap-pin-imgring" r={(p.r || IMG_R) + 1.5} />
+                    <image
+                      className="wmap-pin-img"
+                      href={p.image}
+                      x={-(p.r || IMG_R)}
+                      y={-(p.r || IMG_R)}
+                      width={(p.r || IMG_R) * 2}
+                      height={(p.r || IMG_R) * 2}
+                      preserveAspectRatio="xMidYMid slice"
+                      clipPath={`url(#${clipPrefix}-${p.id.replace(/[^a-zA-Z0-9_-]/g, '_')})`}
+                    />
+                    {active && <circle className="wmap-pin-imgactive" r={(p.r || IMG_R) + 4.5} />}
+                  </>
+                ) : (
+                  <>
+                    <circle className="wmap-pin-hit" r="14" />
+                    {active && <circle className="wmap-pin-pulse" r="13" />}
+                    <circle
+                      className="wmap-pin-dot"
+                      r={active ? 6.5 : 5}
+                      style={p.color ? { fill: p.color } : undefined}
+                    />
+                    {p.count > 1 && !compact && (
+                      <text className="wmap-pin-count" y="2.8" textAnchor="middle">
+                        {p.count}
+                      </text>
+                    )}
+                  </>
                 )}
               </g>
             );

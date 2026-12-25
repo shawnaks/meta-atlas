@@ -1,0 +1,328 @@
+/* =========================================================
+   ClueMapBoard — photo-pin map + specimen panel + gallery
+   ========================================================= */
+
+.cmb {
+  display: grid;
+  gap: clamp(20px, 2.8vw, 34px);
+}
+
+.cmb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  gap: clamp(16px, 2vw, 26px);
+  align-items: start;
+}
+
+.cmb-mapcol {
+  min-width: 0;
+}
+
+.cmb-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--muted);
+}
+
+.cmb-map-head .mono:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cmb-map {
+  border: 1.5px solid var(--ink);
+}
+
+.cmb-maphint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding-top: 9px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cmb-maphint span + span::before {
+  content: '·';
+  margin-right: 14px;
+  color: var(--line-2);
+}
+
+.cmb-panel {
+  max-height: 640px;
+  box-shadow: 0 18px 38px -34px rgba(7, 12, 9, 0.5);
+}
+
+.cmb-figure-btn {
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cmb-figure-btn .bp-img {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.cmb-figure-btn:hover .bp-img {
+  transform: scale(1.02);
+}
+
+.cmb-key-pin {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #35b98a;
+}
+
+.cmb-key-fill {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--lime);
+}
+
+.cmb-gallery {
+  display: grid;
+  gap: 12px;
+}
+
+.cmb-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.cmb-gallery-head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.cmb-gallery-head p {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.cmb-search {
+  flex: 0 1 300px;
+  width: auto;
+  max-width: 320px;
+}
+
+.cmb-regions {
+  margin-bottom: 2px;
+}
+
+.cmb-regions .filter-chip {
+  padding: 6px 8px 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+}
+
+.cmb-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cmb-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  transition:
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s ease;
+}
+
+.cmb-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -24px rgba(7, 12, 9, 0.5);
+}
+
+.cmb-card-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmb-card-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1.5px solid var(--ink);
+  background: #f1f3ec;
+}
+
+.cmb-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.cmb-card:hover .cmb-card-media img {
+  transform: scale(1.03);
+}
+
+.cmb-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  width: 100%;
+  padding: 10px 12px 11px;
+}
+
+.cmb-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cmb-card-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  padding: 3px 5px 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.cmb-card-country {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cmb-card-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  line-height: 1.48;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.cmb-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cmb-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.cmb-card-cont {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cmb-empty {
+  margin-top: 8px;
+  color: var(--ink);
+}
+
+.cmb-none {
+  margin-top: 4px;
+}
+
+@media (max-width: 1020px) {
+  .cmb-grid {
+    grid-template-columns: 1fr;
+  }
+  .cmb-panel {
+    max-height: none;
+  }
+  .cmb-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .cmb-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  .cmb-maphint {
+    gap: 4px 8px;
+  }
+  .cmb-maphint span + span::before {
+    margin-right: 8px;
+  }
+  .cmb-map-head .mono:last-child {
+    display: none;
+  }
+  .cmb-mapcol .wmap {
+    width: calc(100% + var(--gutter));
+    margin-inline: calc(var(--gutter) * -0.5);
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+  .cmb-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
