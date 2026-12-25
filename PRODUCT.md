@@ -1,7 +1,7 @@
 # Meta Atlas
 
 ## What it is
-A local-first, interactive field atlas of GeoGuessr metas for players from beginner to advanced. It re-cuts the Plonk It country guides by clue family, adds a player-level lens, a cross-meta quiz, dichotomous keys, sign-type and licence-plate visual systems, highway/road numbering, traffic lights, bus stops, street furniture, and a complete 26-section GeoHints library.
+A local-first, interactive field atlas of GeoGuessr metas for players from beginner to advanced. It re-cuts the Plonk It country guides by clue family, adds a player-level lens, a cross-meta quiz, dichotomous key trees, sign-type and licence-plate visual systems, highway/road numbering, traffic lights, bus stops, street furniture, and a complete 26-section GeoHints library.
 
 ## Audience
 GeoGuessr players learning to recognise countries and regions from the clues in front of them. The header **Player level** dropdown switches the whole site between New / Beginner (starter clues only), Intermediate (country-level metas) and Advanced (everything, with deep region-guessing cuts sorted first and badged).

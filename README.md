@@ -1,6 +1,6 @@
 # Meta Atlas
 
-An interactive field guide to GeoGuessr metas, re-cut from [Plonk It](https://www.plonkit.net/guide)'s country guides by **clue type**, with a player-level lens, a cross-meta quiz, 13 sign-type subpages with photo-pin maps and full GeoHints sign photo walls, a picture-led licence-plate key and plate wall, highway and road-numbering systems, traffic lights, bus stops, street furniture, interactive dichotomous keys, and a complete 26-section [GeoHints](https://geohints.com/) library.
+An interactive field guide to GeoGuessr metas, re-cut from [Plonk It](https://www.plonkit.net/guide)'s country guides by **clue type**, with a player-level lens, a cross-meta quiz, 13 sign-type subpages with photo-pin maps and full GeoHints sign photo walls, a picture-led licence-plate key and plate wall, highway and road-numbering systems, traffic lights, bus stops, street furniture, interactive key trees, and a complete 26-section [GeoHints](https://geohints.com/) library.
 
 Live site (GitHub Pages): **https://shawnaks.github.io/meta-atlas/**
 
@@ -60,13 +60,13 @@ The Field Manual's glossary now also defines the field objects themselves (bolla
 
 Deep links work throughout, for example `#bollards`, `#atlas/japan`, `#quiz`, `#signage/plates`, `#signage/signs/crossings`, `#signage/signs/road-numbers`, `#signage/signs/traffic-lights`, `#roadcraft/guardrails`, `#roadcraft/furniture`, `#camera/lowcam`, `#geohints/flags`, `#geohints/googleVehicles`.
 
-## Dichotomous keys
+## Key trees (dichotomous keys)
 
-Three interactive keys walk down numbered couplets and build a visible path; results name the country/lookalike, list the tells, cross-link into the Atlas or the matching camera stop, and can step back or start over.
+Three interactive **tree diagrams** show the whole key at once instead of stepping through it like a quiz. Questions are boxes at the top of each branch (click one to fold or unfold its branches), branches are the statements in between, and outcomes are diamond leaves. Clicking a branch lights the route from the root and previews the next question, with shortcut chips to every outcome below it; clicking an outcome lights its full path and opens a result card with the branch breadcrumb, example pictures, tells and a cross-link. **Collapse all** folds the tree to the root question so you can explore it one branch at a time; **Expand all** restores the full tree.
 
-- **Licence plates** (Signage › Licence plates): a **picture-led key** — every option and result shows example plate photos from the GeoHints plate wall alongside the text (dark plates → shape → blue strip → colour/strip → result, e.g. Netherlands/Luxembourg, Belgium, Portugal, Italy/France, UK, Switzerland/Russia/Iceland, US/Canada, Panama/Brazil…). Below it, the **plate wall** shows all 299 plate cards / 321 pictures in one place, grouped into 13 visual families (EU white, yellow + EU strip, red text, yellow right strip, strips both sides, no blue strip, UK white/yellow, short yellow, blue top band, blue lettering, short plain white, state designs, dark plates) plus an "other" bucket, with family chips, search and load-more.
-- **Camera generation** (Camera tab): non-standard coverage → blur → mount height → colour → result (Gen 2, Gen 3, Gen 4, Smallcam, Lowcam, Ari & unofficial). Results jump to that stop.
-- **Bollards** (Bollards nuance section): body colour → top shape → wrap/black top → reflector pattern → result, pointing to the lookalike pairs.
+- **Licence plates** (Signage › Licence plates): a **picture-led key tree** — 7 questions, 20 branches and 14 outcomes, with example plate photos from the GeoHints plate wall on the branches and in the outcome cards (e.g. Netherlands/Luxembourg, Belgium, Portugal, Italy/France, UK, Switzerland/Russia/Iceland, US/Canada, Panama/Brazil…). Below it, the **plate wall** shows all 299 plate cards / 321 pictures in one place, grouped into 13 visual families (EU white, yellow + EU strip, red text, yellow right strip, strips both sides, no blue strip, UK white/yellow, short yellow, blue top band, blue lettering, short plain white, state designs, dark plates) plus an "other" bucket, with family chips, search and load-more.
+- **Camera generation** (Camera tab): 5 questions and 6 outcomes (Gen 2, Gen 3, Gen 4, Smallcam, Lowcam, Ari & unofficial). The outcome card links straight to that camera stop.
+- **Bollards** (Bollards nuance section): 9 questions, 19 branches and 11 outcomes (pointed top → France/Scotland, full red wrap → New Zealand/Poland, reflector pattern → Spain/Chile/Belgium, and so on), pointing to the lookalike pairs below.
 
 ## Content in numbers
 
@@ -126,7 +126,7 @@ With the dev server on port 5173 (`npm run dev`):
 npm run qa
 ```
 
-Drives Chrome through every tab: level switching and persistence across all tabs, the 27 level-specific field briefings (beginner definitions, illustrations and terms; intermediate and advanced guidance) and level-aware chapter decks, quiz categories and deep-cut ordering, clickable country polygons, zoom-to-fit maps (every clue drawer locator, sign-type boards, guardrails/furniture boards, Bollards, Poles, Roadcraft, Ground and Atlas zoom to the selected tell's country; reset returns to the world), the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the visual plate key and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three dichotomous keys, 26 GeoHints sections and deep links, the 26-term glossary, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **215/215** with zero console errors.
+Drives Chrome through every tab: level switching and persistence across all tabs, the 27 level-specific field briefings (beginner definitions, illustrations and terms; intermediate and advanced guidance) and level-aware chapter decks, quiz categories and deep-cut ordering, clickable country polygons, zoom-to-fit maps (every clue drawer locator, sign-type boards, guardrails/furniture boards, Bollards, Poles, Roadcraft, Ground and Atlas zoom to the selected tell's country; reset returns to the world), the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the picture-led plate key tree and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three interactive key trees (whole tree visible, branch previews, outcome cards, fold/unfold, collapse all/expand all), 26 GeoHints sections and deep links, the 26-term glossary, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **222/222** with zero console errors.
 
 ## Rebuilding data (optional)
 

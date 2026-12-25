@@ -211,23 +211,70 @@ check(
 await page.locator('.drawer-close').click();
 await page.waitForTimeout(300);
 
-// Bollard dichotomous key
+// Bollard key tree (whole tree visible; branches and outcomes are explored, not quizzed)
 const bKey = page.locator('.bollard-notes .dkey');
-check('bollards: dichotomous key is present', (await bKey.count()) === 1 && /WHICH BOLLARD IS IT\?/i.test(await bKey.locator('h3').innerText()));
-await bKey.locator('.dkey-option', { hasText: 'mostly white' }).click();
-await page.waitForTimeout(160);
-await bKey.locator('.dkey-option', { hasText: 'flat, rounded' }).click();
-await page.waitForTimeout(160);
-await bKey.locator('.dkey-option', { hasText: 'full red wrap' }).click();
-await page.waitForTimeout(260);
 check(
-  'bollards: key resolves to a result with its path',
-  (await bKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'new zealand or poland' && (await bKey.locator('.dkey-trail li').count()) === 3,
+  'bollards: key is a full tree showing every question, branch and outcome at once',
+  (await bKey.count()) === 1 &&
+    /WHICH BOLLARD IS IT\?/i.test(await bKey.locator('h3').innerText()) &&
+    (await bKey.locator('.kt-qbtn').count()) === 9 &&
+    (await bKey.locator('.kt-branch-btn').count()) === 19 &&
+    (await bKey.locator('.kt-leaf').count()) === 11,
+  `${await bKey.locator('.kt-qbtn').count()} questions / ${await bKey.locator('.kt-branch-btn').count()} branches / ${await bKey.locator('.kt-leaf').count()} outcomes`,
+);
+check('bollards: key tree opens with a how-to-read panel, not a quiz step', /HOW TO READ THE TREE/i.test(await bKey.locator('.dkey-panel').innerText()));
+await bKey.locator('.kt-branch-btn', { hasText: 'mostly white' }).click();
+await page.waitForTimeout(200);
+check(
+  'bollards: clicking a branch previews the next question and its outcomes',
+  /IS THE TOP SHARPLY POINTED/i.test(await bKey.locator('.dkey-panel h4').innerText()) &&
+    (await bKey.locator('.kt-branch.is-path').count()) === 1 &&
+    (await bKey.locator('.dkey-outcome-chip').count()) === 8,
+  await bKey.locator('.dkey-panel h4').innerText(),
+);
+await bKey.locator('.kt-branch-btn', { hasText: 'flat, rounded' }).click();
+await page.waitForTimeout(180);
+await bKey.locator('.kt-branch-btn', { hasText: 'full red wrap' }).click();
+await page.waitForTimeout(300);
+check(
+  'bollards: an outcome lights its route and opens the full result card with the branch path',
+  (await bKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'new zealand or poland' &&
+    (await bKey.locator('.kt-branch.is-path').count()) === 3 &&
+    (await bKey.locator('.dkey-path li').count()) === 3 &&
+    /NEW ZEALAND OR POLAND/i.test(await bKey.locator('.kt-leaf.is-focus').innerText()),
   await bKey.locator('.dkey-result h4').innerText(),
 );
-await bKey.locator('.dkey-result-actions .dkey-btn').click();
-await page.waitForTimeout(220);
-check('bollards: key starts over', (await bKey.locator('.dkey-question').count()) === 1 && (await bKey.locator('.dkey-trail li').count()) === 0);
+await bKey.locator('.kt-qbtn', { hasText: 'red strip wrap' }).click();
+await page.waitForTimeout(200);
+check(
+  'bollards: clicking a question folds its whole subtree',
+  (await bKey.locator('.kt-branch-btn').count()) === 8 &&
+    (await bKey.locator('.kt-qbtn').count()) === 5 &&
+    (await bKey.locator('.kt-qbtn[aria-expanded="false"]').count()) === 1,
+  `${await bKey.locator('.kt-branch-btn').count()} branches / ${await bKey.locator('.kt-qbtn').count()} questions`,
+);
+await bKey.locator('.kt-qbtn', { hasText: 'red strip wrap' }).click();
+await page.waitForTimeout(200);
+check('bollards: clicking it again restores the subtree', (await bKey.locator('.kt-branch-btn').count()) === 19 && (await bKey.locator('.kt-qbtn').count()) === 9);
+await bKey.locator('.dkey-tool', { hasText: 'Collapse all' }).click();
+await page.waitForTimeout(200);
+check(
+  'bollards: collapse all folds the tree to its root question',
+  (await bKey.locator('.kt-qbtn').count()) === 1 && (await bKey.locator('.kt-branch-btn').count()) === 0,
+);
+await bKey.locator('.kt-qbtn').first().click();
+await page.waitForTimeout(180);
+check(
+  'bollards: unfolding the root shows its two branches while deeper questions stay folded',
+  (await bKey.locator('.kt-branch-btn').count()) === 2 && (await bKey.locator('.kt-qbtn').count()) === 3,
+  `${await bKey.locator('.kt-qbtn').count()} questions`,
+);
+await bKey.locator('.dkey-tool', { hasText: 'Expand all' }).click();
+await page.waitForTimeout(200);
+check(
+  'bollards: expand all restores the whole tree',
+  (await bKey.locator('.kt-qbtn').count()) === 9 && (await bKey.locator('.kt-branch-btn').count()) === 19 && (await bKey.locator('.kt-leaf').count()) === 11,
+);
 
 // In-tab quiz (follows the level pool)
 await page.locator('.bollard-map').scrollIntoViewIfNeeded();
@@ -615,34 +662,66 @@ await page.waitForTimeout(250);
 await go('signage/plates');
 check('signage: deep link opens the plates shelf', /LICENCE PLATES/i.test(await page.locator('.type-tab.is-on').innerText()));
 const pKey = page.locator('.dkey');
-check('signage: plate visual key is present', (await pKey.count()) === 1 && /WHICH LICENCE PLATE IS IT\?/i.test(await pKey.locator('h3').innerText()));
 check(
-  'signage: plate key options carry plate pictures',
-  (await pKey.locator('.dkey-option.has-pics').count()) >= 2 && (await pKey.locator('.dkey-option-thumbs img').count()) >= 4,
-  `${await pKey.locator('.dkey-option-thumbs img').count()} option pictures`,
+  'signage: plate visual key is a full tree showing every branch and outcome at once',
+  (await pKey.count()) === 1 &&
+    /WHICH LICENCE PLATE IS IT\?/i.test(await pKey.locator('h3').innerText()) &&
+    (await pKey.locator('.kt-qbtn').count()) === 7 &&
+    (await pKey.locator('.kt-branch-btn').count()) === 20 &&
+    (await pKey.locator('.kt-leaf').count()) === 14,
+  `${await pKey.locator('.kt-qbtn').count()} questions / ${await pKey.locator('.kt-branch-btn').count()} branches / ${await pKey.locator('.kt-leaf').count()} outcomes`,
 );
-await pKey.locator('.dkey-option', { hasText: 'light or brightly coloured' }).click();
-await page.waitForTimeout(160);
-await pKey.locator('.dkey-option', { hasText: 'Long, wide rectangle' }).click();
-await page.waitForTimeout(160);
-await pKey.locator('.dkey-option', { hasText: 'One blue strip on the left edge' }).click();
-await page.waitForTimeout(160);
-await pKey.locator('.dkey-option', { hasText: 'The whole plate is yellow' }).click();
-await page.waitForTimeout(300);
 check(
-  'signage: plate key resolves to Netherlands or Luxembourg with example pictures',
+  'signage: plate key branches carry example plate pictures',
+  (await pKey.locator('.kt-thumbs img').count()) >= 8 && (await pKey.locator('.kt-leaf', { hasText: 'Netherlands or Luxembourg' }).count()) === 1,
+  `${await pKey.locator('.kt-thumbs img').count()} branch pictures`,
+);
+await pKey.locator('.kt-branch-btn', { hasText: 'light or brightly coloured' }).click();
+await page.waitForTimeout(180);
+check(
+  'signage: clicking a plate branch previews the next question with outcome shortcuts',
+  /WHAT SHAPE IS THE PLATE\?/i.test(await pKey.locator('.dkey-panel h4').innerText()) &&
+    (await pKey.locator('.dkey-outcome-chip').count()) === 13 &&
+    (await pKey.locator('.kt-branch.is-path').count()) === 1,
+  await pKey.locator('.dkey-panel h4').innerText(),
+);
+await pKey.locator('.kt-branch-btn', { hasText: 'Long, wide rectangle' }).click();
+await page.waitForTimeout(180);
+await pKey.locator('.kt-branch-btn', { hasText: 'One blue strip on the left edge' }).click();
+await page.waitForTimeout(180);
+await pKey.locator('.kt-branch-btn', { hasText: 'The whole plate is yellow' }).click();
+await page.waitForTimeout(320);
+check(
+  'signage: plate tree lights the four-branch route and opens Netherlands or Luxembourg with examples',
   (await pKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'netherlands or luxembourg' &&
-    (await pKey.locator('.dkey-trail li').count()) === 4 &&
+    (await pKey.locator('.kt-branch.is-path').count()) === 4 &&
+    (await pKey.locator('.dkey-path li').count()) === 4 &&
     (await pKey.locator('.dkey-result-gallery img').count()) >= 2,
   await pKey.locator('.dkey-result h4').innerText(),
 );
 await page.screenshot({ path: `${OUT}/qa-key-plates.png` });
-await pKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Back' }).click();
-await page.waitForTimeout(220);
-check('signage: plate key Back steps one couplet back', (await pKey.locator('.dkey-question').count()) === 1 && (await pKey.locator('.dkey-trail li').count()) === 3);
-await pKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Start over' }).click();
-await page.waitForTimeout(220);
-check('signage: plate key Start over resets', /COUPLET 1/i.test(await pKey.locator('.dkey-couplet').innerText()) && (await pKey.locator('.dkey-trail li').count()) === 0);
+await pKey.locator('.kt-branch-btn', { hasText: 'Short, squarer rectangle' }).click();
+await page.waitForTimeout(200);
+await pKey.locator('.dkey-outcome-chip', { hasText: 'Colombia, Alaska or Israel' }).click();
+await page.waitForTimeout(320);
+check(
+  'signage: an outcome shortcut chip jumps straight to that leaf and re-lights the three-branch route',
+  (await pKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'colombia, alaska or israel' &&
+    (await pKey.locator('.kt-branch.is-path').count()) === 3,
+  await pKey.locator('.dkey-result h4').innerText(),
+);
+await pKey.locator('.dkey-tool', { hasText: 'Collapse all' }).click();
+await page.waitForTimeout(200);
+check(
+  'signage: collapse all folds the plate tree to its first question',
+  (await pKey.locator('.kt-qbtn').count()) === 1 && (await pKey.locator('.kt-branch-btn').count()) === 0 && (await pKey.locator('.kt-leaf').count()) === 0,
+);
+await pKey.locator('.dkey-tool', { hasText: 'Expand all' }).click();
+await page.waitForTimeout(200);
+check(
+  'signage: expand all restores the full plate tree',
+  (await pKey.locator('.kt-qbtn').count()) === 7 && (await pKey.locator('.kt-leaf').count()) === 14,
+);
 
 // Plate wall: all plates together, grouped into visual families
 const wall = page.locator('.platewall');
@@ -916,20 +995,30 @@ await page.waitForTimeout(500);
 check('camera: unofficial stop', /Ari/i.test(await page.locator('.cam-guide-body h2').innerText()) && (await page.locator('.cam-card').count()) > 0, await page.locator('.cam-guide-body h2').innerText());
 await page.screenshot({ path: `${OUT}/qa-camera-unofficial.png` });
 
-// Camera dichotomous key
+// Camera key tree: the whole tree is visible; clicking branches lights the route
 const cKey = page.locator('.camera-section .dkey');
-check('camera: dichotomous key is present', (await cKey.count()) === 1 && /WHICH CAMERA TOOK THE PHOTO\?/i.test(await cKey.locator('h3').innerText()));
-await cKey.locator('.dkey-option', { hasText: 'normal Street View car frame' }).click();
-await page.waitForTimeout(160);
-await cKey.locator('.dkey-option', { hasText: 'soft with a big halo' }).click();
-await page.waitForTimeout(260);
-check('camera: key resolves to Generation 2', (await cKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'generation 2');
+check(
+  'camera: key tree is present with all five questions and six outcomes visible',
+  (await cKey.count()) === 1 &&
+    /WHICH CAMERA TOOK THE PHOTO\?/i.test(await cKey.locator('h3').innerText()) &&
+    (await cKey.locator('.kt-qbtn').count()) === 5 &&
+    (await cKey.locator('.kt-leaf').count()) === 6,
+  `${await cKey.locator('.kt-qbtn').count()} questions / ${await cKey.locator('.kt-leaf').count()} outcomes`,
+);
+await cKey.locator('.kt-branch-btn', { hasText: 'normal Street View car frame' }).click();
+await page.waitForTimeout(180);
+await cKey.locator('.kt-branch-btn', { hasText: 'soft with a big halo' }).click();
+await page.waitForTimeout(300);
+check(
+  'camera: two branches light the route to Generation 2',
+  (await cKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'generation 2' &&
+    (await cKey.locator('.kt-branch.is-path').count()) === 2 &&
+    (await cKey.locator('.kt-leaf.is-focus').count()) === 1,
+  await cKey.locator('.dkey-result h4').innerText(),
+);
 await cKey.locator('.dkey-link').click();
 await page.waitForTimeout(500);
 check('camera: key result link switches to the Gen 2 stop', /GEN 2/i.test(await page.locator('.cam-stop.is-on').innerText()) && page.url().endsWith('#camera/gen2'), page.url());
-await cKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Start over' }).click();
-await page.waitForTimeout(220);
-check('camera: key starts over', (await cKey.locator('.dkey-question').count()) === 1);
 
 /* ------------------------------------------------------------------ */
 /* QUIZ (cross-meta)                                                   */

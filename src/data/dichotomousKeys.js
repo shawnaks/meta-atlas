@@ -1,7 +1,8 @@
 /**
- * Interactive dichotomous keys for the Bollards, Signage (licence plates) and
- * Camera tabs. Each key is a small decision tree: question nodes with lettered
- * options, ending in a result leaf with tells and an optional cross-link.
+ * Interactive key trees for the Bollards, Signage (licence plates) and
+ * Camera tabs. Each key is a small decision tree: question nodes with
+ * labelled branches ending in result leaves with tells, pictures and an
+ * optional cross-link. The tree is drawn whole and explored like a diagram.
  */
 export const DICHOTOMOUS_KEYS = {
   camera: {
@@ -9,7 +10,7 @@ export const DICHOTOMOUS_KEYS = {
     kicker: 'Dichotomous key',
     title: 'Which camera took the photo?',
     intro:
-      'Start with image quality and mount height, then colour and blur shape. Four or five questions sort the common camera generations and special coverage.',
+      'Start at the top with image quality and mount height, then colour and blur shape. Follow the branches down to the camera generation or special coverage type.',
     start: 'root',
     nodes: {
       root: {
@@ -137,7 +138,7 @@ export const DICHOTOMOUS_KEYS = {
     kicker: 'Dichotomous key',
     title: 'Which bollard is it?',
     intro:
-      'Sort by body colour, top shape, then reflector colour and pattern. Every result names the lookalike to compare against in the lab below.',
+      'Sort by body colour, top shape, then reflector colour and pattern. Every outcome names the lookalike to compare against in the lab below.',
     start: 'root',
     nodes: {
       root: {

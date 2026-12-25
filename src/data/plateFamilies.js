@@ -128,13 +128,13 @@ export function plateFamilyId(country) {
   return FAMILY_BY_COUNTRY[country] || 'other';
 }
 
-/** Visual key for licence plates. Each option/result can list example countries for picture thumbnails. */
+/** Visual key tree for licence plates. Each branch/outcome can list example countries for picture thumbnails. */
 export const PLATE_KEY = {
   id: 'plates',
   kicker: 'Visual key',
   title: 'Which licence plate is it?',
   intro:
-    'Work down the couplets — every choice shows example plates. Every branch also appears as a picture family in the plate wall below.',
+    'Follow the branches from the top — every branch shows example plates, and every outcome also appears as a picture family in the plate wall below.',
   start: 'root',
   nodes: {
     root: {
