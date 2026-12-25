@@ -1201,6 +1201,7 @@ function itemFor(t, extras = {}, tab = null) {
     slug: t.slug,
     country: g.title,
     code: g.code,
+    featureId: g.featureId || null,
     cats: g.cats,
     continent: g.continent,
     tags: t.tags,

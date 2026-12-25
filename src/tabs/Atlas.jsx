@@ -72,7 +72,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [focus, setFocus] = useState(() => {
     const g = guideBySlug.get(initialSlug);
-    return targetSlug && g?.isLocation ? { lng: g.lng, lat: g.lat, k: 2.7, nonce: 1 } : null;
+    return targetSlug && g?.isLocation ? { lng: g.lng, lat: g.lat, featureId: g.featureId || null, nonce: 1 } : null;
   });
   const [query, setQuery] = useState('');
   const [continent, setContinent] = useState('all');
@@ -89,7 +89,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
     const g = guideBySlug.get(targetSlug);
     if (g?.isLocation) {
       setSelectedSlug(g.slug);
-      setFocus({ lng: g.lng, lat: g.lat, k: 2.7, nonce: Date.now() });
+      setFocus({ lng: g.lng, lat: g.lat, featureId: g.featureId || null, nonce: Date.now() });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetSlug]);
@@ -160,13 +160,13 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
     const g = guideBySlug.get(slug);
     if (!g?.isLocation) return;
     setSelectedSlug(slug);
-    if (zoom) setFocus({ lng: g.lng, lat: g.lat, k: 2.7, nonce: Date.now() });
+    if (zoom) setFocus({ lng: g.lng, lat: g.lat, featureId: g.featureId || null, nonce: `${slug}-${Date.now()}-${Math.random()}` });
     if (scroll) stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleCountryClick = (featureId) => {
     const slug = featureToSlug[featureId];
-    if (slug) selectGuide(slug, { zoom: false });
+    if (slug) selectGuide(slug);
   };
 
   const randomGuide = () => {
@@ -238,7 +238,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
                 theme="light"
                 pins={pins}
                 fills={fills}
-                onPinClick={(slug) => selectGuide(slug, { zoom: false })}
+                onPinClick={(slug) => selectGuide(slug)}
                 onCountryClick={handleCountryClick}
                 focus={focus}
                 ariaLabel="World map of Plonk It location guides; dots mark countries and regions with a guide"
@@ -246,7 +246,8 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
               />
               <p className="atlas-map-foot">
                 Lime is the country you are viewing; pale teal marks other countries with a guide. Dots add territories and
-                small islands that share or lack a polygon. Click the map or a directory card to change the sheet.
+                small islands that share or lack a polygon. Click the map or a directory card to change the sheet; the map
+                zooms in on the country you pick.
               </p>
             </div>
 

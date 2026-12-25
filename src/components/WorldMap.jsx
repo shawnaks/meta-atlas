@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
+import { geoEqualEarth, geoGraticule10, geoPath, geoBounds, geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 import worldTopo from 'world-atlas/countries-110m.json';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 
 const W = 1000;
 const H = 560;
+const MAX_K = 11;
+const POINT_K = 4.5;
+const WIDE_K = 2.4;
 
 const countriesTopo = feature(worldTopo, worldTopo.objects.countries);
 const projection = geoEqualEarth()
@@ -35,8 +38,88 @@ export function projectPoint(lng, lat) {
   return projection([lng, lat]) || [0, 0];
 }
 
+/**
+ * Projected bounding box of a feature's main landmass (polygons within 20% of
+ * the largest part's area, so overseas territories and Alaska do not blow up
+ * the frame). Returns null for features that cross the antimeridian.
+ */
+function featureBox(f) {
+  const geom = f.geometry;
+  if (!geom) return null;
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : null;
+  if (!polys?.length) return null;
+  let parts = polys;
+  if (polys.length > 1) {
+    const areas = polys.map((p) => geoArea({ type: 'Polygon', coordinates: p }));
+    const maxA = Math.max(...areas);
+    const main = polys.filter((_, i) => areas[i] >= maxA * 0.2);
+    if (main.length) parts = main;
+  }
+  const b = geoBounds({ type: 'MultiPolygon', coordinates: parts });
+  if (!b || b[0][0] > b[1][0]) return null; // crosses the antimeridian
+  const w = b[0][0];
+  const e = b[1][0];
+  const s = b[0][1];
+  const n = b[1][1];
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const lng of [w, (w + e) / 2, e]) {
+    for (const lat of [s, (s + n) / 2, n]) {
+      const p = projection([Math.max(-180, Math.min(180, lng)), Math.max(-85, Math.min(85, lat))]);
+      if (!p) continue;
+      minX = Math.min(minX, p[0]);
+      maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]);
+      maxY = Math.max(maxY, p[1]);
+    }
+  }
+  if (!Number.isFinite(minX)) return null;
+  const bw = Math.max(4, maxX - minX);
+  const bh = Math.max(4, maxY - minY);
+  const k = Math.min(MAX_K, Math.max(1.35, Math.min((W - 80) / (bw * 1.35), (H - 60) / (bh * 1.35))));
+  return { k, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, minX, maxX, minY, maxY };
+}
+
+const FEATURE_BOXES = {};
+const WIDE_FEATURES = new Set();
+for (const f of countriesTopo.features) {
+  if (f.id == null) continue;
+  const id = String(f.id);
+  const box = featureBox(f);
+  if (box) FEATURE_BOXES[id] = box;
+  else if (f.geometry?.type === 'MultiPolygon') WIDE_FEATURES.add(id);
+}
+
+function viewForFocus(focus, fallbackK) {
+  const lng = Number(focus.lng);
+  const lat = Number(focus.lat);
+  const hasPoint = Number.isFinite(lng) && Number.isFinite(lat);
+  const fid = focus.featureId != null ? String(focus.featureId) : null;
+  const box = fid ? FEATURE_BOXES[fid] : null;
+  if (box) {
+    // A guide whose point sits outside the main landmass (Alaska, Hawaii, the
+    // Azores, Madeira) should zoom to its own point, not the parent country.
+    let inside = true;
+    if (hasPoint) {
+      const [px, py] = projectPoint(lng, lat);
+      inside = px >= box.minX - 24 && px <= box.maxX + 24 && py >= box.minY - 24 && py <= box.maxY + 24;
+    }
+    if (inside) {
+      const k = Math.min(MAX_K, Math.max(1.35, focus.k || box.k));
+      return clampView({ k, x: W / 2 - box.cx * k, y: H / 2 - box.cy * k });
+    }
+  }
+  if (!hasPoint) return null;
+  const [px, py] = projectPoint(lng, lat);
+  const base = focus.k || (fid && WIDE_FEATURES.has(fid) && !box ? WIDE_K : fallbackK || POINT_K);
+  const k = Math.min(MAX_K, Math.max(1.35, base));
+  return clampView({ k, x: W / 2 - px * k, y: H / 2 - py * k });
+}
+
 function clampView(next) {
-  const k = Math.min(9, Math.max(1, next.k));
+  const k = Math.min(MAX_K, Math.max(1, next.k));
   if (k <= 1.02) return { k: 1, x: 0, y: 0 };
   const limit = 70;
   const minX = W - W * k - limit;
@@ -54,6 +137,9 @@ function clampView(next) {
  * Custom vector world map.
  * pins: [{ id, lng, lat, label, color?, active?, hidden?, meta? }]
  * fills: { [topoId]: cssColor } — also makes those countries clickable
+ * focus: { lng, lat, featureId?, k?, nonce } — zooms to fit the feature's
+ *   main landmass (falls back to a point zoom when there is no polygon or the
+ *   point sits outside it, e.g. Alaska, Hawaii, the Azores, Madeira, Russia).
  */
 export default function WorldMap({
   pins = [],
@@ -63,7 +149,7 @@ export default function WorldMap({
   onBackgroundClick,
   theme = 'dark',
   focus = null,
-  focusZoom = 3,
+  focusZoom = POINT_K,
   resetNonce = 0,
   className = '',
   legend = null,
@@ -90,7 +176,7 @@ export default function WorldMap({
   const zoomAt = useCallback(
     (factor, centerX = W / 2, centerY = H / 2) => {
       setClampedView((v) => {
-        const k = Math.min(9, Math.max(1, v.k * factor));
+        const k = Math.min(MAX_K, Math.max(1, v.k * factor));
         const ratio = k / v.k;
         return {
           k,
@@ -111,14 +197,13 @@ export default function WorldMap({
     if (resetNonce > 0) reset();
   }, [resetNonce, reset]);
 
-  // focus on a coordinate (always centres the whole landmass around it)
+  // focus on a country/tell: fits the feature's main landmass, or a point zoom
   useEffect(() => {
     if (!focus) return;
-    const [px, py] = projectPoint(focus.lng, focus.lat);
-    const k = Math.min(9, Math.max(1.6, focus.k || focusZoom));
-    setView(clampView({ k, x: W / 2 - px * k, y: H / 2 - py * k }));
+    const next = viewForFocus(focus, focusZoom);
+    if (next) setView(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus?.lng, focus?.lat, focus?.k, focus?.nonce]);
+  }, [focus?.lng, focus?.lat, focus?.k, focus?.nonce, focus?.featureId]);
 
   // native wheel listener so we can prevent page scroll
   useEffect(() => {

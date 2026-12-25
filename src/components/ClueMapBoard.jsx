@@ -68,6 +68,7 @@ export default function ClueMapBoard({
 
   const [selectedSlug, setSelectedSlug] = useState(() => sortedGroups[0]?.slug || null);
   const [activeItemId, setActiveItemId] = useState(() => sortedGroups[0]?.items[0]?.id || null);
+  const [focusTick, setFocusTick] = useState(0);
   const [region, setRegion] = useState('all');
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE);
@@ -120,12 +121,24 @@ export default function ClueMapBoard({
     if (!g) return;
     setSelectedSlug(slug);
     setActiveItemId(itemId || g.items[0].id);
+    setFocusTick((n) => n + 1);
   };
 
   const onCountryClick = (featureId) => {
     const slug = featureToSlug[featureId];
     if (slug) selectCountry(slug);
   };
+
+  // The map zooms to fit the selected country's tell instead of showing the whole world.
+  const focus = useMemo(() => {
+    if (!activeGroup) return null;
+    return {
+      lng: activeGroup.lng,
+      lat: activeGroup.lat,
+      featureId: activeGroup.items[0]?.featureId || null,
+      nonce: `${activeGroup.slug}-${focusTick}`,
+    };
+  }, [activeGroup, focusTick]);
 
   const regionCounts = useMemo(() => {
     const counts = {};
@@ -169,7 +182,8 @@ export default function ClueMapBoard({
             fills={fills}
             onPinClick={(slug) => selectCountry(slug)}
             onCountryClick={onCountryClick}
-            ariaLabel={mapAria}
+            focus={focus}
+            ariaLabel={`${mapAria}; the map zooms to the selected country`}
             className="cmb-map"
             legend={
               <div className="map-key map-key--light">
@@ -183,9 +197,9 @@ export default function ClueMapBoard({
             }
           />
           <div className="cmb-maphint">
-            <span>Click a photo pin or shaded country</span>
-            <span>Scroll to zoom</span>
-            <span>Drag to pan</span>
+            <span>Click a pin or shaded country to zoom to it</span>
+            <span>Open a card to jump the map to its tell</span>
+            <span>Scroll to zoom · drag to pan · reset for the world</span>
           </div>
         </div>
 
@@ -338,12 +352,15 @@ export default function ClueMapBoard({
           <>
             <div className="cmb-gallery-grid">
               {shown.map((item) => (
-                <article key={item.id} className="cmb-card">
+                <article key={item.id} className={`cmb-card ${item.id === activeItem?.id ? 'is-current' : ''}`}>
                   <button
                     type="button"
                     className="cmb-card-btn"
-                    onClick={() => onOpen?.(item)}
-                    aria-label={`Open ${item.country} ${panelLabel.toLowerCase()} clue`}
+                    onClick={() => {
+                      selectCountry(item.slug, item.id);
+                      onOpen?.(item);
+                    }}
+                    aria-label={`Open ${item.country} ${panelLabel.toLowerCase()} clue and zoom the map to it`}
                   >
                     <span className="cmb-card-media">
                       <img src={item.image} alt="" loading="lazy" />

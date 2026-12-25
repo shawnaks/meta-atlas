@@ -58,6 +58,8 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
   const [query, setQuery] = useState('');
   const [drawerItem, setDrawerItem] = useState(null);
   const [visible, setVisible] = useState(14);
+  const [mapFocus, setMapFocus] = useState(null);
+  const [mapReset, setMapReset] = useState(0);
 
   useEffect(() => {
     setVisible(14);
@@ -135,13 +137,35 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
   useEffect(() => {
     if (activeCountry && !mapGroups.some((g) => g.id === activeCountry)) {
       setActiveCountry(null);
+      setMapFocus(null);
+      setMapReset((n) => n + 1);
     }
   }, [activeCountry, mapGroups]);
 
-  // Map selections (pin or polygon) toggle the country without moving the map.
+  const clearCountry = () => {
+    setActiveCountry(null);
+    setMapFocus(null);
+    setMapReset((n) => n + 1);
+  };
+
+  // Clicking a pin or country zooms the map to that country so its tell sits
+  // in regional context; click again or reset the map to return to the world.
   const toggleCountry = (slug) => {
     if (!mapGroups.some((m) => m.id === slug)) return;
-    setActiveCountry((cur) => (cur === slug ? null : slug));
+    if (activeCountry === slug) {
+      clearCountry();
+      return;
+    }
+    const it = items.find((i) => i.slug === slug);
+    setActiveCountry(slug);
+    if (it) {
+      setMapFocus({
+        lng: it.lng,
+        lat: it.lat,
+        featureId: it.featureId || null,
+        nonce: `${slug}-${Date.now()}-${Math.random()}`,
+      });
+    }
   };
 
   const featureToSlug = useMemo(
@@ -160,15 +184,15 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
 
   const changeTheme = (next) => {
     setTheme(next);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
   const changeRegion = (next) => {
     setRegion(next);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
   const changeQuery = (next) => {
     setQuery(next);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
 
   const hasFilters = theme !== 'all' || region !== 'all' || Boolean(activeCountry) || Boolean(query.trim());
@@ -176,7 +200,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
     setTheme('all');
     setRegion('all');
     setQuery('');
-    setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
 
   const isolated = activeCountry ? mapGroups.find((g) => g.id === activeCountry) : null;
@@ -279,9 +303,11 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
                 onPinClick={toggleCountry}
                 onCountryClick={onCountryClick}
                 onBackgroundClick={() => {
-                  if (activeCountry) setActiveCountry(null);
+                  if (activeCountry) clearCountry();
                 }}
-                ariaLabel="World map showing countries with landscape, architecture or vegetation clues; click a pin or shaded country"
+                focus={mapFocus}
+                resetNonce={mapReset}
+                ariaLabel="World map showing countries with landscape, architecture or vegetation clues; click a pin or shaded country to zoom in"
                 className="ground-map"
                 legend={
                   <div className="map-key">
@@ -293,7 +319,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
                   </div>
                 }
               />
-              <p className="ground-map-help">Drag to pan, scroll to zoom. Pins follow the three clue families; shaded countries are clickable.</p>
+              <p className="ground-map-help">Drag to pan, scroll to zoom. Click a pin or shaded country to zoom in and isolate it; click it again or reset the map to return to the world.</p>
             </div>
           </div>
 

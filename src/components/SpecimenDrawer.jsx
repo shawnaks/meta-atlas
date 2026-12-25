@@ -109,7 +109,7 @@ export default function SpecimenDrawer({ item, onClose, label = 'Specimen' }) {
                   className="locator-map"
                   ariaLabel={`Locator map for ${item.country}`}
                   pins={[{ id: item.id, lng: item.lng, lat: item.lat, label: item.country, active: true }]}
-                  focus={{ lng: item.lng, lat: item.lat, k: 2.2, nonce: item.id }}
+                  focus={{ lng: item.lng, lat: item.lat, featureId: item.featureId || null, nonce: item.id }}
                 />
                 <div className="drawer-locator-meta">
                   <MapPin size={14} />

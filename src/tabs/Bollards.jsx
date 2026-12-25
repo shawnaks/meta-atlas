@@ -31,6 +31,7 @@ function buildGroups(items) {
         slug: item.slug,
         country: item.country,
         code: item.code,
+        featureId: item.featureId || null,
         continent: item.continent,
         lng: item.lng,
         lat: item.lat,
@@ -72,7 +73,10 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
   const initialSlug = groups.has('france') ? 'france' : [...groups.keys()][0];
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [activeItemId, setActiveItemId] = useState(() => groups.get(initialSlug)?.items[0]?.id);
-  const [focus, setFocus] = useState(null);
+  const [focus, setFocus] = useState(() => {
+    const g = groups.get(initialSlug);
+    return g ? { lng: g.lng, lat: g.lat, featureId: g.featureId, nonce: 1 } : null;
+  });
   const [mode, setMode] = useState('study');
   const [quiz, setQuiz] = useState(null);
   const [drawerItem, setDrawerItem] = useState(null);
@@ -86,6 +90,8 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
     if (!first) return;
     setSelectedSlug(first);
     setActiveItemId(groups.get(first).items[0].id);
+    const g = groups.get(first);
+    setFocus({ lng: g.lng, lat: g.lat, featureId: g.featureId, nonce: `${first}-${Date.now()}` });
   }, [groups, selectedSlug]);
 
   const group = groups.get(selectedSlug) || groups.values().next().value;
@@ -130,7 +136,8 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
     setSelectedSlug(slug);
     setActiveItemId(itemId || g.items[0].id);
     if (zoom) {
-      setFocus({ lng: g.lng, lat: g.lat, k: 2.8, nonce: Date.now() });
+      // Fit the map to this country's tell (WorldMap computes the zoom from the feature).
+      setFocus({ lng: g.lng, lat: g.lat, featureId: g.featureId, nonce: `${slug}-${Date.now()}-${Math.random()}` });
     }
   };
 
@@ -180,7 +187,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
 
   const onCountryClick = (featureId) => {
     const slug = featureToSlug[featureId];
-    if (slug) selectCountry(slug, { zoom: false });
+    if (slug) selectCountry(slug);
   };
 
   return (
@@ -207,7 +214,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
           </div>
           <p className="bollard-toolbar-note">
             {mode === 'study'
-              ? 'Click a pin or a shaded country, or pick from the shelf. Zoom stays where you put it.'
+              ? 'Click a pin or a shaded country to zoom to it, or pick from the shelf. Reset on the map returns to the whole world.'
               : `One bollard. Four countries. ${info.label} clues only.`}
           </p>
         </div>
@@ -229,7 +236,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
                   theme="dark"
                   pins={pins}
                   fills={fills}
-                  onPinClick={(slug) => selectCountry(slug, { zoom: false })}
+                  onPinClick={(slug) => selectCountry(slug)}
                   onCountryClick={onCountryClick}
                   focus={focus}
                   ariaLabel="World map showing countries with bollard clues; click a pin or a shaded country to open its clues"

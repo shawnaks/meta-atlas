@@ -76,6 +76,20 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   const stageRef = useRef(null);
   const isGuardrails = target === 'guardrails';
   const isFurniture = target === 'furniture';
+  const [mapFocus, setMapFocus] = useState(null);
+  const focusSeq = useRef(0);
+  // Fit the driving-side map to a country's tell when it is selected.
+  const zoomToGroup = (slug) => {
+    const g = groups.get(slug);
+    if (!g) return;
+    focusSeq.current += 1;
+    setMapFocus({
+      lng: g.lng,
+      lat: g.lat,
+      featureId: guidesBySlug.get(slug)?.featureId || null,
+      nonce: `${slug}-${focusSeq.current}`,
+    });
+  };
   const [subDrawer, setSubDrawer] = useState(null);
   useEffect(() => {
     setSubDrawer(null);
@@ -104,12 +118,19 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
     if (target !== 'left' && target !== 'right') return;
     setSideFilter(target);
     const pool = sortedGroups.filter((g) => g.drivesOn === target);
-    if (pool.length) setSelectedSlug((cur) => (pool.some((g) => g.slug === cur) ? cur : pool[0].slug));
+    if (!pool.length) return;
+    if (!pool.some((g) => g.slug === selectedSlug)) {
+      setSelectedSlug(pool[0].slug);
+      zoomToGroup(pool[0].slug);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, sortedGroups]);
 
   // Map clicks never change the map view: no focus, no zoom reset.
   const selectGroup = (slug) => {
-    if (groups.has(slug)) setSelectedSlug(slug);
+    if (!groups.has(slug)) return;
+    setSelectedSlug(slug);
+    zoomToGroup(slug);
   };
 
   const changeSide = (next) => {
@@ -118,6 +139,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
     const nextVisible = next === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === next);
     if (nextVisible.length && next !== 'all' && activeGroup.drivesOn !== next) {
       setSelectedSlug(nextVisible[0].slug);
+      zoomToGroup(nextVisible[0].slug);
     }
   };
 
@@ -321,7 +343,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
           <div className="rc-stage-grid">
             <div className="rc-mapcol">
               <div className="rc-map-head">
-                <span className="mono">Click a country or a pin</span>
+                <span className="mono">Click a country or a pin to zoom in</span>
                 <span className="mono">Scroll to zoom · drag to pan</span>
               </div>
               <WorldMap
@@ -330,8 +352,9 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 fills={fills}
                 onPinClick={(slug) => selectGroup(slug)}
                 onCountryClick={onCountryClick}
+                focus={mapFocus}
                 legend={legend}
-                ariaLabel="World map showing which side of the road countries drive on, plus pins for each country with road clues"
+                ariaLabel="World map showing which side of the road countries drive on, plus pins for each country with road clues; the map zooms to the selected country"
                 className="rc-map"
               />
               <p className="rc-map-foot">

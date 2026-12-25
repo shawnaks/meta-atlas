@@ -100,6 +100,15 @@ const setLevel = async (lvl) => {
   await page.selectOption('#player-level', lvl);
   await page.waitForTimeout(380);
 };
+const zoomOf = async (scope) => {
+  const t = (await geoTransform(scope)) || '';
+  const m = t.match(/scale\(([^)]+)\)/);
+  return m ? Number(m[1]) : 0;
+};
+const resetMap = async (scope) => {
+  await page.evaluate((s) => document.querySelector(`${s} [aria-label="Reset map view"]`)?.click(), scope);
+  await page.waitForTimeout(280);
+};
 
 /* ------------------------------------------------------------------ */
 /* HOME (default level = intermediate)                                 */
@@ -125,37 +134,40 @@ check(
 await go('bollards');
 const bItems2 = tier(allTabs.bollards, 2);
 check(
-  'bollards: map pins match the intermediate cut',
-  (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 2),
-  `${await page.locator('.bollard-map .wmap-pin').count()} vs ${countriesAt(allTabs.bollards, 2)}`,
+  'bollards: initial map zooms to the France tell instead of showing the whole world',
+  (await zoomOf('.bollard-map')) > 2 && (await page.locator('.bp-head h2').innerText()) === 'FRANCE',
+  `scale ${await zoomOf('.bollard-map')}`,
 );
 check(
   'bollards: level band shows level counts',
   (await page.locator('.level-band-text').innerText()).includes(`Showing ${bItems2.length} of ${allTabs.bollards.length} bollard clues`),
   (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').slice(0, 80),
 );
-check('bollards: default France', (await page.locator('.bp-head h2').innerText()) === 'FRANCE');
-
-// Zoomed map must stay put when a pin or a country polygon is clicked.
-await zoomMap('.bollard-map');
-const bTransform = await geoTransform('.bollard-map');
-check('bollards: map zoomed in', !/scale\(1\)/.test(bTransform), bTransform);
-await pinClick('.bollard-map', 'germany');
-await page.waitForTimeout(650);
+await resetMap('.bollard-map');
 check(
-  'bollards: pin selects Germany and keeps the map view',
-  (await page.locator('.bp-head h2').innerText()) === 'GERMANY' && (await geoTransform('.bollard-map')) === bTransform,
-  await geoTransform('.bollard-map'),
+  'bollards: reset returns to the world view with every country pin in the cut',
+  (await zoomOf('.bollard-map')) === 1 && (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 2),
+  `${await page.locator('.bollard-map .wmap-pin').count()} pins vs ${countriesAt(allTabs.bollards, 2)}`,
+);
+await pinClick('.bollard-map', 'germany');
+await page.waitForTimeout(600);
+const bAfterPin = await geoTransform('.bollard-map');
+check(
+  'bollards: pin selects Germany and zooms the map to it',
+  (await page.locator('.bp-head h2').innerText()) === 'GERMANY' && (await zoomOf('.bollard-map')) > 2,
+  bAfterPin,
 );
 const bPoly = await polygonClick('.bollard-map', 'mexico');
 await page.waitForTimeout(550);
+const bAfterPoly = await geoTransform('.bollard-map');
 check(
-  'bollards: country polygon selects Mexico and keeps the map view',
-  bPoly && (await page.locator('.bp-head h2').innerText()) === 'MEXICO' && (await geoTransform('.bollard-map')) === bTransform,
-  await geoTransform('.bollard-map'),
+  'bollards: country polygon selects Mexico and zooms the map to it',
+  bPoly && (await page.locator('.bp-head h2').innerText()) === 'MEXICO' && (await zoomOf('.bollard-map')) > 1.5 && bAfterPoly !== bAfterPin,
+  bAfterPoly,
 );
 await page.screenshot({ path: `${OUT}/qa-bollards-germany.png` });
 
+await resetMap('.bollard-map');
 await pinClick('.bollard-map', 'france');
 await page.waitForTimeout(450);
 const vcount = await page.locator('.bp-variant').count();
@@ -267,26 +279,29 @@ check('poles: drawer closes', (await page.locator('.drawer').count()) === 0);
 
 await zoomMap('.poles-minimap');
 const pTransform = await geoTransform('.poles-minimap');
-check('poles: minimap zoomed in', !/scale\(1\)/.test(pTransform), pTransform);
+check('poles: minimap zoomed in by wheel', !/scale\(1\)/.test(pTransform), pTransform);
 await pinClick('.poles-minimap', 'sweden');
-await page.waitForTimeout(600);
+await page.waitForTimeout(650);
 check(
-  'poles: pin isolates Sweden and keeps the map view',
-  /SWEDEN/i.test(await page.locator('.poles-result').innerText()) && (await geoTransform('.poles-minimap')) === pTransform,
-  (await page.locator('.poles-result').innerText()).replace(/\s+/g, ' '),
+  'poles: pin isolates Sweden and zooms the map to it',
+  /SWEDEN/i.test(await page.locator('.poles-result').innerText()) &&
+    (await geoTransform('.poles-minimap')) !== pTransform &&
+    (await zoomOf('.poles-minimap')) > 2,
+  `scale ${await zoomOf('.poles-minimap')}`,
 );
 const pPoly = await polygonClick('.poles-minimap', 'kenya');
-await page.waitForTimeout(500);
+await page.waitForTimeout(550);
 check(
-  'poles: country polygon isolates Kenya and keeps the map view',
-  pPoly && /KENYA/i.test(await page.locator('.poles-result').innerText()) && (await geoTransform('.poles-minimap')) === pTransform,
-  (await page.locator('.poles-result').innerText()).replace(/\s+/g, ' '),
+  'poles: country polygon isolates Kenya and zooms the map to it',
+  pPoly && /KENYA/i.test(await page.locator('.poles-result').innerText()) && (await zoomOf('.poles-minimap')) > 2,
+  `scale ${await zoomOf('.poles-minimap')}`,
 );
 const pPoly2 = await polygonClick('.poles-minimap', 'kenya');
-await page.waitForTimeout(400);
+await page.waitForTimeout(450);
 check(
-  'poles: clicking the polygon again clears the country and keeps the map view',
-  pPoly2 && (await page.locator('.result-tag--country').count()) === 0 && (await geoTransform('.poles-minimap')) === pTransform,
+  'poles: clicking the polygon again clears the country and resets the map to the world',
+  pPoly2 && (await page.locator('.result-tag--country').count()) === 0 && (await zoomOf('.poles-minimap')) === 1,
+  await geoTransform('.poles-minimap'),
 );
 await page.locator('.load-more-row button').click();
 await page.waitForTimeout(300);
@@ -337,24 +352,31 @@ check(
   page.url().endsWith('#signage/signs/crossings') && (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'crossings',
   page.url(),
 );
+const crossInitialZoom = await zoomOf('.cmb-map');
 check(
-  'signage: crossings map plots one photo pin per country',
-  (await page.locator('.cmb-map .wmap-pin').count()) === crossingCountries && (await page.locator('.cmb-map .wmap-pin-img').count()) === crossingCountries,
+  'signage: crossings map opens zoomed to the first tell instead of the whole world',
+  crossInitialZoom > 1.5,
+  `scale ${crossInitialZoom} on ${await page.locator('.cmb-panel .bp-head h2').innerText()}`,
+);
+await resetMap('.cmb-map');
+check(
+  'signage: resetting the crossings map shows every country pin in the cut',
+  (await zoomOf('.cmb-map')) === 1 &&
+    (await page.locator('.cmb-map .wmap-pin').count()) === crossingCountries &&
+    (await page.locator('.cmb-map .wmap-pin-img').count()) === crossingCountries,
   `${await page.locator('.cmb-map .wmap-pin-img').count()} image pins vs ${crossingCountries}`,
 );
 check(
   'signage: crossings panel shows clue photo + tell',
   (await page.locator('.cmb-panel .bp-img').count()) === 1 && (await page.locator('.cmb-panel .bp-text .rich').innerText()).length > 20,
 );
-await zoomMap('.cmb-map');
-const cmbT = await geoTransform('.cmb-map');
 const crossPinTarget = crossings2.find((i) => i.slug === 'germany') ? 'germany' : crossings2[0].slug;
 await pinClick('.cmb-map', crossPinTarget);
-await page.waitForTimeout(450);
+await page.waitForTimeout(550);
 check(
-  'signage: crossings photo-pin click keeps map view + changes country',
-  (await geoTransform('.cmb-map')) === cmbT && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(crossPinTarget).title.toUpperCase(),
-  await page.locator('.cmb-panel .bp-head h2').innerText(),
+  'signage: crossings photo-pin click selects the country and zooms the map to it',
+  (await zoomOf('.cmb-map')) > 1.5 && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(crossPinTarget).title.toUpperCase(),
+  `scale ${await zoomOf('.cmb-map')} on ${await page.locator('.cmb-panel .bp-head h2').innerText()}`,
 );
 const primaryByFid = {};
 [...atlas.guides.filter((g) => g.isLocation && g.featureId)]
@@ -367,12 +389,17 @@ const crossPolySlug = [...new Set(crossings2.map((i) => i.slug))].find((s) => {
   const g = guideBySlug.get(s);
   return g?.featureId && primaryByFid[g.featureId] === s && s !== crossPinTarget && drawnFids.has(String(g.featureId));
 });
+const crossTBeforePoly = await geoTransform('.cmb-map');
 const crossPoly = crossPolySlug ? await polygonClick('.cmb-map', crossPolySlug) : false;
-await page.waitForTimeout(450);
+await page.waitForTimeout(550);
+const crossTAfterPoly = await geoTransform('.cmb-map');
 check(
-  'signage: crossings shaded country polygon selects a country without moving the map',
-  crossPoly && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(crossPolySlug).title.toUpperCase() && (await geoTransform('.cmb-map')) === cmbT,
-  crossPolySlug || 'no polygon candidate',
+  'signage: crossings shaded country polygon selects that country and zooms the map to it',
+  crossPoly &&
+    (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(crossPolySlug).title.toUpperCase() &&
+    (await zoomOf('.cmb-map')) > 1.5 &&
+    crossTAfterPoly !== crossTBeforePoly,
+  `${crossPolySlug || 'no polygon candidate'} — scale ${await zoomOf('.cmb-map')}`,
 );
 check('signage: crossings gallery shows 12 cards', (await page.locator('.cmb-card').count()) === Math.min(12, crossings2.length), String(await page.locator('.cmb-card').count()));
 if (crossings2.length > 12) {
@@ -388,9 +415,19 @@ check(
   (await page.locator('.cmb-gallery-head p').innerText()).includes(`${pedCross2.length} of`),
   (await page.locator('.cmb-gallery-head p').innerText()).replace(/\s+/g, ' '),
 );
+const firstPedCard = pedCross2[0];
+const crossTBeforeCard = await geoTransform('.cmb-map');
 await page.locator('.cmb-card-btn').first().click();
-await page.waitForTimeout(450);
+await page.waitForTimeout(650);
 check('signage: crossings gallery card opens clue drawer', (await page.locator('.drawer').count()) === 1);
+check(
+  'signage: crossings gallery card zooms the map board and the drawer locator to its tell',
+  (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(firstPedCard.slug).title.toUpperCase() &&
+    (await geoTransform('.cmb-map')) !== crossTBeforeCard &&
+    (await zoomOf('.cmb-map')) > 1.5 &&
+    (await zoomOf('.drawer .locator-map')) > 1.5,
+  `board scale ${await zoomOf('.cmb-map')}, drawer locator scale ${await zoomOf('.drawer .locator-map')}`,
+);
 await page.locator('.drawer-close').click();
 await page.waitForTimeout(250);
 await page.screenshot({ path: `${OUT}/qa-signage-crossings.png` });
@@ -398,12 +435,16 @@ await page.screenshot({ path: `${OUT}/qa-signage-crossings.png` });
 // Other sign-type deep link: Stop signs
 await go('signage/signs/stop');
 const stops2 = signs2.filter((i) => i.signType === 'stop');
+const stopInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'signage: stop signs deep link loads its subpage',
+  'signage: stop signs deep link loads its subpage, zoomed to its first tell and resettable to the world',
   (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'stop signs' &&
+    stopInitialZoom > 2 &&
+    (await zoomOf('.cmb-map')) === 1 &&
     (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(stops2.map((i) => i.slug)).size &&
     (await page.locator('.cmb-map .wmap-pin-img').count()) >= 14,
-  `${stops2.length} stop clues`,
+  `${stops2.length} stop clues; initial scale ${stopInitialZoom}`,
 );
 check('signage: stop subpage marks Stop signs chip active', /stop signs/i.test(await page.locator('.sign-subnav a.is-on').innerText()));
 
@@ -475,12 +516,15 @@ await go('signage/signs/road-numbers');
 await page.waitForSelector('.signlib-card', { timeout: 8000 });
 const roadNum2 = signs2.filter((i) => i.signType === 'road-numbers');
 const mrClue = allTabs.signs.find((i) => i.slug === 'eswatini' && i.signType === 'road-numbers' && /\bMR\b/.test(i.text.join(' ')));
+const roadNumInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'signage: road numbering subpage plots its clues and covers Eswatini MR roads',
+  'signage: road numbering subpage plots its clues, starts zoomed on its first tell and covers Eswatini MR roads',
   (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'road numbering' &&
+    roadNumInitialZoom > 1.5 &&
     (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(roadNum2.map((i) => i.slug)).size &&
     Boolean(mrClue) && mrClue.level <= 2,
-  `MR clue level ${mrClue?.level}; pins ${await page.locator('.cmb-map .wmap-pin-img').count()}`,
+  `MR clue level ${mrClue?.level}; initial scale ${roadNumInitialZoom}; pins ${await page.locator('.cmb-map .wmap-pin-img').count()}`,
 );
 await page.locator('.cmb-gallery .cmb-search input').fill('eswatini');
 await page.waitForTimeout(350);
@@ -501,22 +545,28 @@ await page.screenshot({ path: `${OUT}/qa-road-numbering.png` });
 await go('signage/signs/traffic-lights');
 await page.waitForSelector('.signlib-card', { timeout: 8000 });
 const tl2 = signs2.filter((i) => i.signType === 'traffic-lights');
+const tlInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'signage: traffic lights subpage maps its clues and loads the GeoHints traffic-light wall',
+  'signage: traffic lights subpage maps its clues, zooms to its first tell and loads the GeoHints traffic-light wall',
   (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'traffic lights' &&
+    tlInitialZoom > 1.5 &&
     (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(tl2.map((i) => i.slug)).size &&
     (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${libImgCount(['trafficLights']).toLocaleString()} photos`,
-  `${tl2.length} clues; ${(await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ')}`,
+  `${tl2.length} clues; initial scale ${tlInitialZoom}; ${(await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ')}`,
 );
 await go('signage/signs/bus-stops');
 await page.waitForSelector('.signlib-card', { timeout: 8000 });
 const bus2 = signs2.filter((i) => i.signType === 'bus-stops');
+const busInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'signage: bus & tram stops subpage maps its clues and loads the GeoHints bus/tram walls',
+  'signage: bus & tram stops subpage maps its clues, zooms to its first tell and loads the GeoHints bus/tram walls',
   (await page.locator('.stype-head h2').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'bus & tram stops' &&
+    busInitialZoom > 1.5 &&
     (await page.locator('.cmb-map .wmap-pin-img').count()) === new Set(bus2.map((i) => i.slug)).size &&
     (await page.locator('.signlib-result').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `${libImgCount(['busStop', 'tramStop']).toLocaleString()} photos`,
-  `${bus2.length} clues; ${await page.locator('.signlib-copy').innerText()}`.replace(/\s+/g, ' ').slice(0, 120),
+  `${bus2.length} clues; initial scale ${busInitialZoom}; ${await page.locator('.signlib-copy').innerText()}`.replace(/\s+/g, ' ').slice(0, 130),
 );
 await page.screenshot({ path: `${OUT}/qa-bus-stops.png` });
 
@@ -642,44 +692,60 @@ check('signage: plate key + wall return on the plates shelf', (await page.locato
 /* ------------------------------------------------------------------ */
 await go('roadcraft');
 check('roadcraft: default Japan', (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN');
-await zoomMap('.rc-map');
-const rTransform = await geoTransform('.rc-map');
-check('roadcraft: map zoomed in', !/scale\(1\)/.test(rTransform), rTransform);
+check('roadcraft: driving-side world map opens unzoomed', (await zoomOf('.rc-map')) === 1);
 await pinClick('.rc-map', 'brazil');
-await page.waitForTimeout(650);
+await page.waitForTimeout(600);
+const rBrazilT = await geoTransform('.rc-map');
 check(
-  'roadcraft: pin selects Brazil and keeps the map view',
-  (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL' && (await geoTransform('.rc-map')) === rTransform,
-  await geoTransform('.rc-map'),
+  'roadcraft: pin selects Brazil and zooms the map to it',
+  (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL' && (await zoomOf('.rc-map')) > 1.5,
+  rBrazilT,
 );
 check('roadcraft: driving side banner', /RIGHT/i.test(await page.locator('.rc-side-banner').innerText()));
 const rPoly = await polygonClick('.rc-map', 'japan');
-await page.waitForTimeout(500);
+await page.waitForTimeout(550);
+const rJapanT = await geoTransform('.rc-map');
 check(
-  'roadcraft: country polygon selects Japan and keeps the map view',
-  rPoly && (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN' && (await geoTransform('.rc-map')) === rTransform,
+  'roadcraft: country polygon selects Japan and zooms the map to it',
+  rPoly && (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN' && (await zoomOf('.rc-map')) > 1.5 && rJapanT !== rBrazilT,
+  rJapanT,
 );
 await page.locator('.side-btn--right').click();
 await page.waitForTimeout(550);
 const rcCountry = await page.locator('.rc-panel-head h2').innerText();
 check('roadcraft: right filter changes selection', rcCountry !== 'JAPAN', rcCountry);
-check('roadcraft: right filter keeps the map view (no zoom/reset)', (await geoTransform('.rc-map')) === rTransform, await geoTransform('.rc-map'));
 check(
-  'roadcraft: right filter hides left pins',
-  (await page.locator('.rc-map .wmap-pin').count()) < countriesAt(allTabs.roadcraft, 2),
-  String(await page.locator('.rc-map .wmap-pin').count()),
+  'roadcraft: right filter zooms the map to the newly selected country',
+  (await zoomOf('.rc-map')) > 1.5 && (await geoTransform('.rc-map')) !== rJapanT,
+  `scale ${await zoomOf('.rc-map')} on ${rcCountry}`,
+);
+await resetMap('.rc-map');
+const rightCountries = new Set(
+  tier(allTabs.roadcraft, 2)
+    .filter((i) => guideBySlug.get(i.slug)?.drivesOn !== 'left')
+    .map((i) => i.slug),
+).size;
+check(
+  'roadcraft: right filter hides left-driving countries from the world map',
+  (await page.locator('.rc-map .wmap-pin').count()) === rightCountries && rightCountries < countriesAt(allTabs.roadcraft, 2),
+  `${await page.locator('.rc-map .wmap-pin').count()} pins vs ${rightCountries} right-driving countries`,
 );
 await page.locator('.side-btn--left').click();
-await page.waitForTimeout(500);
+await page.waitForTimeout(550);
 check(
-  'roadcraft: left filter selects a left-driving country and keeps the map view',
-  /LEFT/i.test(await page.locator('.rc-side-banner').innerText()) && (await geoTransform('.rc-map')) === rTransform,
+  'roadcraft: left filter selects a left-driving country and zooms the map to it',
+  /LEFT/i.test(await page.locator('.rc-side-banner').innerText()) && (await zoomOf('.rc-map')) > 2,
+  `scale ${await zoomOf('.rc-map')} on ${await page.locator('.rc-panel-head h2').innerText()}`,
 );
 await page.locator('.side-btn--all').click();
 await page.waitForTimeout(500);
+await resetMap('.rc-map');
 const pinOk = await pinClick('.rc-map', 'brazil');
 await page.waitForTimeout(650);
-check('roadcraft: pin selects Brazil', pinOk && (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL');
+check(
+  'roadcraft: pin selects Brazil and zooms to it',
+  pinOk && (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL' && (await zoomOf('.rc-map')) > 1.5,
+);
 check('roadcraft: driving side banner is right for Brazil', /RIGHT/i.test(await page.locator('.rc-side-banner').innerText()));
 await page.screenshot({ path: `${OUT}/qa-roadcraft-brazil.png` });
 
@@ -695,10 +761,12 @@ check(
     /guardrails/i.test(await page.locator('.rc-subnav a.is-on').innerText()),
   page.url(),
 );
+const railInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'roadcraft: guardrail map plots one photo pin per country',
-  (await page.locator('.cmb-map .wmap-pin-img').count()) === railCountries2 && railCountries2 >= 40,
-  `${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${railCountries2} countries`,
+  'roadcraft: guardrail map starts zoomed on its first tell and plots one photo pin per country',
+  railInitialZoom > 1.5 && (await page.locator('.cmb-map .wmap-pin-img').count()) === railCountries2 && railCountries2 >= 40,
+  `initial scale ${railInitialZoom}; ${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${railCountries2} countries`,
 );
 check(
   'roadcraft: guardrail panel shows clue photo + tell',
@@ -706,15 +774,13 @@ check(
 );
 check('roadcraft: guardrail gallery shows 12 cards', (await page.locator('.cmb-card').count()) === Math.min(12, rails2.length), String(await page.locator('.cmb-card').count()));
 check('roadcraft: guardrail clues include full coverage for the cut', rails2.length >= 60, `${rails2.length} rail clues`);
-await zoomMap('.cmb-map');
-const railT = await geoTransform('.cmb-map');
 const railPinTarget = ['germany', 'france', 'japan', 'canada', 'brazil', 'united-states'].find((s) => rails2.some((i) => i.slug === s));
 await pinClick('.cmb-map', railPinTarget);
-await page.waitForTimeout(450);
+await page.waitForTimeout(550);
 check(
-  'roadcraft: guardrail photo-pin click keeps map view + changes country',
-  (await geoTransform('.cmb-map')) === railT && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(railPinTarget).title.toUpperCase(),
-  await page.locator('.cmb-panel .bp-head h2').innerText(),
+  'roadcraft: guardrail photo-pin click selects the country and zooms the map to it',
+  (await zoomOf('.cmb-map')) > 1.5 && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(railPinTarget).title.toUpperCase(),
+  `scale ${await zoomOf('.cmb-map')} on ${await page.locator('.cmb-panel .bp-head h2').innerText()}`,
 );
 await page.locator('.cmb-gallery .cmb-search input').fill('reflector');
 await page.waitForTimeout(350);
@@ -737,10 +803,12 @@ check(
     /street furniture/i.test(await page.locator('.rc-subnav a.is-on').innerText()),
   page.url(),
 );
+const furnInitialZoom = await zoomOf('.cmb-map');
+await resetMap('.cmb-map');
 check(
-  'roadcraft: street furniture map plots one photo pin per country',
-  (await page.locator('.cmb-map .wmap-pin-img').count()) === furnCountries2 && furnCountries2 >= 45,
-  `${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${furnCountries2} countries`,
+  'roadcraft: street furniture map starts zoomed on its first tell and plots one photo pin per country',
+  furnInitialZoom > 1.5 && (await page.locator('.cmb-map .wmap-pin-img').count()) === furnCountries2 && furnCountries2 >= 45,
+  `initial scale ${furnInitialZoom}; ${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${furnCountries2} countries`,
 );
 check(
   'roadcraft: street furniture covers lamps, hydrants, kerbs, water tanks, fences and walls',
@@ -758,15 +826,13 @@ check(
   (await page.locator('.cmb-panel .bp-img').count()) === 1 && (await page.locator('.cmb-panel .bp-text .rich').innerText()).length > 20,
 );
 check('roadcraft: street furniture gallery shows 12 cards', (await page.locator('.cmb-card').count()) === Math.min(12, furn2.length), String(await page.locator('.cmb-card').count()));
-await zoomMap('.cmb-map');
-const furnT = await geoTransform('.cmb-map');
 const furnPinTarget = ['united-states', 'kenya', 'australia', 'new-zealand', 'turkey', 'brazil'].find((s) => furn2.some((i) => i.slug === s));
 await pinClick('.cmb-map', furnPinTarget);
-await page.waitForTimeout(450);
+await page.waitForTimeout(550);
 check(
-  'roadcraft: street furniture photo-pin click keeps map view + changes country',
-  (await geoTransform('.cmb-map')) === furnT && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(furnPinTarget).title.toUpperCase(),
-  await page.locator('.cmb-panel .bp-head h2').innerText(),
+  'roadcraft: street furniture photo-pin click selects the country and zooms the map to it',
+  (await zoomOf('.cmb-map')) > 1.5 && (await page.locator('.cmb-panel .bp-head h2').innerText()) === guideBySlug.get(furnPinTarget).title.toUpperCase(),
+  `scale ${await zoomOf('.cmb-map')} on ${await page.locator('.cmb-panel .bp-head h2').innerText()}`,
 );
 await page.locator('.cmb-gallery .cmb-search input').fill('hydrant');
 await page.waitForTimeout(350);
@@ -799,15 +865,19 @@ check(
 );
 await zoomMap('.ground-map');
 const gTransform = await geoTransform('.ground-map');
-check('ground: map zoomed in', !/scale\(1\)/.test(gTransform), gTransform);
+check('ground: map zoomed in by wheel', !/scale\(1\)/.test(gTransform), gTransform);
 const gPin = await pinClick('.ground-map', 'rwanda');
 await page.waitForTimeout(600);
 const rwTiles = await page.locator('.ground-tile').count();
 const rwExpected = archItems2.filter((i) => i.slug === 'rwanda').length;
 check(
-  'ground: pin isolates Rwanda and keeps the map view',
-  gPin && rwTiles === rwExpected && /RWANDA/i.test(await page.locator('.ground-mosaic').innerText()) && (await geoTransform('.ground-map')) === gTransform,
-  `tiles=${rwTiles}`,
+  'ground: pin isolates Rwanda and zooms the map to it',
+  gPin &&
+    rwTiles === rwExpected &&
+    /RWANDA/i.test(await page.locator('.ground-mosaic').innerText()) &&
+    (await geoTransform('.ground-map')) !== gTransform &&
+    (await zoomOf('.ground-map')) > 2,
+  `tiles=${rwTiles}, scale ${await zoomOf('.ground-map')}`,
 );
 if (rwTiles) {
   await page.locator('.ground-tile-btn').first().click();
@@ -820,12 +890,12 @@ const gPoly = await polygonClick('.ground-map', 'turkey');
 await page.waitForTimeout(550);
 const trExpected = archItems2.filter((i) => i.slug === 'turkey').length;
 check(
-  'ground: country polygon isolates Turkey and keeps the map view',
+  'ground: country polygon isolates Turkey and zooms the map to it',
   gPoly &&
     (await page.locator('.ground-tile').count()) === trExpected &&
     /TURKEY/i.test(await page.locator('.ground-mosaic').innerText()) &&
-    (await geoTransform('.ground-map')) === gTransform,
-  `tiles=${await page.locator('.ground-tile').count()}`,
+    (await zoomOf('.ground-map')) > 2,
+  `tiles=${await page.locator('.ground-tile').count()}, scale ${await zoomOf('.ground-map')}`,
 );
 await page.screenshot({ path: `${OUT}/qa-ground-arch.png` });
 
@@ -926,26 +996,27 @@ check('atlas: card selects Japan', (await page.locator('.atlas-panel-head h2').i
 await page.locator('.atlas-search input').fill('');
 await page.waitForTimeout(350);
 
-// Remount the Atlas tab for a fresh world view (no focus zoom) so pins + polygons are on screen.
+// Remount the Atlas tab for a fresh world view so pins + polygons are on screen.
 await go('home');
 await go('atlas');
+check('atlas: map opens on the whole world (no focus zoom)', (await zoomOf('.atlas-map')) === 1);
 await page.locator('.atlas-map').scrollIntoViewIfNeeded();
 await page.waitForTimeout(250);
-await zoomMap('.atlas-map');
-const aTransform = await geoTransform('.atlas-map');
-check('atlas: map zoomed in', !/scale\(1\)/.test(aTransform), aTransform);
 await pinClick('.atlas-map', 'germany');
-await page.waitForTimeout(500);
+await page.waitForTimeout(600);
+const aGermany = await geoTransform('.atlas-map');
 check(
-  'atlas: pin selects Germany and keeps the map view',
-  (await page.locator('.atlas-panel-head h2').innerText()) === 'GERMANY' && (await geoTransform('.atlas-map')) === aTransform,
-  await geoTransform('.atlas-map'),
+  'atlas: pin selects Germany and zooms the map to it',
+  (await page.locator('.atlas-panel-head h2').innerText()) === 'GERMANY' && (await zoomOf('.atlas-map')) > 2,
+  aGermany,
 );
 const aPoly = await polygonClick('.atlas-map', 'kenya');
-await page.waitForTimeout(500);
+await page.waitForTimeout(550);
+const aKenya = await geoTransform('.atlas-map');
 check(
-  'atlas: country polygon selects Kenya and keeps the map view',
-  aPoly && (await page.locator('.atlas-panel-head h2').innerText()) === 'KENYA' && (await geoTransform('.atlas-map')) === aTransform,
+  'atlas: country polygon selects Kenya and zooms the map to it',
+  aPoly && (await page.locator('.atlas-panel-head h2').innerText()) === 'KENYA' && (await zoomOf('.atlas-map')) > 2 && aKenya !== aGermany,
+  aKenya,
 );
 
 await page.locator('.atlas-sort select').scrollIntoViewIfNeeded();
@@ -1100,12 +1171,15 @@ check('level: choice persists after reload', (await page.inputValue('#player-lev
 await page.screenshot({ path: `${OUT}/qa-home-beginner.png` });
 
 await page.locator('.tab-link', { hasText: 'Bollards' }).click();
-await page.waitForTimeout(500);
+await page.waitForTimeout(600);
+const bBeginnerZoom = await zoomOf('.bollard-map');
+await resetMap('.bollard-map');
 check(
-  'level beginner: bollards map shows only starter countries',
-  (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 1) &&
+  'level beginner: bollards map opens zoomed to its starter tell and its world view shows only starter countries',
+  bBeginnerZoom > 2 &&
+    (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 1) &&
     (await page.locator('.level-band-text').innerText()).includes(`Showing ${tier(allTabs.bollards, 1).length} of ${allTabs.bollards.length} bollard clues`),
-  `${await page.locator('.bollard-map .wmap-pin').count()} pins`,
+  `${await page.locator('.bollard-map .wmap-pin').count()} pins; initial scale ${bBeginnerZoom}`,
 );
 
 await page.locator('.tab-link', { hasText: 'Signage' }).click();
@@ -1192,14 +1266,19 @@ check(
 await page.locator('.tab-link', { hasText: 'Bollards' }).click();
 await page.waitForTimeout(500);
 check(
-  'level advanced: bollards band shows the full set',
-  (await page.locator('.level-band-text').innerText()).includes(`Showing ${allTabs.bollards.length} of ${allTabs.bollards.length} bollard clues`),
+  'level advanced: bollards band shows the full set and its map opens zoomed to its first tell',
+  (await page.locator('.level-band-text').innerText()).includes(`Showing ${allTabs.bollards.length} of ${allTabs.bollards.length} bollard clues`) &&
+    (await zoomOf('.bollard-map')) > 2,
+  `scale ${await zoomOf('.bollard-map')}`,
 );
+await resetMap('.bollard-map');
 await pinClick('.bollard-map', 'japan');
-await page.waitForTimeout(500);
+await page.waitForTimeout(550);
 check(
   'level advanced: deep regional bollards lead and are badged',
-  (await page.locator('.bp-text .deep-tag').count()) === 1 && /DEEP CUT/i.test(await page.locator('.bp-text .deep-tag').innerText()),
+  (await page.locator('.bp-head h2').innerText()) === 'JAPAN' &&
+    (await page.locator('.bp-text .deep-tag').count()) === 1 &&
+    /DEEP CUT/i.test(await page.locator('.bp-text .deep-tag').innerText()),
   (await page.locator('.bp-head h2').innerText()),
 );
 await page.screenshot({ path: `${OUT}/qa-bollards-advanced.png` });

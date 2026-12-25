@@ -132,6 +132,8 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [visible, setVisible] = useState(30);
+  const [mapFocus, setMapFocus] = useState(null);
+  const [mapReset, setMapReset] = useState(0);
 
   useEffect(() => {
     setVisible(30);
@@ -182,6 +184,8 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
   useEffect(() => {
     if (activeCountry && !mapGroups.some((g) => g.id === activeCountry)) {
       setActiveCountry(null);
+      setMapFocus(null);
+      setMapReset((n) => n + 1);
     }
   }, [activeCountry, mapGroups]);
 
@@ -212,29 +216,48 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
   const hasFilters = activeTrait !== 'all' || activeRegion !== 'all' || Boolean(activeCountry) || Boolean(query.trim());
   const isolated = activeCountry ? mapGroups.find((g) => g.id === activeCountry) : null;
 
+  const clearCountry = () => {
+    setActiveCountry(null);
+    setMapFocus(null);
+    setMapReset((n) => n + 1);
+  };
   const changeTrait = (value) => {
     setActiveTrait(value);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
   const changeRegion = (value) => {
     setActiveRegion(value);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
   const changeQuery = (value) => {
     setQuery(value);
-    if (activeCountry) setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
   const clearAll = () => {
     setActiveTrait('all');
     setActiveRegion('all');
     setQuery('');
-    setActiveCountry(null);
+    if (activeCountry) clearCountry();
   };
 
-  // Map selections (pin or polygon) never move or zoom the map.
+  // Clicking a pin or country zooms the mini map to that country; clicking
+  // again (or resetting the map) returns to the world view.
   const toggleCountry = (slug) => {
     if (!mapGroups.some((m) => m.id === slug)) return;
-    setActiveCountry((cur) => (cur === slug ? null : slug));
+    if (activeCountry === slug) {
+      clearCountry();
+      return;
+    }
+    const it = items.find((i) => i.slug === slug);
+    setActiveCountry(slug);
+    if (it) {
+      setMapFocus({
+        lng: it.lng,
+        lat: it.lat,
+        featureId: it.featureId || null,
+        nonce: `${slug}-${Date.now()}-${Math.random()}`,
+      });
+    }
   };
   const onCountryClick = (featureId) => {
     const slug = featureToSlug[featureId];
@@ -290,11 +313,13 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
                 onPinClick={toggleCountry}
                 onCountryClick={onCountryClick}
                 onBackgroundClick={() => {
-                  if (activeCountry) setActiveCountry(null);
+                  if (activeCountry) clearCountry();
                 }}
-                ariaLabel="Map of countries with pole clues; click a dot or a shaded country to isolate it"
+                focus={mapFocus}
+                resetNonce={mapReset}
+                ariaLabel="Map of countries with pole clues; click a dot or a shaded country to zoom in and isolate it"
               />
-              <p className="rail-help">Click a dot or shaded country to isolate it. Click again to return to the wall.</p>
+              <p className="rail-help">Click a dot or shaded country to zoom in and isolate it. Click it again or reset the map to return to the world.</p>
             </div>
 
             <div className="rail-block">
