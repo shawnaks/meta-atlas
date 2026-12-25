@@ -5,6 +5,8 @@ import ChapterHead from '../components/ChapterHead.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import WorldMap from '../components/WorldMap.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
 
@@ -191,12 +193,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
         title="Ground Truth"
         theme="light"
         accent="var(--green)"
-        deck={
-          <>
-            Landforms, rooftops and the plants that rat a place out. When there is no sign, no plate and no bollard in
-            sight, the ground itself is still talking.
-          </>
-        }
+        deck={briefFor('ground', level).deck}
         stats={[
           { value: items.length, label: 'ground clues' },
           { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
@@ -207,6 +204,8 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
       >
         <LevelBar level={level} count={items.length} total={allItems.length} noun="ground clues" />
       </ChapterHead>
+
+      <FieldBrief tabId="ground" level={level} atlas={atlas} />
 
       <section className="ground-section">
         <div className="shell">

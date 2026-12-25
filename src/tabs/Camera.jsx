@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import atlasData from '../data/atlas.json';
 import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import DichotomousKey from '../components/DichotomousKey.jsx';
 import { DICHOTOMOUS_KEYS } from '../data/dichotomousKeys.js';
@@ -102,12 +104,7 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
         title="Camera & Coverage"
         theme="light"
         accent="var(--red)"
-        deck={
-          <>
-            Before the scenery says anything, the camera can give the place away. Blur shape, colour, saturation, a roof
-            rack, a low mount or a trekker: seven lens tells, one timeline.
-          </>
-        }
+        deck={briefFor('camera', level).deck}
         stats={[
           { value: items.length, label: 'camera clues' },
           { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
@@ -116,6 +113,8 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
       >
         <LevelBar level={level} count={items.length} total={allItems.length} noun="camera clues" />
       </ChapterHead>
+
+      <FieldBrief tabId="camera" level={level} atlas={atlas} />
 
       <section className="camera-section">
         <div className="shell">

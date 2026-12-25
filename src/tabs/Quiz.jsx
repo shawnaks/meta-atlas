@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight, Check, RotateCcw, X } from 'lucide-react';
 import atlasData from '../data/atlas.json';
 import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import RichText from '../components/RichText.jsx';
 import { levelInfo, QUIZ_CATEGORIES } from '../lib/levels.js';
 import { SIGN_TYPE_LABELS } from '../lib/signTypes.js';
@@ -206,12 +208,7 @@ export default function Quiz({ atlas = atlasData, level = 'intermediate' }) {
         title="Quiz"
         theme="dark"
         accent="var(--lime)"
-        deck={
-          <>
-            One photo, four countries. Quiz every meta type mixed together, or isolate a single family — bollards,
-            poles, signs, words, plates, roadcraft, ground or camera. The question pool follows your player level.
-          </>
-        }
+        deck={briefFor('quiz', level).deck}
         stats={[
           { value: totalPool, label: 'clues in your pool' },
           { value: allCountries.length, label: 'countries' },
@@ -226,6 +223,8 @@ export default function Quiz({ atlas = atlasData, level = 'intermediate' }) {
           note="Every question is drawn from the category below at your level."
         />
       </ChapterHead>
+
+      <FieldBrief tabId="quiz" level={level} atlas={atlas} />
 
       <section className="quiz-stage on-dark theme-dark">
         <div className="shell">

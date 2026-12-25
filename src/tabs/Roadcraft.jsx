@@ -7,6 +7,8 @@ import WorldMap from '../components/WorldMap.jsx';
 import ClueMapBoard from '../components/ClueMapBoard.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
 
@@ -186,13 +188,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
         title="Roadcraft"
         theme="yellow"
         accent="var(--yellow)"
-        deck={
-          <>
-            Which side drives, how the paint is dashed, which guardrail keeps watch and what the street lamps are made
-            of. Read the road itself: the lines, the pavement, the barriers, the roadside furniture and the handedness of
-            a country.
-          </>
-        }
+        deck={briefFor('roadcraft', level).deck}
         stats={
           isGuardrails
             ? [
@@ -220,6 +216,8 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
           <LevelBar level={level} count={items.length} total={allItems.length} noun="road clues" />
         )}
       </ChapterHead>
+
+      <FieldBrief tabId="roadcraft" level={level} atlas={atlas} />
 
       <section className="roadcraft-section" ref={stageRef}>
         <div className="shell">

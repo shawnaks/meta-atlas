@@ -185,6 +185,39 @@ const GLOSSARY = [
     term: 'Regionguess',
     def: 'Getting the right subdivision, province or area inside a country, rather than only the country itself.',
   },
+  // Field objects: also defined in the per-tab field briefings.
+  {
+    term: 'Bollard',
+    def: 'The short post at the edge of the road that marks the verge; also called a delineator or reflector post. Shape, colour and reflector decide the country.',
+  },
+  {
+    term: 'Reflector',
+    def: 'The small coloured plastic or glass piece on a bollard, guardrail or post that bounces light back at night. Colour and position are country-specific.',
+  },
+  {
+    term: 'Poletop',
+    def: 'The top of a utility pole: crossarms, insulators and caps. Its shape is one of the most reliable country and regional clues.',
+  },
+  {
+    term: 'Chevron',
+    def: 'The arrow panel on a sharp bend. Background colour, arrow colour and shape change by country.',
+  },
+  {
+    term: 'Route shield',
+    def: 'The badge or shape that carries a road number, such as a US state highway shield or a rectangular European route box.',
+  },
+  {
+    term: 'Guardrail',
+    def: 'The metal safety barrier along the road edge. Profile, end shape and reflector colour separate countries.',
+  },
+  {
+    term: 'Sign back',
+    def: 'The rear of a road sign. Its colour, stripes and stickers are often regional or city-specific.',
+  },
+  {
+    term: 'Kerb',
+    def: 'The raised or painted edge between road and pavement; striped or painted kerbs often mark a region or city.',
+  },
 ];
 
 const SECTIONS = [
@@ -229,7 +262,7 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
         stats={[
           { value: 6, label: 'round questions' },
           { value: 11, label: 'controls & hotkeys' },
-          { value: 18, label: 'glossary terms' },
+          { value: GLOSSARY.length, label: 'glossary terms' },
         ]}
       >
         <LevelBar

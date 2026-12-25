@@ -1256,6 +1256,86 @@ await setLevel('intermediate');
 check('level: reset back to intermediate', (await page.inputValue('#player-level')) === 'intermediate');
 
 /* ------------------------------------------------------------------ */
+/* FIELD BRIEFS BY LEVEL                                               */
+/* ------------------------------------------------------------------ */
+const briefTabs = ['bollards', 'poles', 'signage', 'roadcraft', 'ground', 'camera', 'quiz', 'atlas', 'geohints'];
+const briefTitles = {};
+for (const lvl of ['beginner', 'intermediate', 'advanced']) {
+  await setLevel(lvl);
+  for (const tab of briefTabs) {
+    await go(tab);
+    briefTitles[`${lvl}:${tab}`] = (await page.locator('.brief-title').innerText()).trim();
+  }
+}
+check(
+  'briefs: all nine sections show a field brief at every level',
+  Object.values(briefTitles).every(Boolean) && Object.keys(briefTitles).length === 27,
+  `${Object.keys(briefTitles).length} briefs`,
+);
+check(
+  'briefs: every section has a different brief for beginner, intermediate and advanced',
+  briefTabs.every((tab) => new Set(['beginner', 'intermediate', 'advanced'].map((l) => briefTitles[`${l}:${tab}`])).size === 3),
+);
+await setLevel('beginner');
+await go('bollards');
+const bBrief = page.locator('.brief-band--beginner');
+check(
+  'briefs beginner: bollards brief defines bollard, reflector, verge and delineator with three steps',
+  (await bBrief.locator('.brief-title').innerText()).toLowerCase() === 'start with the post at the roadside.' &&
+    (await bBrief.locator('.brief-steps li').count()) === 3 &&
+    (await bBrief.locator('.brief-term').count()) >= 4 &&
+    /short post at the edge of the road/i.test(await bBrief.locator('.brief-terms').innerText()),
+  (await bBrief.locator('.brief-terms').innerText()).replace(/\s+/g, ' ').slice(0, 90),
+);
+check(
+  'briefs beginner: bollards brief shows a loaded beginner-guide illustration',
+  await page.evaluate(() => {
+    const img = document.querySelector('.brief-figure img');
+    return Boolean(img && img.complete && img.naturalWidth > 0);
+  }),
+);
+const figTabs = {};
+for (const tab of ['bollards', 'poles', 'signage', 'roadcraft', 'ground', 'camera']) {
+  await go(tab);
+  figTabs[tab] = await page.locator('.brief-figure img').count();
+}
+check(
+  'briefs beginner: all six field tabs carry a labelled illustration',
+  Object.values(figTabs).every((n) => n === 1),
+  JSON.stringify(figTabs),
+);
+await go('signage');
+check(
+  'briefs beginner: signage brief explains stop, yield, chevron, road numbering and plates',
+  (await page.locator('.brief-term').count()) === 5 &&
+    /STOP SIGN/i.test(await page.locator('.brief-terms').innerText()) &&
+    /CHEVRON/i.test(await page.locator('.brief-terms').innerText()) &&
+    /ROAD NUMBERING/i.test(await page.locator('.brief-terms').innerText()),
+);
+check(
+  'briefs beginner: chapter deck follows the level',
+  /Start with the signs you already recognise/i.test(await page.locator('.chapter-deck').innerText()),
+  await page.locator('.chapter-deck').innerText(),
+);
+await setLevel('intermediate');
+await go('signage');
+check(
+  'briefs intermediate: signage brief talks country-level sorting and drops the beginner figure',
+  /Compare the shape, then the detail/i.test(await page.locator('.brief-title').innerText()) &&
+    (await page.locator('.brief-figure').count()) === 0,
+);
+await setLevel('advanced');
+await go('roadcraft');
+check(
+  'briefs advanced: roadcraft brief targets regional paint and local furniture',
+  /Regional paint and local furniture/i.test(await page.locator('.brief-title').innerText()) &&
+    (await page.locator('.brief-terms').innerText()).length > 30,
+);
+await go('geohints/flags');
+check('briefs: GeoHints library detail pages omit the index brief', (await page.locator('.brief-band').count()) === 0);
+await setLevel('intermediate');
+
+/* ------------------------------------------------------------------ */
 /* MANUAL + HISTORY (intermediate)                                     */
 /* ------------------------------------------------------------------ */
 await go('atlas');
@@ -1273,6 +1353,21 @@ check('manual: Q1 opens', (await page.locator('.q-item.is-open .q-title').innerT
 await page.locator('.glossary-term', { hasText: 'NMPZ' }).click();
 await page.waitForTimeout(250);
 check('manual: glossary switches', (await page.locator('.glossary-panel h3').innerText()) === 'NMPZ');
+check(
+  'manual: glossary now defines field objects such as bollard, poletop, chevron, route shield and kerb',
+  (await page.locator('.glossary-term').count()) >= 26 &&
+    /Bollard/i.test(await page.locator('.glossary-terms').innerText()) &&
+    /Poletop/i.test(await page.locator('.glossary-terms').innerText()) &&
+    /Chevron/i.test(await page.locator('.glossary-terms').innerText()) &&
+    /Kerb/i.test(await page.locator('.glossary-terms').innerText()),
+  `${await page.locator('.glossary-term').count()} terms`,
+);
+await page.locator('.glossary-term', { hasText: 'Bollard' }).click();
+await page.waitForTimeout(250);
+check(
+  'manual: bollard glossary entry defines the roadside post',
+  (await page.locator('.glossary-panel h3').innerText()).toLowerCase() === 'bollard' && /short post/i.test(await page.locator('.glossary-panel').innerText()),
+);
 await page.screenshot({ path: `${OUT}/qa-manual-q2.png` });
 await page.locator('.manual-toc-btn', { hasText: 'The cockpit' }).click();
 await page.waitForTimeout(900);

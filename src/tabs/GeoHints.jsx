@@ -5,6 +5,8 @@ import geohintsData from '../data/geohints.json';
 import { GEOHINTS_SECTIONS, GEOHINTS_BY_ID } from '../data/geohintsIndex.js';
 import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 
 const PAGE = 24;
 
@@ -190,12 +192,7 @@ function GeoIndex({ atlas, level }) {
         title="GeoHints"
         theme="dark"
         accent="#7fd1ae"
-        deck={
-          <>
-            Every GeoHints meta section in one library. Sections Meta Atlas already covers in depth open in their own
-            field tabs; the rest are local, searchable copies of the GeoHints sheets with their images.
-          </>
-        }
+        deck={briefFor('geohints', level).deck}
         stats={[
           { value: GEOHINTS_SECTIONS.length, label: 'meta sections' },
           { value: diveCount, label: 'Meta Atlas deep-dives' },
@@ -203,8 +200,10 @@ function GeoIndex({ atlas, level }) {
           { value: geohintsData.meta.entryCount.toLocaleString(), label: 'library entries' },
         ]}
       >
-        <LevelBar level={level} note="Reference library — all 26 sections stay open at every level." />
+        <LevelBar level={level} note="Reference library - all 26 sections stay open at every level." />
       </ChapterHead>
+
+      <FieldBrief tabId="geohints" level={level} atlas={atlas} />
 
       <section className="geo-section">
         <div className="shell">

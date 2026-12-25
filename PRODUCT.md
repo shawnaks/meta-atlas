@@ -6,6 +6,9 @@ A local-first, interactive field atlas of GeoGuessr metas for players from begin
 ## Audience
 GeoGuessr players learning to recognise countries and regions from the clues in front of them. The header **Player level** dropdown switches the whole site between New / Beginner (starter clues only), Intermediate (country-level metas) and Advanced (everything, with deep region-guessing cuts sorted first and badged).
 
+## Audience and level guidance
+The **Player level** dropdown changes more than the clue count. Every content section opens with a level-specific field briefing and a matching chapter deck: Beginner briefings explain the object from first principles (what a bollard, poletop or chevron is), show a labelled beginner-guide illustration, give three "what to look for" steps and define the key words; Intermediate briefings explain how to sort countries with the clue; Advanced briefings explain regional exceptions and deep-cut terms. The Field Manual glossary defines the field objects as well as community slang. Basecamp, the quiz, the Country Atlas and the Field Manual already carried level-specific guidance and continue to follow the same level.
+
 ## Surfaces
 Single-page React app with hash routing and eleven tabs: Basecamp, Bollards, Poles, Signage, Roadcraft, Ground Truth, Camera & Coverage, Quiz, Country Atlas, GeoHints, Field Manual. Deep links include `#signage/plates`, `#signage/signs/crossings`, `#signage/signs/road-numbers`, `#signage/signs/traffic-lights`, `#roadcraft/guardrails`, `#roadcraft/furniture`, `#roadcraft/left`, `#camera/car`, `#ground/architecture`, `#geohints/flags` and `#atlas/japan`.
 

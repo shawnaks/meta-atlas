@@ -7,6 +7,8 @@ import RichText from '../components/RichText.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import WorldMap from '../components/WorldMap.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
 
@@ -259,12 +261,7 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
         title="Poles"
         theme="light"
         accent="var(--orange)"
-        deck={
-          <>
-            Wood, concrete, metal, or a very particular hat. The pole is the quietest clue on the road, until you
-            notice the insulators, the stickers and the shape of the top.
-          </>
-        }
+        deck={briefFor('poles', level).deck}
         stats={[
           { value: items.length, label: 'pole specimens' },
           { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
@@ -273,6 +270,8 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
       >
         <LevelBar level={level} count={items.length} total={allItems.length} noun="pole clues" />
       </ChapterHead>
+
+      <FieldBrief tabId="poles" level={level} atlas={atlas} />
 
       <section className="poles-section">
         <div className="shell poles-layout">

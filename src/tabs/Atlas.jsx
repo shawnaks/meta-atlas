@@ -5,6 +5,8 @@ import ChapterHead from '../components/ChapterHead.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import WorldMap from '../components/WorldMap.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import { levelInfo } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
 
@@ -195,12 +197,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
         title="Country Atlas"
         theme="light"
         accent="var(--lime)"
-        deck={
-          <>
-            Every location guide on one map. Search the directory, open a country sheet, check its key tells, then dive
-            into the full Plonk It guide when you want every region and exception.
-          </>
-        }
+        deck={briefFor('atlas', level).deck}
         stats={[
           { value: locationGuides.length, label: 'location guides' },
           { value: libraryGuides.length, label: 'library pages' },
@@ -215,6 +212,8 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
           note={`All ${locationGuides.length} guides stay browsable; each country sheet highlights the key tells that match your level.`}
         />
       </ChapterHead>
+
+      <FieldBrief tabId="atlas" level={level} atlas={atlas} />
 
       <section className="atlas-section">
         <div className="shell">

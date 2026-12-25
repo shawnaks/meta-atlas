@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowUpRight, Search, Shuffle, X } from 'lucide-react';
 import atlasData from '../data/atlas.json';
 import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import ClueMapBoard from '../components/ClueMapBoard.jsx';
 import SignLibraryWall from '../components/SignLibraryWall.jsx';
@@ -192,12 +194,7 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
         title="Signage"
         theme="blue"
         accent="var(--lime)"
-        deck={
-          <>
-            Signs, plates and the words printed on them. A country’s whole graphic identity, reduced to a border colour, a
-            font, a strip of blue, or one very specific word for street.
-          </>
-        }
+        deck={briefFor('signage', level).deck}
         stats={[
           { value: levelTotal, label: 'signage specimens' },
           { value: levelCountries, label: 'countries' },
@@ -208,6 +205,8 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
       >
         <LevelBar level={level} count={levelTotal} total={meta.total} noun="signage specimens" />
       </ChapterHead>
+
+      <FieldBrief tabId="signage" level={level} atlas={atlas} />
 
       <section className="signage-section">
         <div className="shell">

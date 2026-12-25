@@ -4,6 +4,8 @@ import atlasData from '../data/atlas.json';
 import { BOLLARD_NUANCES } from '../data/bollardNuances.js';
 import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
+import FieldBrief from '../components/FieldBrief.jsx';
+import { briefFor } from '../data/levelBriefs.js';
 import RichText from '../components/RichText.jsx';
 import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import DichotomousKey from '../components/DichotomousKey.jsx';
@@ -188,12 +190,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
         title="Bollards"
         theme="dark"
         accent="var(--lime)"
-        deck={
-          <>
-            The little posts that give a country away. Learn the silhouette first, then the reflector, the stripe and the
-            strange regional exceptions that look almost like something else.
-          </>
-        }
+        deck={briefFor('bollards', level).deck}
         stats={[
           { value: items.length, label: 'bollard specimens' },
           { value: groups.size, label: 'countries' },
@@ -216,6 +213,8 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
         </div>
         <LevelBar level={level} count={items.length} total={allItems.length} noun="bollard clues" />
       </ChapterHead>
+
+      <FieldBrief tabId="bollards" level={level} atlas={atlas} />
 
       {mode === 'study' && group ? (
         <>

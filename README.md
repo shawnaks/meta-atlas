@@ -34,6 +34,14 @@ The header has a **Player level** dropdown with three cumulative cuts. Every fie
 
 Every clue in `atlas.json` carries a `level` tier (1 Starter, 2 Core, 3 Deep). The classifier lives in `scripts/classify.mjs`.
 
+Each section also opens with a **level-specific field briefing** (`FieldBrief`, content in `src/data/levelBriefs.js`), and the chapter deck changes with the level:
+
+- **Beginner** — what the clue object actually is (e.g. "a bollard is the short post at the edge of the road"), what to look for in three steps, a labelled illustration from the beginner's guide on every field tab, and a "Words to know" mini-glossary (bollard, reflector, poletop, chevron, route shield, Gen 2/3/4, …).
+- **Intermediate** — how to sort countries with the clue (outline vs reflector, material vs poletop, shape vs colour, paint vs barriers) and the terms that matter for comparing lookalikes.
+- **Advanced** — how to read regional exceptions (state and city variants, regional numbering, local furniture, coverage quirks) with deep-cut terminology.
+
+The Field Manual's glossary now also defines the field objects themselves (bollard, reflector, poletop, chevron, route shield, guardrail, sign back, kerb) alongside the community slang.
+
 ## The tabs
 
 | Tab | What it is | How it is organised |
@@ -48,7 +56,7 @@ Every clue in `atlas.json` carries a `level` tier (1 Starter, 2 Core, 3 Deep). T
 | **Quiz** | Cross-meta quiz | General meta (mixed across all families, cycling types so none dominates) or any of 8 specific types: Bollards, Poles, Road signs, Words & script, Licence plates, Roadcraft (road lines, guardrails and street furniture), Ground, Camera. Four choices per clue, reveal with the full tip, streak tracking; the pool follows the player level |
 | **Country Atlas** | The whole guide library on one map | 136 location guides, continent map with clickable polygons and pins that don't move the view, country sheet with level-matched key tells, searchable/sortable directory and four library pages |
 | **GeoHints** | Complete 26-section meta library | The GeoHints index: 11 sections link into Meta Atlas deep-dives with sample galleries (licence plates opens the Signage key and wall); 15 are local, searchable copies of the GeoHints sheets (2,449 entries, 1,774 entry images) including Companies, Currencies, Domains, Flags, Follow Cars, Google Vehicles, House Numbers, Phone Numbers, Post Boxes, Rifts, Sidewalks, Snow, Street Suffix, Traffic Lights and Years. The cached plate sheet adds 299 cards / 321 pictures to the Signage plate wall, and the 17 GeoHints sign sheets (7,251 sign photos; 177 more traffic-light photos come from the Traffic Lights sheet) power the sign-type photo walls |
-| **Field Manual** | The beginner's guide, distilled | Six-question round checklist with level-specific guidance, cockpit/hotkey reference, practice habits and an 18-term glossary |
+| **Field Manual** | The beginner's guide, distilled | Six-question round checklist with level-specific guidance, cockpit/hotkey reference, practice habits and a 26-term glossary — community slang plus the field objects (bollard, reflector, poletop, chevron, route shield, guardrail, sign back, kerb) |
 
 Deep links work throughout, for example `#bollards`, `#atlas/japan`, `#quiz`, `#signage/plates`, `#signage/signs/crossings`, `#signage/signs/road-numbers`, `#signage/signs/traffic-lights`, `#roadcraft/guardrails`, `#roadcraft/furniture`, `#camera/lowcam`, `#geohints/flags`, `#geohints/googleVehicles`.
 
@@ -93,10 +101,11 @@ src/
   tabs/                       Basecamp, Bollards, Poles, Signage, Roadcraft,
                               Ground, Camera, Quiz, Atlas, GeoHints, Manual
   components/                 Header, WorldMap, ClueMapBoard, SignLibraryWall, PlateFinder,
-                              SpecimenDrawer, DichotomousKey, LevelBar, ChapterHead, RichText,
-                              TabIcon, Footer
-  data/                       atlas.json, geohints.json, signLibrary.json, bollardNuances.js,
-                              dichotomousKeys.js, plateFamilies.js, geohintsIndex.js
+                              SpecimenDrawer, DichotomousKey, FieldBrief, LevelBar, ChapterHead,
+                              RichText, TabIcon, Footer
+  data/                       atlas.json, geohints.json, signLibrary.json, levelBriefs.js,
+                              bollardNuances.js, dichotomousKeys.js, plateFamilies.js,
+                              geohintsIndex.js
   lib/                        levels.js, featureMap.js, signTypes.js
 scripts/
   build-atlas.mjs             Plonk It parser, classification, image pipeline
@@ -117,7 +126,7 @@ With the dev server on port 5173 (`npm run dev`):
 npm run qa
 ```
 
-Drives Chrome through every tab: level switching and persistence across all tabs, quiz categories and deep-cut ordering, map zoom preservation on pin and polygon clicks, clickable country polygons, the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the visual plate key and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three dichotomous keys, 26 GeoHints sections and deep links, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **202/202** with zero console errors.
+Drives Chrome through every tab: level switching and persistence across all tabs, the 27 level-specific field briefings (beginner definitions, illustrations and terms; intermediate and advanced guidance) and level-aware chapter decks, quiz categories and deep-cut ordering, map zoom preservation on pin and polygon clicks, clickable country polygons, the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the visual plate key and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three dichotomous keys, 26 GeoHints sections and deep links, the 26-term glossary, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **214/214** with zero console errors.
 
 ## Rebuilding data (optional)
 
