@@ -1,0 +1,419 @@
+/* =========================================================
+   DichotomousKey — interactive couplet cards
+   ========================================================= */
+
+.dkey {
+  --dkey-accent: var(--lime);
+  margin-bottom: clamp(18px, 2.4vw, 26px);
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.dkey-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(14px, 2.4vw, 34px);
+  align-items: end;
+  padding: clamp(14px, 1.8vw, 20px) clamp(14px, 2vw, 22px) 13px;
+  border-top: 8px solid var(--dkey-accent);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.dkey-kicker {
+  margin-bottom: 5px;
+  color: var(--ink-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dkey-head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 2.6vw, 2.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+}
+
+.dkey-intro {
+  justify-self: end;
+  max-width: 56ch;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.dkey-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(16px, 2.4vw, 30px);
+  padding: clamp(15px, 2vw, 22px);
+}
+
+.dkey-step {
+  min-width: 0;
+}
+
+.dkey-couplet {
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dkey-question {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2vw, 1.95rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dkey-hint {
+  margin-top: 7px;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dkey-options {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.dkey-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px 9px 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s var(--ease-out);
+}
+
+.dkey-option:hover {
+  background: var(--lime-soft);
+  transform: translateX(3px);
+}
+
+.dkey-letter {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.dkey-option:hover .dkey-letter {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.dkey-option-label {
+  flex: 1;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.dkey-option > svg {
+  flex: none;
+  color: var(--muted);
+  transition:
+    transform 0.16s ease,
+    color 0.16s ease;
+}
+
+.dkey-option:hover > svg {
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+.dkey-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-left: clamp(14px, 2vw, 24px);
+  border-left: 1px solid var(--line);
+}
+
+.dkey-side-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dkey-side-head .mono {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dkey-side-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dkey-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dkey-btn:hover {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.dkey-trail-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dkey-trail {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dkey-trail li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.dkey-trail-key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.dkey-result {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: dkeyIn 0.25s var(--ease-out);
+}
+
+.dkey-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dkey-result-tag {
+  padding: 4px 7px 3px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.dkey-result-code {
+  padding: 4px 7px 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.dkey-result h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 3vw, 2.9rem);
+  line-height: 0.88;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+}
+
+.dkey-result-summary {
+  max-width: 66ch;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.dkey-points {
+  display: grid;
+  gap: 5px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dkey-points li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.dkey-points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--ink);
+  background: var(--dkey-accent);
+}
+
+.dkey-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dkey-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper-on-dark);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.dkey-link:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.dkey-foot {
+  padding: 9px clamp(14px, 2vw, 22px) 10px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  line-height: 1.5;
+}
+
+@keyframes dkeyIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .dkey-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 8px;
+  }
+  .dkey-intro {
+    justify-self: start;
+  }
+  .dkey-body {
+    grid-template-columns: 1fr;
+  }
+  .dkey-side {
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .dkey-head h3 {
+    font-size: 1.7rem;
+  }
+  .dkey-question {
+    font-size: 1.34rem;
+  }
+  .dkey-result h4 {
+    font-size: 2rem;
+  }
+}

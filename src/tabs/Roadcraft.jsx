@@ -1,0 +1,350 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import atlasData from '../data/atlas.json';
+import ChapterHead from '../components/ChapterHead.jsx';
+import RichText from '../components/RichText.jsx';
+import WorldMap from '../components/WorldMap.jsx';
+import LevelBar from '../components/LevelBar.jsx';
+import { byLevel } from '../lib/levels.js';
+import { buildFeatureToSlug } from '../lib/featureMap.js';
+
+const CONTINENT_ORDER = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
+const SIDE_COLORS = { left: '#2D4BF5', right: '#FFD23F' };
+const PIN_COLORS = { left: '#1740D6', right: '#C88900' };
+
+const KIND_LABELS = {
+  line: 'Road lines',
+  rail: 'Guardrail',
+};
+
+export default function Roadcraft({ atlas = atlasData, level = 'intermediate', target = null }) {
+  const allItems = atlas.tabs.roadcraft;
+  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const guidesBySlug = useMemo(() => new Map(atlas.guides.map((g) => [g.slug, g])), [atlas.guides]);
+
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const item of items) {
+      if (!map.has(item.slug)) {
+        const guide = guidesBySlug.get(item.slug);
+        map.set(item.slug, {
+          slug: item.slug,
+          country: item.country,
+          code: item.code,
+          continent: item.continent,
+          lng: item.lng,
+          lat: item.lat,
+          featureId: guide?.featureId || null,
+          drivesOn: guide?.drivesOn || 'right',
+          items: [],
+        });
+      }
+      map.get(item.slug).items.push(item);
+    }
+    return map;
+  }, [items, guidesBySlug]);
+
+  const sortedGroups = useMemo(
+    () =>
+      [...groups.values()].sort((a, b) => {
+        const c = CONTINENT_ORDER.indexOf(a.continent) - CONTINENT_ORDER.indexOf(b.continent);
+        return c !== 0 ? c : a.country.localeCompare(b.country);
+      }),
+    [groups],
+  );
+
+  const leftCount = useMemo(() => sortedGroups.filter((g) => g.drivesOn === 'left').length, [sortedGroups]);
+  const rightCount = sortedGroups.length - leftCount;
+
+  const featureToSlug = useMemo(() => buildFeatureToSlug(atlas.guides, new Set(groups.keys())), [atlas.guides, groups]);
+
+  const initialSide = target === 'left' || target === 'right' ? target : 'all';
+  const [sideFilter, setSideFilter] = useState(initialSide);
+  const initialSlug = (() => {
+    const pool = initialSide === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === initialSide);
+    return pool.find((g) => g.slug === 'japan')?.slug || pool[0]?.slug || sortedGroups[0]?.slug;
+  })();
+  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
+  const stageRef = useRef(null);
+
+  const visibleGroups = useMemo(
+    () => (sideFilter === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === sideFilter)),
+    [sortedGroups, sideFilter],
+  );
+
+  // If the level cut removes the selected country, fall back to a visible one.
+  useEffect(() => {
+    if (groups.has(selectedSlug)) return;
+    const pool = sideFilter === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === sideFilter);
+    const first = pool.find((g) => g.slug === 'japan') || pool[0] || sortedGroups[0];
+    if (first) setSelectedSlug(first.slug);
+  }, [groups, selectedSlug, sortedGroups, sideFilter]);
+
+  const activeGroup = groups.get(selectedSlug) || visibleGroups[0] || sortedGroups[0];
+  const activeGuide = guidesBySlug.get(activeGroup.slug);
+
+  // Deep links like #roadcraft/left or #roadcraft/right set the driving-side filter.
+  useEffect(() => {
+    if (target !== 'left' && target !== 'right') return;
+    setSideFilter(target);
+    const pool = sortedGroups.filter((g) => g.drivesOn === target);
+    if (pool.length) setSelectedSlug((cur) => (pool.some((g) => g.slug === cur) ? cur : pool[0].slug));
+  }, [target, sortedGroups]);
+
+  // Map clicks never change the map view: no focus, no zoom reset.
+  const selectGroup = (slug) => {
+    if (groups.has(slug)) setSelectedSlug(slug);
+  };
+
+  const changeSide = (next) => {
+    if (next === sideFilter) return;
+    setSideFilter(next);
+    const nextVisible = next === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === next);
+    if (nextVisible.length && next !== 'all' && activeGroup.drivesOn !== next) {
+      setSelectedSlug(nextVisible[0].slug);
+    }
+  };
+
+  const fills = useMemo(() => {
+    const f = {};
+    for (const [fid, slug] of Object.entries(featureToSlug)) {
+      const g = groups.get(slug);
+      if (!g) continue;
+      if (sideFilter !== 'all' && g.drivesOn !== sideFilter) continue;
+      f[fid] = SIDE_COLORS[g.drivesOn];
+    }
+    return f;
+  }, [featureToSlug, groups, sideFilter]);
+
+  const pins = useMemo(
+    () =>
+      visibleGroups.map((g) => ({
+        id: g.slug,
+        lng: g.lng,
+        lat: g.lat,
+        label: g.country,
+        meta: `Drives ${g.drivesOn === 'left' ? 'on the left' : 'on the right'}`,
+        color: g.slug === activeGroup.slug ? '#FF6B35' : PIN_COLORS[g.drivesOn],
+        active: g.slug === activeGroup.slug,
+      })),
+    [visibleGroups, activeGroup],
+  );
+
+  const onCountryClick = (featureId) => {
+    const slug = featureToSlug[featureId];
+    if (slug && groups.has(slug)) selectGroup(slug);
+  };
+
+  // note images chosen from the selected roadcraft pool
+  const paintNote = useMemo(
+    () => items.find((i) => i.slug === 'france' && i.kinds.includes('line')) || items.find((i) => i.kinds.includes('line')),
+    [items],
+  );
+  const railNote = useMemo(
+    () =>
+      items.find((i) => i.slug === 'japan' && i.kinds.includes('rail')) ||
+      items.find((i) => i.kinds.includes('rail')),
+    [items],
+  );
+  const sideNote = useMemo(
+    () =>
+      items.find((i) => i.slug === 'australia' && i.kinds.includes('line')) ||
+      items.find((i) => i.slug === 'japan' && i.kinds.includes('line')) ||
+      items.find((i) => i.kinds.includes('line')),
+    [items],
+  );
+
+  const legend = (
+    <div className="map-key map-key--light">
+      <span>
+        <i className="key-swatch" style={{ background: SIDE_COLORS.left }} /> Drives on the left
+      </span>
+      <span>
+        <i className="key-swatch" style={{ background: SIDE_COLORS.right }} /> Drives on the right
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="roadcraft-tab">
+      <ChapterHead
+        tabId="roadcraft"
+        title="Roadcraft"
+        theme="yellow"
+        accent="var(--yellow)"
+        deck={
+          <>
+            Which side drives, how the paint is dashed, and which guardrail keeps watch. Read the road itself: the lines,
+            the pavement, the barriers and the handedness of a country.
+          </>
+        }
+        stats={[
+          { value: items.length, label: 'road clues' },
+          { value: sortedGroups.length, label: 'countries' },
+          { value: leftCount, label: 'drive on the left' },
+          { value: rightCount, label: 'drive on the right' },
+        ]}
+      >
+        <LevelBar level={level} count={items.length} total={allItems.length} noun="road clues" />
+      </ChapterHead>
+
+      <section className="roadcraft-section" ref={stageRef}>
+        <div className="shell">
+          <div className="rc-stage-head">
+            <h2>Which side of the road?</h2>
+            <div className="side-toggle" role="group" aria-label="Filter by driving side">
+              {[
+                { id: 'all', label: `All ${sortedGroups.length}` },
+                { id: 'left', label: `Left ${leftCount}` },
+                { id: 'right', label: `Right ${rightCount}` },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`side-btn side-btn--${opt.id} ${sideFilter === opt.id ? 'is-on' : ''}`}
+                  aria-pressed={sideFilter === opt.id}
+                  onClick={() => changeSide(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rc-stage-grid">
+            <div className="rc-mapcol">
+              <div className="rc-map-head">
+                <span className="mono">Click a country or a pin</span>
+                <span className="mono">Scroll to zoom · drag to pan</span>
+              </div>
+              <WorldMap
+                theme="light"
+                pins={pins}
+                fills={fills}
+                onPinClick={(slug) => selectGroup(slug)}
+                onCountryClick={onCountryClick}
+                legend={legend}
+                ariaLabel="World map showing which side of the road countries drive on, plus pins for each country with road clues"
+                className="rc-map"
+              />
+              <p className="rc-map-foot">
+                Blue countries drive on the left; yellow countries drive on the right. Uncoloured land has no roadcraft
+                specimen in this cut.
+              </p>
+            </div>
+
+            <aside className="rc-panel" aria-live="polite">
+              <header className="rc-panel-head">
+                <div>
+                  <p className="rc-code">
+                    {activeGroup.code} <span>/</span> {activeGroup.continent} <span>/</span> {activeGroup.items.length}{' '}
+                    {activeGroup.items.length === 1 ? 'clue' : 'clues'}
+                  </p>
+                  <h2>{activeGroup.country}</h2>
+                </div>
+                <a
+                  className="bp-source"
+                  href={`https://www.plonkit.net/${activeGroup.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open the ${activeGroup.country} guide on Plonk It`}
+                >
+                  Plonk It <ArrowUpRight size={15} />
+                </a>
+              </header>
+
+              <div className={`rc-side-banner rc-side-banner--${activeGroup.drivesOn}`}>
+                <span className="rc-side-label">Traffic drives on the</span>
+                <strong>{activeGroup.drivesOn === 'left' ? 'Left' : 'Right'}</strong>
+                <span className="rc-side-icon" aria-hidden="true">
+                  {activeGroup.drivesOn === 'left' ? <ArrowLeft size={17} strokeWidth={2.4} /> : <ArrowRight size={17} strokeWidth={2.4} />}
+                </span>
+              </div>
+
+              <div className="rc-panel-scroll">
+                {activeGroup.items.map((item) => (
+                  <article key={item.id} className="rc-clue">
+                    <figure className="rc-clue-media">
+                      <img src={item.image} alt={`${activeGroup.country} road clue`} loading="lazy" />
+                    </figure>
+                    <div className="rc-clue-body">
+                      <div className="rc-clue-kinds">
+                        {item.kinds.map((k) => (
+                          <span key={k} className={`rc-kind rc-kind--${k}`}>
+                            {KIND_LABELS[k] || k}
+                          </span>
+                        ))}
+                        {level === 'advanced' && item.level === 3 && <span className="deep-tag">Deep cut</span>}
+                      </div>
+                      <RichText text={item.text} />
+                      {item.imageLink && item.imageLink !== '#' && (
+                        <a className="rc-clue-link" href={item.imageLink} target="_blank" rel="noreferrer">
+                          Source pin <ArrowUpRight size={13} />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+                <p className="rc-panel-credit">
+                  {activeGuide?.code === activeGuide?.iso2 ? 'National' : 'Regional'} guide · updated{' '}
+                  {activeGuide?.updatedLabel || 'recently'}. Clues and photographs from Plonk It’s public guide.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <div className="rc-notes">
+            <div className="rc-notes-head">
+              <h2>The road writes its own rules.</h2>
+              <p>
+                Three habits worth stealing from the guides: read paint before scenery, treat guardrails as a family
+                tree, and remember how short the left-driving list really is.
+              </p>
+            </div>
+            <div className="rc-notes-grid">
+              <article className="rc-note">
+                <div className="rc-note-img">
+                  {paintNote?.image ? <img src={paintNote.image} alt="" loading="lazy" /> : <span className="img-placeholder" />}
+                </div>
+                <h3>Paint is a nationality.</h3>
+                <p>
+                  Yellow centre lines and white edges point across the Americas, while large parts of Europe run on
+                  white paint alone. Double yellow is not a global default, and the length of a dash can narrow a region
+                  before a single sign appears.
+                </p>
+              </article>
+              <article className="rc-note">
+                <div className="rc-note-img">
+                  {railNote?.image ? <img src={railNote.image} alt="" loading="lazy" /> : <span className="img-placeholder" />}
+                </div>
+                <h3>Guardrails have a family tree.</h3>
+                <p>
+                  Shape, height and reflectors separate the rails: rounded A-types, square B-types, thin B-types and
+                  reflector colours that change by country. On a narrow mountain road, the barrier can be more honest
+                  than the view.
+                </p>
+              </article>
+              <article className="rc-note">
+                <div className="rc-note-img">
+                  {sideNote?.image ? <img src={sideNote.image} alt="" loading="lazy" /> : <span className="img-placeholder" />}
+                </div>
+                <h3>Left is the exception.</h3>
+                <p>
+                  Only {leftCount} of the {sortedGroups.length} countries with a road clue here drive on the left:
+                  Britain and its islands, Japan, much of southern and eastern Africa, the Indian subcontinent,
+                  Australasia and a handful of Caribbean and Pacific territories.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <p className="tab-credit">
+            Road-line and guardrail clues from Plonk It’s public country guides. Driving side is drawn from the guides
+            and the beginner’s guide driving-direction map. Right-hand traffic is the default for guides not shown in
+            colour.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}

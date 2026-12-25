@@ -1,0 +1,964 @@
+﻿import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const OUT = 'C:/Users/shawn/AppData/Local/Temp/opencode/atlas-review';
+fs.mkdirSync(OUT, { recursive: true });
+
+const atlas = JSON.parse(fs.readFileSync(new URL('../src/data/atlas.json', import.meta.url), 'utf8'));
+const geohints = JSON.parse(fs.readFileSync(new URL('../src/data/geohints.json', import.meta.url), 'utf8'));
+const guideBySlug = new Map(atlas.guides.map((g) => [g.slug, g]));
+const allTabs = {
+  bollards: atlas.tabs.bollards,
+  poles: atlas.tabs.poles,
+  signs: atlas.tabs.signage.signs,
+  language: atlas.tabs.signage.language,
+  plates: atlas.tabs.signage.plates,
+  roadcraft: atlas.tabs.roadcraft,
+  ground: atlas.tabs.ground,
+  camera: atlas.tabs.camera,
+};
+const tier = (arr, lvl) => arr.filter((i) => i.level <= lvl);
+const countriesAt = (arr, lvl) => new Set(tier(arr, lvl).map((i) => i.slug)).size;
+const allTier = (lvl) => Object.values(allTabs).reduce((sum, arr) => sum + tier(arr, lvl).length, 0);
+const plain = (text) =>
+  text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*|__|`|_/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const keyCluesAll = atlas.guides.filter((g) => g.isLocation).flatMap((g) => g.keyClues);
+
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await context.newPage();
+const errors = [];
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text());
+});
+page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+
+const results = [];
+const check = (name, ok, extra = '') => {
+  results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`);
+};
+
+const pinClick = (scope, slug) =>
+  page.evaluate(
+    ({ scope, slug }) => {
+      const root = document.querySelector(scope) || document;
+      const el = root.querySelector(`.wmap-pin[data-pin="${slug}"]`);
+      if (!el) return false;
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return true;
+    },
+    { scope, slug },
+  );
+const polygonClick = (scope, slug) => {
+  const fid = guideBySlug.get(slug)?.featureId;
+  if (!fid) return Promise.resolve(false);
+  return page.evaluate(
+    ({ scope, fid }) => {
+      const el = document.querySelector(`${scope} .wmap-country[data-fid="${fid}"]`);
+      if (!el) return false;
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return true;
+    },
+    { scope, fid },
+  );
+};
+const geoTransform = (scope) =>
+  page.evaluate((scope) => document.querySelector(`${scope} .wmap-geo`)?.getAttribute('transform'), scope);
+const zoomMap = async (scope) => {
+  await page.evaluate((scope) => {
+    const svg = document.querySelector(`${scope} svg`);
+    const r = svg.getBoundingClientRect();
+    svg.dispatchEvent(
+      new WheelEvent('wheel', {
+        deltaY: -140,
+        clientX: r.left + r.width / 2,
+        clientY: r.top + r.height / 2,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, scope);
+  await page.waitForTimeout(140);
+};
+const go = async (hash) => {
+  await page.goto('http://127.0.0.1:5173/#' + hash, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(450);
+};
+const setLevel = async (lvl) => {
+  await page.selectOption('#player-level', lvl);
+  await page.waitForTimeout(380);
+};
+
+/* ------------------------------------------------------------------ */
+/* HOME (default level = intermediate)                                 */
+/* ------------------------------------------------------------------ */
+await go('home');
+check('home: default level is intermediate', (await page.inputValue('#player-level')) === 'intermediate');
+check('home: dropdown has three levels', (await page.locator('#player-level option').count()) === 3);
+check('home: hero title', (await page.locator('h1').innerText()).includes('TELLS'));
+check('home: 6 tell tiles', (await page.locator('.tell-tile').count()) === 6);
+check('home: 4 secondary entries incl. GeoHints', (await page.locator('.extra-tab').count()) === 4 && (await page.locator('.extra-tab', { hasText: 'GeoHints library' }).count()) === 1);
+check('home: intermediate path heading', /toolkit/i.test(await page.locator('.level-path h2').innerText()), await page.locator('.level-path h2').innerText());
+await page.locator('.tell-tile.tile--camera').click();
+await page.waitForTimeout(500);
+check(
+  'home -> camera tab navigation',
+  page.url().endsWith('#camera') && (await page.locator('h1').innerText()).toLowerCase().includes('camera &'),
+  await page.locator('h1').innerText(),
+);
+
+/* ------------------------------------------------------------------ */
+/* BOLLARDS                                                            */
+/* ------------------------------------------------------------------ */
+await go('bollards');
+const bItems2 = tier(allTabs.bollards, 2);
+check(
+  'bollards: map pins match the intermediate cut',
+  (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 2),
+  `${await page.locator('.bollard-map .wmap-pin').count()} vs ${countriesAt(allTabs.bollards, 2)}`,
+);
+check(
+  'bollards: level band shows level counts',
+  (await page.locator('.level-band-text').innerText()).includes(`Showing ${bItems2.length} of ${allTabs.bollards.length} bollard clues`),
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').slice(0, 80),
+);
+check('bollards: default France', (await page.locator('.bp-head h2').innerText()) === 'FRANCE');
+
+// Zoomed map must stay put when a pin or a country polygon is clicked.
+await zoomMap('.bollard-map');
+const bTransform = await geoTransform('.bollard-map');
+check('bollards: map zoomed in', !/scale\(1\)/.test(bTransform), bTransform);
+await pinClick('.bollard-map', 'germany');
+await page.waitForTimeout(650);
+check(
+  'bollards: pin selects Germany and keeps the map view',
+  (await page.locator('.bp-head h2').innerText()) === 'GERMANY' && (await geoTransform('.bollard-map')) === bTransform,
+  await geoTransform('.bollard-map'),
+);
+const bPoly = await polygonClick('.bollard-map', 'mexico');
+await page.waitForTimeout(550);
+check(
+  'bollards: country polygon selects Mexico and keeps the map view',
+  bPoly && (await page.locator('.bp-head h2').innerText()) === 'MEXICO' && (await geoTransform('.bollard-map')) === bTransform,
+  await geoTransform('.bollard-map'),
+);
+await page.screenshot({ path: `${OUT}/qa-bollards-germany.png` });
+
+await pinClick('.bollard-map', 'france');
+await page.waitForTimeout(450);
+const vcount = await page.locator('.bp-variant').count();
+if (vcount > 1) {
+  await page.locator('.bp-variant').nth(1).click();
+  await page.waitForTimeout(250);
+}
+check('bollards: variants switch', vcount > 1 && (await page.locator('.bp-variant.is-active').innerText()) === '2', `variants=${vcount}`);
+
+// Lookalike lab (visual nuance plates)
+await page.locator('#nuance-title').scrollIntoViewIfNeeded();
+await page.waitForTimeout(400);
+check('bollards: lookalike lab has 4 pairs', (await page.locator('.nuance-card').count()) === 4);
+check(
+  'bollards: lookalike lab has 8 full photos + 8 detail plates',
+  (await page.locator('.nuance-photo').count()) === 8 && (await page.locator('.nuance-detail img').count()) === 8,
+);
+const nuanceLoaded = await page.evaluate(async () => {
+  const imgs = [...document.querySelectorAll('.nuance-detail img, .nuance-photo img')];
+  for (const img of imgs) {
+    img.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 90));
+  }
+  await Promise.all(
+    imgs.map((img) =>
+      img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; }),
+    ),
+  );
+  return imgs.every((img) => img.complete && img.naturalWidth > 0);
+});
+check('bollards: lookalike photos + plates all load', nuanceLoaded);
+await page.locator('.nuance-card').first().scrollIntoViewIfNeeded();
+await page.waitForTimeout(350);
+await page.screenshot({ path: `${OUT}/qa-bollards-nuance.png` });
+await page.locator('.nuance-photo').first().click();
+await page.waitForTimeout(450);
+check(
+  'bollards: nuance photo opens the full clue drawer',
+  (await page.locator('.drawer').count()) === 1 && (await page.locator('.drawer-head h2').innerText()) === 'FRANCE',
+);
+await page.locator('.drawer-close').click();
+await page.waitForTimeout(300);
+
+// Bollard dichotomous key
+const bKey = page.locator('.bollard-notes .dkey');
+check('bollards: dichotomous key is present', (await bKey.count()) === 1 && /WHICH BOLLARD IS IT\?/i.test(await bKey.locator('h3').innerText()));
+await bKey.locator('.dkey-option', { hasText: 'mostly white' }).click();
+await page.waitForTimeout(160);
+await bKey.locator('.dkey-option', { hasText: 'flat, rounded' }).click();
+await page.waitForTimeout(160);
+await bKey.locator('.dkey-option', { hasText: 'full red wrap' }).click();
+await page.waitForTimeout(260);
+check(
+  'bollards: key resolves to a result with its path',
+  (await bKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'new zealand or poland' && (await bKey.locator('.dkey-trail li').count()) === 3,
+  await bKey.locator('.dkey-result h4').innerText(),
+);
+await bKey.locator('.dkey-result-actions .dkey-btn').click();
+await page.waitForTimeout(220);
+check('bollards: key starts over', (await bKey.locator('.dkey-question').count()) === 1 && (await bKey.locator('.dkey-trail li').count()) === 0);
+
+// In-tab quiz (follows the level pool)
+await page.locator('.bollard-map').scrollIntoViewIfNeeded();
+await page.waitForTimeout(200);
+await page.getByRole('button', { name: 'Quiz me' }).click();
+await page.waitForTimeout(500);
+check('bollards: quiz starts', (await page.locator('.quiz-option').count()) === 4);
+await page.locator('.quiz-option').first().click();
+await page.waitForTimeout(350);
+check('bollards: quiz answer reveals', (await page.locator('.quiz-reveal').count()) === 1);
+await page.screenshot({ path: `${OUT}/qa-bollards-quiz.png` });
+await page.getByRole('button', { name: /Next bollard/ }).click();
+await page.waitForTimeout(300);
+check('bollards: next question resets', (await page.locator('.quiz-option').count()) === 4 && (await page.locator('.quiz-reveal').count()) === 0);
+await page.getByRole('button', { name: 'Back to the map' }).click();
+await page.waitForTimeout(350);
+check('bollards: back to study', (await page.locator('.bollard-map').count()) === 1);
+
+/* ------------------------------------------------------------------ */
+/* POLES                                                               */
+/* ------------------------------------------------------------------ */
+await go('poles');
+check('poles: initial wall 30', (await page.locator('.pole-card').count()) === 30, String(await page.locator('.pole-card').count()));
+await page.locator('.pole-wall .pole-card').first().locator('.pole-compare-btn').click();
+await page.locator('.pole-wall .pole-card').nth(1).locator('.pole-compare-btn').click();
+await page.waitForTimeout(300);
+check('poles: compare tray appears', (await page.locator('.compare-tray').count()) === 1 && (await page.locator('.compare-slot img').count()) === 2);
+await page.locator('.compare-tray .compare-go').click();
+await page.waitForTimeout(400);
+check('poles: compare modal opens', (await page.locator('.compare-dialog').count()) === 1 && (await page.locator('.compare-col').count()) === 2);
+await page.screenshot({ path: `${OUT}/qa-poles-compare.png` });
+await page.locator('.compare-close').click();
+await page.waitForTimeout(250);
+await page.locator('.compare-clear').click();
+await page.locator('.poles-rail .filter-chip', { hasText: 'Concrete' }).click();
+await page.waitForTimeout(300);
+const concreteCount = await page.locator('.pole-card').count();
+const concreteResult = await page.locator('.poles-result').innerText();
+check('poles: concrete filter', concreteCount > 0 && /CONCRETE/i.test(concreteResult), concreteResult.replace(/\s+/g, ' '));
+await page.locator('.poles-clear').click();
+await page.waitForTimeout(300);
+await page.locator('.pole-wall .pole-card-main').first().click();
+await page.waitForTimeout(450);
+check('poles: specimen drawer opens', (await page.locator('.drawer').count()) === 1 && (await page.locator('.drawer .locator-map').count()) === 1);
+await page.screenshot({ path: `${OUT}/qa-poles-drawer.png` });
+await page.locator('.drawer-close').click();
+await page.waitForTimeout(300);
+check('poles: drawer closes', (await page.locator('.drawer').count()) === 0);
+
+await zoomMap('.poles-minimap');
+const pTransform = await geoTransform('.poles-minimap');
+check('poles: minimap zoomed in', !/scale\(1\)/.test(pTransform), pTransform);
+await pinClick('.poles-minimap', 'sweden');
+await page.waitForTimeout(600);
+check(
+  'poles: pin isolates Sweden and keeps the map view',
+  /SWEDEN/i.test(await page.locator('.poles-result').innerText()) && (await geoTransform('.poles-minimap')) === pTransform,
+  (await page.locator('.poles-result').innerText()).replace(/\s+/g, ' '),
+);
+const pPoly = await polygonClick('.poles-minimap', 'kenya');
+await page.waitForTimeout(500);
+check(
+  'poles: country polygon isolates Kenya and keeps the map view',
+  pPoly && /KENYA/i.test(await page.locator('.poles-result').innerText()) && (await geoTransform('.poles-minimap')) === pTransform,
+  (await page.locator('.poles-result').innerText()).replace(/\s+/g, ' '),
+);
+const pPoly2 = await polygonClick('.poles-minimap', 'kenya');
+await page.waitForTimeout(400);
+check(
+  'poles: clicking the polygon again clears the country and keeps the map view',
+  pPoly2 && (await page.locator('.result-tag--country').count()) === 0 && (await geoTransform('.poles-minimap')) === pTransform,
+);
+await page.locator('.load-more-row button').click();
+await page.waitForTimeout(300);
+check('poles: load more adds 30', (await page.locator('.pole-card').count()) === 60, String(await page.locator('.pole-card').count()));
+
+/* ------------------------------------------------------------------ */
+/* SIGNAGE                                                             */
+/* ------------------------------------------------------------------ */
+await go('signage');
+const signs2 = tier(allTabs.signs, 2);
+const lang2 = tier(allTabs.language, 2);
+const plates2 = tier(allTabs.plates, 2);
+check('signage: default signs 12 shown', (await page.locator('.sign-card').count()) === 12);
+check('signage: subtype strip has 9 chips', (await page.locator('.sign-subtypes .sign-subtype').count()) === 9);
+check(
+  'signage: level band shows counts',
+  (await page.locator('.level-band-text').innerText()).includes(
+    `Showing ${signs2.length + lang2.length + plates2.length} of ${allTabs.signs.length + allTabs.language.length + allTabs.plates.length} signage specimens`,
+  ),
+);
+await page.locator('.sign-subtype', { hasText: 'Stop & yield' }).click();
+await page.waitForTimeout(400);
+const stopYield2 = signs2.filter((i) => i.signType === 'stop-yield').length;
+check(
+  'signage: stop & yield subtype filters the shelf',
+  (await page.locator('.sign-card').count()) === stopYield2 && /STOP & YIELD/i.test(await page.locator('.sign-grid').innerText()),
+  `expected ${stopYield2}`,
+);
+await page.locator('.sign-subtype', { hasText: 'Chevrons' }).click();
+await page.waitForTimeout(350);
+const chev2 = signs2.filter((i) => i.signType === 'chevrons');
+check('signage: chevrons subtype filters the shelf', (await page.locator('.signage-result').innerText()).includes(String(chev2.length)), `expected ${chev2.length}`);
+await page.locator('.signage-regions .filter-chip', { hasText: 'Europe' }).click();
+await page.waitForTimeout(350);
+const chevEu2 = chev2.filter((i) => i.continent === 'Europe');
+check('signage: subtype + region combine', (await page.locator('.signage-result').innerText()).includes(String(chevEu2.length)), `expected ${chevEu2.length}`);
+await page.locator('.signage-search input').fill('sweden');
+await page.waitForTimeout(400);
+const chevEuSv = chevEu2.filter((i) => `${i.country} ${i.code} ${plain(i.text.join(' '))}`.toLowerCase().includes('sweden'));
+check(
+  'signage: search stacks on subtype + region',
+  (await page.locator('.sign-card').count()) === chevEuSv.length && /SWEDEN/i.test(await page.locator('.sign-grid').innerText()),
+  `expected ${chevEuSv.length}`,
+);
+await page.screenshot({ path: `${OUT}/qa-signage-subtypes.png` });
+await page.locator('.active-filters .poles-clear').click();
+await page.waitForTimeout(350);
+check(
+  'signage: clear all resets the sign subtype',
+  (await page.locator('.sign-subtype.is-on').innerText()).replace(/\s+/g, ' ').trim().toLowerCase().startsWith('all signs') &&
+    (await page.locator('.signage-result').innerText()).includes(String(signs2.length)),
+  (await page.locator('.signage-result').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.type-tab', { hasText: 'Words & script' }).click();
+await page.waitForTimeout(400);
+check(
+  'signage: words tab count + subtypes hidden',
+  (await page.locator('.signage-result').innerText()).includes(String(lang2.length)) && (await page.locator('.sign-subtypes').count()) === 0,
+  await page.locator('.signage-result').innerText(),
+);
+await page.locator('.type-tab', { hasText: 'Licence plates' }).click();
+await page.waitForTimeout(400);
+check('signage: plates tab count', (await page.locator('.signage-result').innerText()).includes(String(plates2.length)), await page.locator('.signage-result').innerText());
+await page.locator('.signage-search input').fill('japan');
+await page.waitForTimeout(400);
+check('signage: search filters plates', (await page.locator('.sign-card').count()) >= 1 && /JAPAN/i.test(await page.locator('.sign-grid').innerText()));
+await page.screenshot({ path: `${OUT}/qa-signage-filter.png` });
+await page.locator('.signage-search input').fill('');
+await page.waitForTimeout(250);
+await page.locator('.type-tab', { hasText: 'Road signs' }).click();
+await page.waitForTimeout(400);
+check(
+  'signage: subtypes come back on road signs, reset to All signs',
+  (await page.locator('.sign-subtypes').count()) === 1 &&
+    (await page.locator('.sign-subtype.is-on').innerText()).replace(/\s+/g, ' ').trim().toLowerCase().startsWith('all signs'),
+);
+await page.locator('.signage-random').click();
+await page.waitForTimeout(400);
+check('signage: surprise me opens drawer', (await page.locator('.drawer').count()) === 1);
+await page.locator('.drawer-close').click();
+await page.waitForTimeout(250);
+
+// Licence plate dichotomous key via deep link into the plates shelf
+await go('signage/plates');
+check('signage: deep link opens the plates shelf', /LICENCE PLATES/i.test(await page.locator('.type-tab.is-on').innerText()));
+const pKey = page.locator('.dkey');
+check('signage: plate dichotomous key is present', (await pKey.count()) === 1 && /WHICH LICENCE PLATE IS IT\?/i.test(await pKey.locator('h3').innerText()));
+await pKey.locator('.dkey-option', { hasText: 'light or brightly coloured' }).click();
+await page.waitForTimeout(160);
+await pKey.locator('.dkey-option', { hasText: 'Long, wide rectangle' }).click();
+await page.waitForTimeout(160);
+await pKey.locator('.dkey-option', { hasText: 'One blue strip on the left edge' }).click();
+await page.waitForTimeout(160);
+await pKey.locator('.dkey-option', { hasText: 'The whole plate is yellow' }).click();
+await page.waitForTimeout(260);
+check(
+  'signage: plate key resolves to Netherlands or Luxembourg',
+  (await pKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'netherlands or luxembourg' && (await pKey.locator('.dkey-trail li').count()) === 4,
+  await pKey.locator('.dkey-result h4').innerText(),
+);
+await pKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Back' }).click();
+await page.waitForTimeout(220);
+check('signage: plate key Back steps one couplet back', (await pKey.locator('.dkey-question').count()) === 1 && (await pKey.locator('.dkey-trail li').count()) === 3);
+await pKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Start over' }).click();
+await page.waitForTimeout(220);
+check('signage: plate key Start over resets', /COUPLET 1/i.test(await pKey.locator('.dkey-couplet').innerText()) && (await pKey.locator('.dkey-trail li').count()) === 0);
+await page.screenshot({ path: `${OUT}/qa-key-plates.png` });
+await page.locator('.type-tab', { hasText: 'Road signs' }).click();
+await page.waitForTimeout(350);
+check('signage: plate key hides on other shelves', (await page.locator('.dkey').count()) === 0);
+await page.locator('.type-tab', { hasText: 'Licence plates' }).click();
+await page.waitForTimeout(350);
+check('signage: plate key returns on the plates shelf', (await page.locator('.dkey').count()) === 1);
+
+/* ------------------------------------------------------------------ */
+/* ROADCRAFT                                                           */
+/* ------------------------------------------------------------------ */
+await go('roadcraft');
+check('roadcraft: default Japan', (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN');
+await zoomMap('.rc-map');
+const rTransform = await geoTransform('.rc-map');
+check('roadcraft: map zoomed in', !/scale\(1\)/.test(rTransform), rTransform);
+await pinClick('.rc-map', 'brazil');
+await page.waitForTimeout(650);
+check(
+  'roadcraft: pin selects Brazil and keeps the map view',
+  (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL' && (await geoTransform('.rc-map')) === rTransform,
+  await geoTransform('.rc-map'),
+);
+check('roadcraft: driving side banner', /RIGHT/i.test(await page.locator('.rc-side-banner').innerText()));
+const rPoly = await polygonClick('.rc-map', 'japan');
+await page.waitForTimeout(500);
+check(
+  'roadcraft: country polygon selects Japan and keeps the map view',
+  rPoly && (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN' && (await geoTransform('.rc-map')) === rTransform,
+);
+await page.locator('.side-btn--right').click();
+await page.waitForTimeout(550);
+const rcCountry = await page.locator('.rc-panel-head h2').innerText();
+check('roadcraft: right filter changes selection', rcCountry !== 'JAPAN', rcCountry);
+check('roadcraft: right filter keeps the map view (no zoom/reset)', (await geoTransform('.rc-map')) === rTransform, await geoTransform('.rc-map'));
+check(
+  'roadcraft: right filter hides left pins',
+  (await page.locator('.rc-map .wmap-pin').count()) < countriesAt(allTabs.roadcraft, 2),
+  String(await page.locator('.rc-map .wmap-pin').count()),
+);
+await page.locator('.side-btn--left').click();
+await page.waitForTimeout(500);
+check(
+  'roadcraft: left filter selects a left-driving country and keeps the map view',
+  /LEFT/i.test(await page.locator('.rc-side-banner').innerText()) && (await geoTransform('.rc-map')) === rTransform,
+);
+await page.locator('.side-btn--all').click();
+await page.waitForTimeout(500);
+const pinOk = await pinClick('.rc-map', 'brazil');
+await page.waitForTimeout(650);
+check('roadcraft: pin selects Brazil', pinOk && (await page.locator('.rc-panel-head h2').innerText()) === 'BRAZIL');
+check('roadcraft: driving side banner is right for Brazil', /RIGHT/i.test(await page.locator('.rc-side-banner').innerText()));
+await page.screenshot({ path: `${OUT}/qa-roadcraft-brazil.png` });
+
+/* ------------------------------------------------------------------ */
+/* GROUND                                                              */
+/* ------------------------------------------------------------------ */
+await go('ground');
+check('ground: initial mosaic 14', (await page.locator('.ground-tile').count()) === 14, String(await page.locator('.ground-tile').count()));
+const archItems2 = tier(allTabs.ground, 2).filter((i) => i.theme === 'architecture');
+await page.locator('.ground-theme-btn', { hasText: 'Architecture' }).click();
+await page.waitForTimeout(500);
+check(
+  'ground: architecture filter count',
+  (await page.locator('.ground-tile').count()) === Math.min(14, archItems2.length) &&
+    new RegExp(`of ${archItems2.length} architecture clues`, 'i').test(await page.locator('.ground-toolbar').innerText()),
+  (await page.locator('.ground-toolbar').innerText()).replace(/\s+/g, ' ').slice(0, 90),
+);
+await zoomMap('.ground-map');
+const gTransform = await geoTransform('.ground-map');
+check('ground: map zoomed in', !/scale\(1\)/.test(gTransform), gTransform);
+const gPin = await pinClick('.ground-map', 'rwanda');
+await page.waitForTimeout(600);
+const rwTiles = await page.locator('.ground-tile').count();
+const rwExpected = archItems2.filter((i) => i.slug === 'rwanda').length;
+check(
+  'ground: pin isolates Rwanda and keeps the map view',
+  gPin && rwTiles === rwExpected && /RWANDA/i.test(await page.locator('.ground-mosaic').innerText()) && (await geoTransform('.ground-map')) === gTransform,
+  `tiles=${rwTiles}`,
+);
+if (rwTiles) {
+  await page.locator('.ground-tile-btn').first().click();
+  await page.waitForTimeout(350);
+  check('ground: drawer opens', (await page.locator('.drawer').count()) === 1);
+  await page.locator('.drawer-close').click();
+  await page.waitForTimeout(250);
+}
+const gPoly = await polygonClick('.ground-map', 'turkey');
+await page.waitForTimeout(550);
+const trExpected = archItems2.filter((i) => i.slug === 'turkey').length;
+check(
+  'ground: country polygon isolates Turkey and keeps the map view',
+  gPoly &&
+    (await page.locator('.ground-tile').count()) === trExpected &&
+    /TURKEY/i.test(await page.locator('.ground-mosaic').innerText()) &&
+    (await geoTransform('.ground-map')) === gTransform,
+  `tiles=${await page.locator('.ground-tile').count()}`,
+);
+await page.screenshot({ path: `${OUT}/qa-ground-arch.png` });
+
+/* ------------------------------------------------------------------ */
+/* CAMERA                                                              */
+/* ------------------------------------------------------------------ */
+await go('camera');
+check('camera: 7 stops', (await page.locator('.cam-stop').count()) === 7, String(await page.locator('.cam-stop').count()));
+await page.locator('.cam-stop', { hasText: 'Smallcam' }).click();
+await page.waitForTimeout(500);
+check('camera: smallcam guide', /Smallcam/i.test(await page.locator('.cam-guide-body h2').innerText()) && (await page.locator('.cam-card').count()) === 9);
+await page.locator('.cam-card-btn').first().click();
+await page.waitForTimeout(350);
+check('camera: specimen drawer', (await page.locator('.drawer').count()) === 1);
+await page.locator('.drawer-close').click();
+await page.locator('.cam-stop', { hasText: 'Ari & unofficial' }).click();
+await page.waitForTimeout(500);
+check('camera: unofficial stop', /Ari/i.test(await page.locator('.cam-guide-body h2').innerText()) && (await page.locator('.cam-card').count()) > 0, await page.locator('.cam-guide-body h2').innerText());
+await page.screenshot({ path: `${OUT}/qa-camera-unofficial.png` });
+
+// Camera dichotomous key
+const cKey = page.locator('.camera-section .dkey');
+check('camera: dichotomous key is present', (await cKey.count()) === 1 && /WHICH CAMERA TOOK THE PHOTO\?/i.test(await cKey.locator('h3').innerText()));
+await cKey.locator('.dkey-option', { hasText: 'normal Street View car frame' }).click();
+await page.waitForTimeout(160);
+await cKey.locator('.dkey-option', { hasText: 'soft with a big halo' }).click();
+await page.waitForTimeout(260);
+check('camera: key resolves to Generation 2', (await cKey.locator('.dkey-result h4').innerText()).replace(/\s+/g, ' ').toLowerCase() === 'generation 2');
+await cKey.locator('.dkey-link').click();
+await page.waitForTimeout(500);
+check('camera: key result link switches to the Gen 2 stop', /GEN 2/i.test(await page.locator('.cam-stop.is-on').innerText()) && page.url().endsWith('#camera/gen2'), page.url());
+await cKey.locator('.dkey-side-actions .dkey-btn', { hasText: 'Start over' }).click();
+await page.waitForTimeout(220);
+check('camera: key starts over', (await cKey.locator('.dkey-question').count()) === 1);
+
+/* ------------------------------------------------------------------ */
+/* QUIZ (cross-meta)                                                   */
+/* ------------------------------------------------------------------ */
+await go('quiz');
+check('quiz: heading + 9 categories', (await page.locator('h1').innerText()) === 'QUIZ' && (await page.locator('.quiz-cat').count()) === 9);
+check(
+  'quiz: general meta starts with 4 options',
+  /GENERAL META/i.test(await page.locator('.quiz-cat.is-on').innerText()) && (await page.locator('.quiz-option').count()) === 4,
+);
+const qTag0 = await page.locator('.quizx-tag').innerText();
+check('quiz: question is labelled with a meta type', qTag0.length > 2, qTag0);
+await page.locator('.quiz-option').first().click();
+await page.waitForTimeout(350);
+check('quiz: answer reveals the clue text', (await page.locator('.quiz-reveal').count()) === 1 && (await page.locator('.quiz-reveal .rich').innerText()).length > 10);
+await page.getByRole('button', { name: /Next clue/ }).click();
+await page.waitForTimeout(350);
+check('quiz: next clue resets the options', (await page.locator('.quiz-reveal').count()) === 0 && (await page.locator('.quiz-option').count()) === 4);
+
+let allCatsOk = true;
+const catNotes = [];
+for (const label of ['Bollards', 'Poles', 'Road signs', 'Words & script', 'Licence plates', 'Roadcraft', 'Ground', 'Camera']) {
+  await page.locator('.quiz-cat', { hasText: label }).first().click();
+  await page.waitForTimeout(320);
+  const options = await page.locator('.quiz-option').count();
+  const on = (await page.locator('.quiz-cat.is-on').innerText()).toLowerCase();
+  const distinct = await page.evaluate(() => new Set([...document.querySelectorAll('.quiz-option-name')].map((e) => e.textContent)).size);
+  if (options !== 4 || distinct !== 4 || !on.includes(label.toLowerCase())) {
+    allCatsOk = false;
+    catNotes.push(`${label}:${options}/${distinct}`);
+  }
+}
+check('quiz: every specific meta type gives a 4-option question', allCatsOk, catNotes.join(' '));
+await page.locator('.quiz-cat', { hasText: 'Road signs' }).click();
+await page.waitForTimeout(320);
+check(
+  'quiz: category pool count follows the level',
+  (await page.locator('.quiz-cat.is-on .quiz-cat-count').innerText()) === String(signs2.length) &&
+    /road sign/i.test(await page.locator('.quizx-tag').innerText()),
+  (await page.locator('.quiz-cat.is-on').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-cat', { hasText: 'General meta' }).click();
+await page.waitForTimeout(320);
+await page.locator('.quiz-reset').click();
+await page.waitForTimeout(250);
+
+/* ------------------------------------------------------------------ */
+/* ATLAS (intermediate): deep link, search, map clicks, sort           */
+/* ------------------------------------------------------------------ */
+await go('atlas/kenya');
+check('atlas: deep link selects Kenya', (await page.locator('.atlas-panel-head h2').innerText()) === 'KENYA', await page.locator('.atlas-panel-head h2').innerText());
+check(
+  'atlas: level band shows key-tell counts',
+  (await page.locator('.level-band-text').innerText()).includes(
+    `Showing ${keyCluesAll.filter((k) => k.level <= 2).length} of ${keyCluesAll.length} key tells`,
+  ),
+);
+await page.locator('.atlas-search input').fill('japan');
+await page.waitForTimeout(350);
+check('atlas: search finds Japan', (await page.locator('.atlas-card').count()) === 1 && /JAPAN/i.test(await page.locator('.atlas-card').innerText()));
+await page.locator('.atlas-card').first().click();
+await page.waitForTimeout(700);
+check('atlas: card selects Japan', (await page.locator('.atlas-panel-head h2').innerText()) === 'JAPAN');
+await page.locator('.atlas-search input').fill('');
+await page.waitForTimeout(350);
+
+// Remount the Atlas tab for a fresh world view (no focus zoom) so pins + polygons are on screen.
+await go('home');
+await go('atlas');
+await page.locator('.atlas-map').scrollIntoViewIfNeeded();
+await page.waitForTimeout(250);
+await zoomMap('.atlas-map');
+const aTransform = await geoTransform('.atlas-map');
+check('atlas: map zoomed in', !/scale\(1\)/.test(aTransform), aTransform);
+await pinClick('.atlas-map', 'germany');
+await page.waitForTimeout(500);
+check(
+  'atlas: pin selects Germany and keeps the map view',
+  (await page.locator('.atlas-panel-head h2').innerText()) === 'GERMANY' && (await geoTransform('.atlas-map')) === aTransform,
+  await geoTransform('.atlas-map'),
+);
+const aPoly = await polygonClick('.atlas-map', 'kenya');
+await page.waitForTimeout(500);
+check(
+  'atlas: country polygon selects Kenya and keeps the map view',
+  aPoly && (await page.locator('.atlas-panel-head h2').innerText()) === 'KENYA' && (await geoTransform('.atlas-map')) === aTransform,
+);
+
+await page.locator('.atlas-sort select').scrollIntoViewIfNeeded();
+await page.locator('.atlas-sort select').selectOption('clues');
+await page.waitForTimeout(350);
+const firstSorted = await page.locator('.atlas-card-name').first().innerText();
+check('atlas: sort by clues', /UNITED STATES/i.test(firstSorted), firstSorted);
+check('atlas: library has 4 pages', (await page.locator('.library-card').count()) === 4);
+await page.screenshot({ path: `${OUT}/qa-atlas-japan.png`, fullPage: false });
+
+/* ------------------------------------------------------------------ */
+/* GEOHINTS: 26-section library + deep links                           */
+/* ------------------------------------------------------------------ */
+await go('geohints');
+check('geohints: heading + 26 section cards', (await page.locator('h1').innerText()) === 'GEOHINTS' && (await page.locator('.geo-card').count()) === 26);
+check('geohints: 11 deep dives + 15 libraries', (await page.locator('.geo-card--dive').count()) === 11 && (await page.locator('.geo-card--library').count()) === 15);
+const ghCoversOk = await page.evaluate(async () => {
+  const imgs = [...document.querySelectorAll('.geo-card-media img')];
+  for (const img of imgs) {
+    img.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  await Promise.all(imgs.map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+  return imgs.every((i) => i.complete && i.naturalWidth > 0);
+});
+check('geohints: 26 cover images load locally', ghCoversOk && (await page.locator('.geo-card-media img').count()) === 26);
+await page.screenshot({ path: `${OUT}/qa-geohints-index.png` });
+
+// Flags library: continent filter, search, empty state, pagination
+await go('geohints/flags');
+check('geohints: flags section opens with 24 entries', (await page.locator('h1').innerText()) === 'FLAGS' && (await page.locator('.geo-entry').count()) === 24);
+const flagEntries = geohints.sections.flags.entries;
+await page.locator('.geo-groups .filter-chip', { hasText: 'Europe' }).click();
+await page.waitForTimeout(350);
+const euFlags = flagEntries.filter((e) => e.group === 'Europe').length;
+check('geohints: continent filter narrows the library', (await page.locator('.geo-result').innerText()).includes(String(euFlags)), `expected ${euFlags}`);
+await page.locator('.geo-search input').fill('switz');
+await page.waitForTimeout(350);
+check('geohints: search narrows the library', (await page.locator('.geo-entry').count()) === 1 && /SWITZERLAND/i.test(await page.locator('.geo-entry').innerText()));
+await page.locator('.geo-search input').fill('zzzz');
+await page.waitForTimeout(350);
+check('geohints: empty search state offers reset', (await page.locator('.geo-empty').count()) === 1);
+await page.screenshot({ path: `${OUT}/qa-geohints-flags.png` });
+await page.locator('.geo-empty .btn').click();
+await page.waitForTimeout(350);
+await page.locator('.load-more-row .btn').click();
+await page.waitForTimeout(350);
+check('geohints: load more adds 24 entries', (await page.locator('.geo-entry').count()) === 48, String(await page.locator('.geo-entry').count()));
+
+// Google Vehicles subcategories
+await go('geohints/googleVehicles');
+check('geohints: googleVehicles has 9 subcategories', (await page.locator('.geo-subcat').count()) === 9);
+let subOk = true;
+const subBad = [];
+for (const label of ['Animals', 'ATV', 'Boats', 'Cable Cars', 'Cars', 'Motorcycles', 'Others', 'Snowmobiles', 'Trains']) {
+  await page.locator('.geo-subcat', { hasText: label }).first().click();
+  await page.waitForTimeout(260);
+  const cards = await page.locator('.geo-entry').count();
+  const on = await page.locator('.geo-subcat.is-on').innerText();
+  if (cards < 1 || !on.toLowerCase().includes(label.toLowerCase())) {
+    subOk = false;
+    subBad.push(`${label}:${cards}`);
+  }
+}
+check('geohints: every Google Vehicles subcategory loads entries', subOk, subBad.join(' '));
+
+// Companies subcategories + brand lists
+await go('geohints/companies');
+check('geohints: companies has 3 subcategories', (await page.locator('.geo-subcat').count()) === 3);
+check('geohints: company cards list brands + logos', (await page.locator('.geo-brands').count()) >= 10 && (await page.locator('.geo-entry--companies img').count()) >= 10);
+await page.locator('.geo-subcat', { hasText: 'Post' }).click();
+await page.waitForTimeout(350);
+check('geohints: companies subcategory switch works', /POST/i.test(await page.locator('.geo-subcat.is-on').innerText()) && (await page.locator('.geo-brands').count()) > 0);
+
+// Text libraries
+await go('geohints/currencies');
+const curHay = (e) => `${e.title} ${e.currencies.map((c) => `${c.name} ${c.code} ${c.symbol} ${c.status}`).join(' ')}`.toLowerCase();
+await page.locator('.geo-search input').fill('euro');
+await page.waitForTimeout(350);
+const euroExpected = geohints.sections.currencies.entries.filter((e) => curHay(e).includes('euro')).length;
+check('geohints: currency search + rows work', (await page.locator('.geo-result').innerText()).includes(String(euroExpected)) && (await page.locator('.geo-currency-head').count()) >= Math.min(24, euroExpected), `expected ${euroExpected}`);
+
+await go('geohints/domains');
+check('geohints: domains render domain chips', (await page.locator('.geo-domain').count()) >= 24 && /\.AL\b/i.test(await page.locator('.geo-entry').first().innerText()));
+
+await go('geohints/phoneNumbers');
+check('geohints: phone codes render', (await page.locator('.geo-phone-code').count()) === 24 && (await page.locator('.geo-phone-code').first().innerText()).startsWith('+'));
+
+await go('geohints/streetSuffix');
+await page.locator('.geo-search input').fill('japan');
+await page.waitForTimeout(350);
+check('geohints: street suffix search works', (await page.locator('.geo-entry').count()) === 1 && /JAPAN/i.test(await page.locator('.geo-entry').innerText()) && (await page.locator('.geo-suffix-list dt').count()) > 0);
+
+await go('geohints/snow');
+const snowTotal = geohints.sections.snow.groups.reduce((sum, g) => sum + g.countries.length, 0);
+check('geohints: snow lists 2 groups with all countries', (await page.locator('.geo-snow-group').count()) === 2 && (await page.locator('.geo-chips span').count()) === snowTotal, String(await page.locator('.geo-chips span').count()));
+await page.locator('.geo-search input').fill('bulgaria');
+await page.waitForTimeout(300);
+check('geohints: snow search filters country chips', (await page.locator('.geo-chips span:not(.geo-muted)').count()) === 1 && /BULGARIA/i.test(await page.locator('.geo-chips span:not(.geo-muted)').innerText()));
+
+await go('geohints/years');
+check('geohints: years lists countries by default', (await page.locator('.geo-entry').count()) === 24 && /by country/i.test(await page.locator('.geo-year-toggle .is-on').innerText()));
+await page.locator('.geo-year-toggle .filter-chip', { hasText: 'By year' }).click();
+await page.waitForTimeout(350);
+check('geohints: years switches to by-year', /^20\d\d/.test((await page.locator('.geo-entry').first().innerText()).trim()), (await page.locator('.geo-entry').first().innerText()).replace(/\s+/g, ' ').slice(0, 30));
+
+// Deep-dive section + hash deep links
+await go('geohints/bollards');
+check(
+  'geohints: deep-dive section shows samples + links',
+  (await page.locator('h1').innerText()) === 'BOLLARDS' && (await page.locator('.geo-sample').count()) === 8 && (await page.locator('.geo-detail-links a[href="#bollards"]').count()) === 1,
+);
+await page.screenshot({ path: `${OUT}/qa-geohints-bollards.png` });
+await go('geohints/signs');
+check('geohints: signs deep-dive links by sign type', (await page.locator('.geo-detail-links a[href="#signage/signs"]').count()) === 1);
+await page.locator('.geo-detail-links a[href="#signage/signs"]').click();
+await page.waitForTimeout(550);
+check('geohints: deep link lands on Signage road signs', /ROAD SIGNS/i.test(await page.locator('.type-tab.is-on').innerText()));
+
+await go('ground/architecture');
+check('deep link: ground/architecture applies the theme', /ARCHITECTURE/i.test(await page.locator('.ground-theme-btn.is-on').innerText()));
+await go('camera/car');
+check('deep link: camera/car opens car meta', /CAR META/i.test(await page.locator('.cam-stop.is-on').innerText()));
+await go('roadcraft/right');
+check('deep link: roadcraft/right selects right-hand traffic', /RIGHT/i.test(await page.locator('.side-btn.is-on').innerText()) && /RIGHT/i.test(await page.locator('.rc-side-banner').innerText()));
+await go('roadcraft/left');
+check('deep link: roadcraft/left selects left-hand traffic', /LEFT/i.test(await page.locator('.side-btn.is-on').innerText()) && /LEFT/i.test(await page.locator('.rc-side-banner').innerText()));
+
+/* ------------------------------------------------------------------ */
+/* PLAYER LEVEL: beginner                                             */
+/* ------------------------------------------------------------------ */
+await go('home');
+await setLevel('beginner');
+check(
+  'level: dropdown reflects beginner',
+  (await page.inputValue('#player-level')) === 'beginner' && (await page.locator('.level-picker').getAttribute('data-level')) === 'beginner',
+);
+check(
+  'level: Basecamp copy + path change for beginner',
+  /New to GeoGuessr/i.test(await page.locator('.hero-deck').innerText()) && /first rounds/i.test(await page.locator('.level-path h2').innerText()),
+  await page.locator('.level-path h2').innerText(),
+);
+check(
+  'level: Basecamp tile counts use the beginner cut',
+  (await page.locator('.tell-tile.tile--bollards .tell-count').innerText()).toLowerCase().includes(`${tier(allTabs.bollards, 1).length} specimens`),
+  (await page.locator('.tell-tile.tile--bollards .tell-count').innerText()).replace(/\s+/g, ' '),
+);
+check('level: quiz extra tab mentions the level', /New \/ Beginner/i.test(await page.locator('.extra-tab', { hasText: 'Quiz' }).innerText()));
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForTimeout(450);
+check('level: choice persists after reload', (await page.inputValue('#player-level')) === 'beginner');
+await page.screenshot({ path: `${OUT}/qa-home-beginner.png` });
+
+await page.locator('.tab-link', { hasText: 'Bollards' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: bollards map shows only starter countries',
+  (await page.locator('.bollard-map .wmap-pin').count()) === countriesAt(allTabs.bollards, 1) &&
+    (await page.locator('.level-band-text').innerText()).includes(`Showing ${tier(allTabs.bollards, 1).length} of ${allTabs.bollards.length} bollard clues`),
+  `${await page.locator('.bollard-map .wmap-pin').count()} pins`,
+);
+
+await page.locator('.tab-link', { hasText: 'Signage' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: signage shows only the starter shelf',
+  (await page.locator('.type-tab-count').allInnerTexts()).join(',') === '10,10,10' &&
+    (await page.locator('.sign-card').count()) === 10 &&
+    /STOP & YIELD/i.test(await page.locator('.sign-grid').innerText()),
+  (await page.locator('.type-tab-count').allInnerTexts()).join(','),
+);
+check(
+  'level beginner: only populated sign subtypes are selectable',
+  (await page.locator('.sign-subtype:not(:disabled)').count()) === 2,
+  String(await page.locator('.sign-subtype:not(:disabled)').count()),
+);
+
+await page.locator('.tab-link', { hasText: 'Camera' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: camera shows only the basic stops',
+  (await page.locator('.cam-stop').count()) === 4 &&
+    (await page.locator('.level-band-text').innerText()).includes(`Showing ${tier(allTabs.camera, 1).length} of ${allTabs.camera.length} camera clues`),
+  (await page.locator('.cam-stop').allInnerTexts()).join(' ').replace(/\s+/g, ' '),
+);
+
+await page.locator('.tab-link', { hasText: 'Field Manual' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: manual guidance + sun question open',
+  /New \/ Beginner/i.test(await page.locator('.manual-level').innerText()) &&
+    /Where is the sun\?/i.test(await page.locator('.q-item.is-open .q-title').innerText()),
+  await page.locator('.q-item.is-open .q-title').innerText(),
+);
+
+await page.locator('.tab-link', { hasText: 'Atlas' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: atlas band shows starter key tells',
+  (await page.locator('.level-band-text').innerText()).includes(
+    `Showing ${keyCluesAll.filter((k) => k.level <= 1).length} of ${keyCluesAll.length} key tells`,
+  ),
+);
+check(
+  'level beginner: France sheet shows its starter key tells',
+  (await page.locator('.atlas-clue').count()) === 3 && (await page.locator('.atlas-level-note').count()) === 0,
+  `clues=${await page.locator('.atlas-clue').count()}`,
+);
+await page.locator('.atlas-search input').fill('japan');
+await page.waitForTimeout(350);
+await page.locator('.atlas-card').first().click();
+await page.waitForTimeout(450);
+check(
+  'level beginner: guide without starter tells falls back with a note',
+  (await page.locator('.atlas-level-note').count()) === 1 && (await page.locator('.atlas-clue').count()) >= 1,
+);
+
+await page.locator('.tab-link', { hasText: 'Quiz' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: quiz general pool uses starter clues only',
+  (await page.locator('.quiz-cat.is-on .quiz-cat-count').innerText()) === String(allTier(1)) &&
+    (await page.locator('.quiz-option').count()) === 4,
+  (await page.locator('.quiz-cat.is-on').innerText()).replace(/\s+/g, ' '),
+);
+
+/* ------------------------------------------------------------------ */
+/* PLAYER LEVEL: advanced                                             */
+/* ------------------------------------------------------------------ */
+await setLevel('advanced');
+await page.locator('.tab-link', { hasText: 'Basecamp' }).click();
+await page.waitForTimeout(500);
+check(
+  'level advanced: Basecamp copy + path change',
+  /one corner of a country/i.test(await page.locator('.hero-deck').innerText()) && /Go from country to region/i.test(await page.locator('.level-path h2').innerText()),
+  await page.locator('.level-path h2').innerText(),
+);
+check(
+  'level advanced: Basecamp tile counts are complete',
+  (await page.locator('.tell-tile.tile--bollards .tell-count').innerText()).toLowerCase().includes(`${allTabs.bollards.length} specimens`),
+);
+
+await page.locator('.tab-link', { hasText: 'Bollards' }).click();
+await page.waitForTimeout(500);
+check(
+  'level advanced: bollards band shows the full set',
+  (await page.locator('.level-band-text').innerText()).includes(`Showing ${allTabs.bollards.length} of ${allTabs.bollards.length} bollard clues`),
+);
+await pinClick('.bollard-map', 'japan');
+await page.waitForTimeout(500);
+check(
+  'level advanced: deep regional bollards lead and are badged',
+  (await page.locator('.bp-text .deep-tag').count()) === 1 && /DEEP CUT/i.test(await page.locator('.bp-text .deep-tag').innerText()),
+  (await page.locator('.bp-head h2').innerText()),
+);
+await page.screenshot({ path: `${OUT}/qa-bollards-advanced.png` });
+
+await page.locator('.tab-link', { hasText: 'Signage' }).click();
+await page.waitForTimeout(500);
+check(
+  'level advanced: signage deep cuts lead and are badged',
+  (await page.locator('.sign-card .deep-tag').count()) >= 1 && /DEEP CUT/i.test(await page.locator('.sign-card').first().innerText()),
+);
+check(
+  'level advanced: signage subtype counts are complete',
+  (await page.locator('.sign-subtype.is-on').innerText()).replace(/\s+/g, ' ').trim().toLowerCase() === `all signs ${allTabs.signs.length}`,
+  (await page.locator('.sign-subtype.is-on').innerText()).replace(/\s+/g, ' ').trim(),
+);
+
+await page.locator('.tab-link', { hasText: 'Ground' }).click();
+await page.waitForTimeout(500);
+check('level advanced: ground deep tiles lead and are badged', (await page.locator('.ground-tile .deep-tag').count()) >= 1);
+
+await page.locator('.tab-link', { hasText: 'Roadcraft' }).click();
+await page.waitForTimeout(500);
+await pinClick('.rc-map', 'brazil');
+await page.waitForTimeout(500);
+check(
+  'level advanced: roadcraft deep clues lead and are badged',
+  (await page.locator('.rc-clue .deep-tag').count()) >= 1 && /DEEP CUT/i.test(await page.locator('.rc-clue').first().innerText()),
+);
+
+await page.locator('.tab-link', { hasText: 'Camera' }).click();
+await page.waitForTimeout(500);
+check(
+  'level advanced: camera shows the full set and all stops',
+  (await page.locator('.level-band-text').innerText()).includes(`Showing ${allTabs.camera.length} of ${allTabs.camera.length} camera clues`) &&
+    (await page.locator('.cam-stop').count()) === 7,
+);
+await page.locator('.cam-stop', { hasText: 'Gen 3' }).click();
+await page.waitForTimeout(450);
+check('level advanced: camera deep clues lead and are badged', (await page.locator('.cam-card .deep-tag').count()) >= 1);
+
+await page.locator('.tab-link', { hasText: 'Quiz' }).click();
+await page.waitForTimeout(500);
+check(
+  'level advanced: quiz general pool is the full library',
+  (await page.locator('.quiz-cat.is-on .quiz-cat-count').innerText()) === String(allTier(3)),
+  (await page.locator('.quiz-cat.is-on').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-cat', { hasText: 'Words & script' }).click();
+await page.waitForTimeout(450);
+check('level advanced: quiz leads with deep cuts', /Deep cut/i.test(await page.locator('.quizx-tag').innerText()), await page.locator('.quizx-tag').innerText());
+await page.screenshot({ path: `${OUT}/qa-quiz-advanced.png` });
+
+await setLevel('intermediate');
+check('level: reset back to intermediate', (await page.inputValue('#player-level')) === 'intermediate');
+
+/* ------------------------------------------------------------------ */
+/* MANUAL + HISTORY (intermediate)                                     */
+/* ------------------------------------------------------------------ */
+await go('atlas');
+await page.waitForTimeout(300);
+await go('manual');
+check(
+  'manual: intermediate guidance + road question open by default',
+  /Intermediate/i.test(await page.locator('.manual-level').innerText()) &&
+    /Which side of the road\?/i.test(await page.locator('.q-item.is-open .q-title').innerText()),
+  await page.locator('.q-item.is-open .q-title').innerText(),
+);
+await page.locator('.q-trigger', { hasText: 'Where is the sun?' }).click();
+await page.waitForTimeout(350);
+check('manual: Q1 opens', (await page.locator('.q-item.is-open .q-title').innerText()).toLowerCase() === 'where is the sun?');
+await page.locator('.glossary-term', { hasText: 'NMPZ' }).click();
+await page.waitForTimeout(250);
+check('manual: glossary switches', (await page.locator('.glossary-panel h3').innerText()) === 'NMPZ');
+await page.screenshot({ path: `${OUT}/qa-manual-q2.png` });
+await page.locator('.manual-toc-btn', { hasText: 'The cockpit' }).click();
+await page.waitForTimeout(900);
+check(
+  'manual: TOC scrolls to cockpit',
+  await page.evaluate(() => {
+    const r = document.getElementById('manual-cockpit').getBoundingClientRect();
+    return r.top > 0 && r.top < 300;
+  }),
+);
+await page.screenshot({ path: `${OUT}/qa-manual-cockpit.png` });
+
+await page.goBack();
+await page.waitForTimeout(500);
+check('history: back returns to atlas', page.url().includes('#atlas'));
+
+/* ------------------------------------------------------------------ */
+/* MOBILE OVERFLOW SPOT-CHECK                                          */
+/* ------------------------------------------------------------------ */
+await page.setViewportSize({ width: 390, height: 844 });
+let mobileOverflow = [];
+for (const hash of ['home', 'bollards', 'signage', 'quiz', 'atlas', 'geohints', 'geohints/flags', 'geohints/companies', 'geohints/years']) {
+  await go(hash);
+  const ox = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (ox > 0) mobileOverflow.push(`${hash}:${ox}`);
+}
+check('mobile 390: no horizontal overflow on key tabs', mobileOverflow.length === 0, mobileOverflow.join(' '));
+
+console.log(results.join('\n'));
+const fails = results.filter((r) => r.startsWith('FAIL'));
+console.log(`\n${results.length - fails.length}/${results.length} checks passed`);
+console.log('CONSOLE ERRORS:', errors.length, [...new Set(errors)].slice(0, 6));
+await browser.close();
+process.exit(fails.length ? 1 : 0);
