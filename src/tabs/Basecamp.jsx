@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, ArrowUpRight, Globe2, Shuffle } from 'lucide-react';
 import TabIcon from '../components/TabIcon.jsx';
 import { LEVEL_PATHS, levelInfo, levelTabStats } from '../lib/levels.js';
+import { focusGuideFor } from '../lib/countryFocus.js';
 
 const TILES = [
   {
@@ -129,18 +130,40 @@ function HeroCard({ item, code, label, className, imageAlt }) {
   );
 }
 
-export default function Basecamp({ atlas, level = 'intermediate' }) {
+export default function Basecamp({ atlas, level = 'intermediate', country = '' }) {
   const { meta, hero } = atlas;
   const info = levelInfo(level);
   const copy = HERO_COPY[info.id] || HERO_COPY.intermediate;
   const path = LEVEL_PATHS[info.id] || LEVEL_PATHS.intermediate;
-  const stats = useMemo(() => levelTabStats(atlas, level), [atlas, level]);
-  const picks = hero.picks;
+  const stats = useMemo(() => levelTabStats(atlas, level, country), [atlas, level, country]);
+  const focusGuide = focusGuideFor(atlas, country);
+  const picks = useMemo(() => {
+    if (!country) return hero.picks;
+    const T = atlas.tabs;
+    const pick = (arr) => (arr || []).find((i) => i.slug === country && i.image) || null;
+    return { bollard: pick(T.bollards), pole: pick(T.poles), sign: pick(T.signage.signs) };
+  }, [atlas, country, hero.picks]);
+  const focusTiles = useMemo(() => {
+    if (!country) return null;
+    const T = atlas.tabs;
+    const first = (arr) =>
+      [...(arr || [])].sort((a, b) => a.level - b.level).find((i) => i.slug === country && i.image) || null;
+    return {
+      bollards: first(T.bollards),
+      poles: first(T.poles),
+      signage: first(T.signage.signs) || first(T.signage.language) || first(T.signage.plates),
+      roadcraft: first([...(T.roadcraft || []), ...(T.furniture || [])]),
+      ground: first(T.ground),
+      camera: first(T.camera),
+    };
+  }, [atlas, country]);
   const tiles = hero.tiles;
-  const recent = [...atlas.guides]
-    .filter((g) => g.isLocation)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .slice(0, 3);
+  const recent = focusGuide
+    ? [focusGuide]
+    : [...atlas.guides]
+        .filter((g) => g.isLocation)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .slice(0, 3);
   const manualHero = atlas.manualImages?.compass;
 
   const marqueeItems = [
@@ -189,7 +212,7 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
                 <dd>{meta.totalTips.toLocaleString()}</dd>
               </div>
               <div>
-                <dt>{info.short} clues in this cut</dt>
+                <dt>{focusGuide ? `${focusGuide.title} clues in this cut` : `${info.short} clues in this cut`}</dt>
                 <dd>{stats.total.toLocaleString()}</dd>
               </div>
             </dl>
@@ -214,21 +237,21 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
             <HeroCard
               item={picks.bollard}
               code={picks.bollard?.code || 'FR'}
-              label="Pointed bollard"
+              label={country ? 'Bollard clue' : 'Pointed bollard'}
               className="hero-shot--a"
               imageAlt={picks.bollard ? `${picks.bollard.country} bollard clue` : 'Bollard clue'}
             />
             <HeroCard
               item={picks.pole}
               code={picks.pole?.code || 'JP'}
-              label="Pole hardware"
+              label={country ? 'Pole clue' : 'Pole hardware'}
               className="hero-shot--b"
               imageAlt={picks.pole ? `${picks.pole.country} pole clue` : 'Pole clue'}
             />
             <HeroCard
               item={picks.sign}
               code={picks.sign?.code || 'JP'}
-              label="Road sign"
+              label={country ? 'Sign clue' : 'Road sign'}
               className="hero-shot--c"
               imageAlt={picks.sign ? `${picks.sign.country} sign clue` : 'Sign clue'}
             />
@@ -297,13 +320,20 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
             <p>
               Six ways into the same game. Every field tab cuts across the whole guide library and organises the clues
               differently: map-first, filterable wall, shelf, route board, mosaic or camera timeline. Counts below
-              follow your <strong>{info.label}</strong> level.
+              follow your <strong>{info.label}</strong> level
+              {focusGuide ? (
+                <>
+                  {' '}
+                  and the <strong>{focusGuide.title}</strong> country focus
+                </>
+              ) : null}
+              .
             </p>
           </div>
 
           <div className="tell-grid">
             {TILES.map((tile) => {
-              const item = tiles[tile.id];
+              const item = country ? focusTiles?.[tile.id] : tiles[tile.id];
               const st = stats[tile.tab];
               const count = st?.count || 0;
               const countries = st?.countries || 0;
@@ -317,7 +347,8 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
                     <p>{tile.blurb}</p>
                     <div className="tell-foot">
                       <span className="tell-count">
-                        {count} specimens <i /> {countries} countries
+                        {count} {count === 1 ? 'specimen' : 'specimens'} <i /> {countries}{' '}
+                        {countries === 1 ? 'country' : 'countries'}
                       </span>
                       <span className="tell-arrow" aria-hidden="true">
                         <ArrowUpRight size={22} strokeWidth={2.2} />
@@ -346,7 +377,9 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
               <span className="extra-tab-copy">
                 <strong>Quiz</strong>
                 <span>
-                  {info.label} clues: mix every meta type in General meta, or quiz one specific type at a time.
+                  {focusGuide
+                    ? `Quiz needs more than one country — clear the ${focusGuide.title} focus to start a round.`
+                    : `${info.label} clues: mix every meta type in General meta, or quiz one specific type at a time.`}
                 </span>
               </span>
               <ArrowRight size={20} />
@@ -357,7 +390,11 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
               </span>
               <span className="extra-tab-copy">
                 <strong>GeoHints library</strong>
-                <span>All 26 GeoHints meta sections: deep dives plus scraped sheets for brands, flags, post boxes, domains, years and more.</span>
+                <span>
+                  {focusGuide
+                    ? `GeoHints meta sheets cut to ${focusGuide.title} entries, plus the deep dives on this country's clues.`
+                    : 'All 26 GeoHints meta sections: deep dives plus scraped sheets for brands, flags, post boxes, domains, years and more.'}
+                </span>
               </span>
               <ArrowRight size={20} />
             </a>
@@ -367,7 +404,11 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
               </span>
               <span className="extra-tab-copy">
                 <strong>Country atlas</strong>
-                <span>All {meta.locationGuides} location guides on one map. Search, sort, and open a country sheet.</span>
+                <span>
+                  {focusGuide
+                    ? `The ${focusGuide.title} guide sheet on one map. Clear the country picker to browse all ${meta.locationGuides} location guides.`
+                    : `All ${meta.locationGuides} location guides on one map. Search, sort, and open a country sheet.`}
+                </span>
               </span>
               <ArrowRight size={20} />
             </a>
@@ -388,7 +429,7 @@ export default function Basecamp({ atlas, level = 'intermediate' }) {
       <section className="section recent-section">
         <div className="shell">
           <div className="row-head">
-            <h2>Fresh from the country guides.</h2>
+            <h2>{focusGuide ? `Fresh from the ${focusGuide.title} guide.` : 'Fresh from the country guides.'}</h2>
             <a className="text-link" href="#atlas">
               Open the full atlas <ArrowRight size={17} />
             </a>

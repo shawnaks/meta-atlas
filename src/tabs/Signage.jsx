@@ -11,6 +11,7 @@ import SignLibraryWall from '../components/SignLibraryWall.jsx';
 import PlateFinder from '../components/PlateFinder.jsx';
 import { byLevel } from '../lib/levels.js';
 import { SIGN_TYPES, SIGN_TYPE_IDS, SIGN_TYPE_BY_ID, SIGN_TYPE_LABELS } from '../lib/signTypes.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 const TYPES = [
   {
@@ -87,9 +88,10 @@ function SignTypeNav({ counts, total, activeSub }) {
   );
 }
 
-export default function Signage({ atlas = atlasData, level = 'intermediate', target = null }) {
+export default function Signage({ atlas = atlasData, level = 'intermediate', target = null, country = '' }) {
   const data = atlas.tabs.signage;
   const meta = atlas.meta.tabs.signage;
+  const focusTitle = focusGuideFor(atlas, country)?.title || '';
   const initial = parseSignageTarget(target);
 
   const [type, setType] = useState(initial.shelf || 'signs');
@@ -99,13 +101,19 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
   const [visible, setVisible] = useState(PAGE);
   const [drawerItem, setDrawerItem] = useState(null);
 
+  // A new country focus resets the search + region so the focused shelf is never hidden by old filters.
+  useEffect(() => {
+    setRegion('all');
+    setQuery('');
+  }, [country]);
+
   const pools = useMemo(
     () => ({
-      signs: byLevel(data.signs, level),
-      language: byLevel(data.language, level),
-      plates: byLevel(data.plates, level),
+      signs: byLevel(focusPool(data.signs, country), level),
+      language: byLevel(focusPool(data.language, country), level),
+      plates: byLevel(focusPool(data.plates, country), level),
     }),
-    [data, level],
+    [data, level, country],
   );
 
   const levelTotal = pools.signs.length + pools.language.length + pools.plates.length;
@@ -197,7 +205,7 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
         deck={briefFor('signage', level).deck}
         stats={[
           { value: levelTotal, label: 'signage specimens' },
-          { value: levelCountries, label: 'countries' },
+          { value: levelCountries, label: levelCountries === 1 ? 'country' : 'countries' },
           { value: pools.signs.length, label: 'road signs' },
           { value: pools.language.length, label: 'word clues' },
           { value: pools.plates.length, label: 'plates' },
@@ -262,7 +270,12 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
                 onOpen={setDrawerItem}
               />
 
-              <SignLibraryWall key={`signlib-${activeSub.id}`} subs={activeSub.gh || []} label={activeSub.label} />
+              <SignLibraryWall
+                key={`signlib-${activeSub.id}`}
+                subs={activeSub.gh || []}
+                label={activeSub.label}
+                countryName={focusTitle}
+              />
             </>
           ) : (
             <>
@@ -286,7 +299,9 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
                 </div>
               </div>
 
-              {type === 'plates' && <PlateFinder atlas={atlas} level={level} onOpen={setDrawerItem} />}
+              {type === 'plates' && (
+                <PlateFinder atlas={atlas} level={level} onOpen={setDrawerItem} countryName={focusTitle} />
+              )}
 
               <div className="signage-filters">
                 <div className="signage-regions" role="group" aria-label="Filter by region">
@@ -347,11 +362,21 @@ export default function Signage({ atlas = atlasData, level = 'intermediate', tar
 
               {filtered.length === 0 ? (
                 <div className="poles-empty signage-empty">
-                  <h2>Nothing on this shelf matches.</h2>
-                  <p>Try a wider region, a shorter search, or flick over to another signage type.</p>
-                  <button type="button" className="btn btn-ink" onClick={clearFilters}>
-                    Reset filters
-                  </button>
+                  <h2>
+                    {country && typeItems.length === 0
+                      ? `No ${activeType.label.toLowerCase()} clues for ${focusTitle || 'this country'} in this cut.`
+                      : 'Nothing on this shelf matches.'}
+                  </h2>
+                  <p>
+                    {country && typeItems.length === 0
+                      ? `Switch player level in the header to add more ${activeType.short.toLowerCase()} clues, or clear the country picker to see every shelf.`
+                      : 'Try a wider region, a shorter search, or flick over to another signage type.'}
+                  </p>
+                  {!(country && typeItems.length === 0) && (
+                    <button type="button" className="btn btn-ink" onClick={clearFilters}>
+                      Reset filters
+                    </button>
+                  )}
                 </div>
               ) : (
                 <>

@@ -42,6 +42,19 @@ Each section also opens with a **level-specific field briefing** (`FieldBrief`, 
 
 The Field Manual's glossary now also defines the field objects themselves (bollard, reflector, poletop, chevron, route shield, guardrail, sign back, kerb) alongside the community slang.
 
+## Country focus (the second header dropdown)
+
+Beside the Player level picker, the header carries a **Country** dropdown: **All countries** plus all 136 location guides grouped into seven continent groups (Africa, Asia, Europe, North America, South America, Oceania, Antarctica). Picking a country stores it in `localStorage` (`meta-atlas-country`), turns the picker orange, adds the country to the page title, and drops an orange **focus bar** under the header — `Country focus · France · Every field tab is cut to this country only` — with a **Show all countries** button. Clearing it from the dropdown, the bar or the quiz restores every tab.
+
+What the focus does:
+
+- **Basecamp** recounts the hero fact, the six field tiles, the intro copy and the recent-guide strip to that country; hero and tile photos come from the country's own clues when it has any.
+- **Bollards, Poles, Signage, Roadcraft, Ground, Camera** filter their clue pools (and maps, shelves, walls, counts and empty states) to that country's slug before the player-level lens is applied. Bollards zooms to the country and hides the in-tab quiz; the nuance lab keeps only pairs that involve it. Poles and Ground hide their region filter and zoom the mini map to the country. Roadcraft hides the driving-side toggle. Signage's GeoHints sign photo wall and licence-plate wall also cut to that country by matching guide titles against GeoHints country names (with aliases such as Czechia → Czech Republic, Macau → Macao, US guides → United States, Azores/Madeira → Portugal).
+- **Quiz** pauses while a single country is focused (every question asks which country a clue belongs to) and offers a **Show all countries** button.
+- **Country Atlas** collapses to that one guide sheet — the map zooms to it, the legend shows its continent, the directory shows one card with no toolbar and the library strip is hidden. When no country is focused, the sheet's footer carries a **Focus on {country}** button that sets the header picker.
+- **GeoHints** cuts every library sheet to entries whose title matches the focused country (companies, currencies, domains, flags, phone numbers, post boxes, snow, street suffix, years by country, etc.) and deep-dive cards/stats/samples use the focused country's clues; the by-year toggle hides under focus, and sheets with no match show a clear empty state. The Field Manual stays a generic reference; the focus bar explains the focus applies to the field tabs.
+- Countries with no clues at the current level (for example Tanzania at Intermediate) show a purpose-written empty state on every field tab instead of a blank stage.
+
 ## The tabs
 
 | Tab | What it is | How it is organised |
@@ -97,7 +110,7 @@ Sign coverage comes from two audits. The first found that a top-2-per-country ca
 index.html                    Vite entry
 public/images/                clues, heroes, manual, details, geohints/
 src/
-  App.jsx                     Hash-routed tab shell + player-level state
+  App.jsx                     Hash-routed tab shell + player-level and country-focus state
   tabs/                       Basecamp, Bollards, Poles, Signage, Roadcraft,
                               Ground, Camera, Quiz, Atlas, GeoHints, Manual
   components/                 Header, WorldMap, ClueMapBoard, SignLibraryWall, PlateFinder,
@@ -106,7 +119,7 @@ src/
   data/                       atlas.json, geohints.json, signLibrary.json, levelBriefs.js,
                               bollardNuances.js, dichotomousKeys.js, plateFamilies.js,
                               geohintsIndex.js
-  lib/                        levels.js, featureMap.js, signTypes.js
+  lib/                        levels.js, featureMap.js, signTypes.js, countryFocus.js
 scripts/
   build-atlas.mjs             Plonk It parser, classification, image pipeline
   classify.mjs                Level tiers + curated starter / deep rules
@@ -126,7 +139,7 @@ With the dev server on port 5173 (`npm run dev`):
 npm run qa
 ```
 
-Drives Chrome through every tab: level switching and persistence across all tabs, the 27 level-specific field briefings (beginner definitions, illustrations and terms; intermediate and advanced guidance) and level-aware chapter decks, quiz categories and deep-cut ordering, clickable country polygons, zoom-to-fit maps (every clue drawer locator, sign-type boards, guardrails/furniture boards, Bollards, Poles, Roadcraft, Ground and Atlas zoom to the selected tell's country; reset returns to the world), the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the picture-led plate key tree and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three interactive key trees (whole tree visible, branch previews, outcome cards, fold/unfold, collapse all/expand all), 26 GeoHints sections and deep links, the 26-term glossary, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **222/222** with zero console errors.
+Drives Chrome through every tab: level switching and persistence across all tabs, the 27 level-specific field briefings (beginner definitions, illustrations and terms; intermediate and advanced guidance) and level-aware chapter decks, quiz categories and deep-cut ordering, clickable country polygons, zoom-to-fit maps (every clue drawer locator, sign-type boards, guardrails/furniture boards, Bollards, Poles, Roadcraft, Ground and Atlas zoom to the selected tell's country; reset returns to the world), the 13 sign-type subpages with photo pins, galleries and GeoHints photo walls (chip, country-picker, search, lightbox), the road-numbering, traffic-lights and bus-stop subpages, the picture-led plate key tree and plate wall, the guardrails and street-furniture subsections, the nuance lab, all three interactive key trees (whole tree visible, branch previews, outcome cards, fold/unfold, collapse all/expand all), 26 GeoHints sections and deep links, country focus (137-option continent-grouped header picker, persisted selection, focus bar, every tab's counts/maps/walls/atlas/GeoHints cut to France, quiz lock + unlock, empty states for a zero-clue country, clear + restore, focused mobile 390 header), the 26-term glossary, drawers, comparison, search, sort, history and a 390 px overflow pass. See the tail of the run for the latest count; the final verified run passed **252/252** with zero console errors.
 
 ## Rebuilding data (optional)
 

@@ -9,6 +9,7 @@ import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
 import { levelInfo } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
+import { focusGuideFor } from '../lib/countryFocus.js';
 
 const CONTINENTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
 
@@ -51,28 +52,42 @@ function excerptOf(text, max = 150) {
   return `${s.slice(0, max).replace(/\s+\S*$/, '')}…`;
 }
 
-export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'intermediate' }) {
+export default function Atlas({
+  atlas = atlasData,
+  targetSlug = null,
+  level = 'intermediate',
+  country = '',
+  onCountryChange,
+}) {
   const guides = atlas.guides;
   const info = levelInfo(level);
   const tier = info.tier;
+  const focusedGuide = focusGuideFor(atlas, country);
   const locationGuides = useMemo(() => guides.filter((g) => g.isLocation), [guides]);
+  const scopeGuides = useMemo(() => (focusedGuide ? [focusedGuide] : locationGuides), [focusedGuide, locationGuides]);
   const libraryGuides = useMemo(() => guides.filter((g) => !g.isLocation), [guides]);
   const guideBySlug = useMemo(() => new Map(guides.map((g) => [g.slug, g])), [guides]);
 
   const alphaGuides = useMemo(
-    () => [...locationGuides].sort((a, b) => a.title.localeCompare(b.title)),
-    [locationGuides],
+    () => [...scopeGuides].sort((a, b) => a.title.localeCompare(b.title)),
+    [scopeGuides],
   );
 
   const initialSlug = useMemo(() => {
     if (targetSlug && guideBySlug.get(targetSlug)?.isLocation) return targetSlug;
+    if (focusedGuide) return focusedGuide.slug;
     return guideBySlug.has('france') && guideBySlug.get('france').isLocation ? 'france' : alphaGuides[0]?.slug;
-  }, [targetSlug, guideBySlug, alphaGuides]);
+  }, [targetSlug, guideBySlug, alphaGuides, focusedGuide]);
 
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [focus, setFocus] = useState(() => {
-    const g = guideBySlug.get(initialSlug);
-    return targetSlug && g?.isLocation ? { lng: g.lng, lat: g.lat, featureId: g.featureId || null, nonce: 1 } : null;
+    if (targetSlug) {
+      const g = guideBySlug.get(targetSlug);
+      if (g?.isLocation) return { lng: g.lng, lat: g.lat, featureId: g.featureId || null, nonce: 1 };
+    }
+    return focusedGuide
+      ? { lng: focusedGuide.lng, lat: focusedGuide.lat, featureId: focusedGuide.featureId || null, nonce: 1 }
+      : null;
   });
   const [query, setQuery] = useState('');
   const [continent, setContinent] = useState('all');
@@ -94,21 +109,36 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetSlug]);
 
+  // Country focus pins the atlas to one guide and zooms the map to it.
+  useEffect(() => {
+    if (!focusedGuide) return;
+    setSelectedSlug(focusedGuide.slug);
+    setFocus({
+      lng: focusedGuide.lng,
+      lat: focusedGuide.lat,
+      featureId: focusedGuide.featureId || null,
+      nonce: `country-${focusedGuide.slug}-${Date.now()}`,
+    });
+    setQuery('');
+    setContinent('all');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country]);
+
   const continentCounts = useMemo(() => {
     const counts = {};
-    for (const c of CONTINENTS) counts[c] = locationGuides.filter((g) => g.continent === c).length;
+    for (const c of CONTINENTS) counts[c] = scopeGuides.filter((g) => g.continent === c).length;
     return counts;
-  }, [locationGuides]);
+  }, [scopeGuides]);
 
-  const featureToSlug = useMemo(() => buildFeatureToSlug(locationGuides), [locationGuides]);
+  const featureToSlug = useMemo(() => buildFeatureToSlug(scopeGuides), [scopeGuides]);
 
   const allKeyClueCount = useMemo(
-    () => locationGuides.reduce((sum, g) => sum + g.keyClues.length, 0),
-    [locationGuides],
+    () => scopeGuides.reduce((sum, g) => sum + g.keyClues.length, 0),
+    [scopeGuides],
   );
   const levelKeyClueCount = useMemo(
-    () => locationGuides.reduce((sum, g) => sum + g.keyClues.filter((k) => k.level <= tier).length, 0),
-    [locationGuides, tier],
+    () => scopeGuides.reduce((sum, g) => sum + g.keyClues.filter((k) => k.level <= tier).length, 0),
+    [scopeGuides, tier],
   );
 
   const fills = useMemo(() => {
@@ -138,7 +168,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
 
   const sortedDirectory = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let list = locationGuides.filter((g) => {
+    let list = scopeGuides.filter((g) => {
       if (continent !== 'all' && g.continent !== continent) return false;
       if (q) {
         const hay = `${g.title} ${g.code} ${g.continent} ${g.topTags.map((t) => t.label).join(' ')}`.toLowerCase();
@@ -150,11 +180,11 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
     if (sort === 'updated') list = [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title));
     if (sort === 'clues') list = [...list].sort((a, b) => b.clueCount - a.clueCount || a.title.localeCompare(b.title));
     return list;
-  }, [locationGuides, query, continent, sort]);
+  }, [scopeGuides, query, continent, sort]);
 
   useEffect(() => {
     setVisible(PAGE);
-  }, [query, continent, sort]);
+  }, [query, continent, sort, country]);
 
   const selectGuide = (slug, { zoom = true, scroll = false } = {}) => {
     const g = guideBySlug.get(slug);
@@ -170,7 +200,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
   };
 
   const randomGuide = () => {
-    const visibleList = sortedDirectory.length ? sortedDirectory : locationGuides;
+    const visibleList = sortedDirectory.length ? sortedDirectory : scopeGuides;
     const others = visibleList.filter((g) => g.slug !== selectedSlug);
     const pool = others.length ? others : visibleList;
     const g = pool[Math.floor(Math.random() * pool.length)];
@@ -197,11 +227,15 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
         title="Country Atlas"
         theme="light"
         accent="var(--lime)"
-        deck={briefFor('atlas', level).deck}
+        deck={
+          focusedGuide
+            ? `${focusedGuide.title} guide sheet only. Every tab is cut to this country; clear the country picker in the header to return to all ${locationGuides.length} guides.`
+            : briefFor('atlas', level).deck
+        }
         stats={[
-          { value: locationGuides.length, label: 'location guides' },
-          { value: libraryGuides.length, label: 'library pages' },
-          { value: locationGuides.reduce((sum, g) => sum + g.clueCount, 0), label: 'clues indexed' },
+          { value: scopeGuides.length, label: focusedGuide ? 'focused guide' : 'location guides' },
+          ...(focusedGuide ? [] : [{ value: libraryGuides.length, label: 'library pages' }]),
+          { value: scopeGuides.reduce((sum, g) => sum + g.clueCount, 0), label: 'clues indexed' },
         ]}
       >
         <LevelBar
@@ -209,7 +243,11 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
           count={levelKeyClueCount}
           total={allKeyClueCount}
           noun="key tells"
-          note={`All ${locationGuides.length} guides stay browsable; each country sheet highlights the key tells that match your level.`}
+          note={
+            focusedGuide
+              ? `${focusedGuide.title} focus — showing this guide only. Clear the country picker to browse all ${locationGuides.length} guides.`
+              : `All ${locationGuides.length} guides stay browsable; each country sheet highlights the key tells that match your level.`
+          }
         />
       </ChapterHead>
 
@@ -220,7 +258,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
           <div className="atlas-stage" ref={stageRef}>
             <div className="atlas-mapcol">
               <div className="atlas-legendbar" aria-label="Continent colours">
-                {CONTINENTS.map((c) => (
+                {CONTINENTS.filter((c) => continentCounts[c] > 0).map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -323,6 +361,15 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
                   <a className="btn btn-ink btn-sm" href={selected.sourceUrl} target="_blank" rel="noreferrer">
                     Open the full guide <ArrowUpRight size={16} />
                   </a>
+                  {!focusedGuide && onCountryChange && (
+                    <button
+                      type="button"
+                      className="btn btn-sm atlas-focus-btn"
+                      onClick={() => onCountryChange(selected.slug)}
+                    >
+                      Focus on {selected.title}
+                    </button>
+                  )}
                   <span className="atlas-panel-note">All regional clues and resources live on Plonk It.</span>
                 </div>
               </div>
@@ -331,13 +378,15 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
 
           <div className="atlas-directory">
             <div className="atlas-dir-head">
-              <h2>All location guides</h2>
+              <h2>{focusedGuide ? `${focusedGuide.title} guide` : 'All location guides'}</h2>
               <p>
-                {locationGuides.length} country and territory guides, grouped by the continent Plonk It assigns. Filter,
-                search, or sort by what changed recently.
+                {focusedGuide
+                  ? `Country focus is on — the atlas directory shows only this guide. Clear the country picker to browse all ${locationGuides.length}.`
+                  : `${locationGuides.length} country and territory guides, grouped by the continent Plonk It assigns. Filter, search, or sort by what changed recently.`}
               </p>
             </div>
 
+            {!focusedGuide && (
             <div className="atlas-toolbar">
               <div className="signage-search atlas-search">
                 <Search size={15} aria-hidden="true" />
@@ -393,8 +442,9 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
                 </button>
               </div>
             </div>
+            )}
 
-            {hasFilters && (
+            {!focusedGuide && hasFilters && (
               <div className="active-filters">
                 {continent !== 'all' && (
                   <span className="active-filter">
@@ -470,6 +520,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
             )}
           </div>
 
+          {!focusedGuide && (
           <div className="atlas-library">
             <div className="atlas-library-head">
               <h2>Also in the guide library</h2>
@@ -493,6 +544,7 @@ export default function Atlas({ atlas = atlasData, targetSlug = null, level = 'i
               ))}
             </div>
           </div>
+          )}
 
           <p className="tab-credit">
             Country summaries, key clues and guide covers are drawn from Plonk It’s public {guides.length} guide pages.

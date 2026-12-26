@@ -877,3 +877,9 @@
   font-size: 0.88rem;
   line-height: 1.45;
 }
+
+.atlas-focus-btn:hover {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}

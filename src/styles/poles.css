@@ -475,6 +475,7 @@
   border: 1.5px dashed var(--line-2);
   border-radius: 4px;
   background: var(--card);
+  color: var(--ink);
   text-align: center;
 }
 

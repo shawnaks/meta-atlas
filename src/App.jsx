@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import atlas from './data/atlas.json';
 import { TABS, TAB_BY_ID } from './tabsConfig.js';
 import { DEFAULT_LEVEL, LEVEL_BY_ID } from './lib/levels.js';
@@ -18,6 +19,9 @@ import Manual from './tabs/Manual.jsx';
 
 const VALID = new Set(TABS.map((t) => t.id));
 const LEVEL_KEY = 'meta-atlas-level';
+const COUNTRY_KEY = 'meta-atlas-country';
+const COUNTRY_GUIDES = atlas.guides.filter((g) => g.isLocation).sort((a, b) => a.title.localeCompare(b.title));
+const COUNTRY_TITLE = Object.fromEntries(COUNTRY_GUIDES.map((g) => [g.slug, g.title]));
 
 function parseHash() {
   const raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
@@ -35,9 +39,19 @@ function readStoredLevel() {
   }
 }
 
+function readStoredCountry() {
+  try {
+    const saved = window.localStorage.getItem(COUNTRY_KEY);
+    return saved && COUNTRY_TITLE[saved] ? saved : '';
+  } catch {
+    return '';
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState(parseHash);
   const [level, setLevel] = useState(readStoredLevel);
+  const [country, setCountry] = useState(readStoredCountry);
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash());
@@ -54,12 +68,23 @@ export default function App() {
     document.documentElement.dataset.level = level;
   }, [level]);
 
+  useEffect(() => {
+    try {
+      if (country) window.localStorage.setItem(COUNTRY_KEY, country);
+      else window.localStorage.removeItem(COUNTRY_KEY);
+    } catch {
+      /* storage can be blocked; the dropdown still works for this visit */
+    }
+    document.documentElement.dataset.country = country || 'all';
+  }, [country]);
+
   const { tab, target } = route;
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    document.title = `${TAB_BY_ID[tab]?.title || 'Meta Atlas'} — Meta Atlas`;
-  }, [tab, target]);
+    const title = COUNTRY_TITLE[country];
+    document.title = `${TAB_BY_ID[tab]?.title || 'Meta Atlas'}${title ? ` · ${title}` : ''} — Meta Atlas`;
+  }, [tab, target, country]);
 
   const totals = useMemo(
     () => ({
@@ -75,18 +100,38 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header activeTab={tab} totals={totals} level={level} onLevelChange={setLevel} />
+      <Header
+        activeTab={tab}
+        totals={totals}
+        level={level}
+        onLevelChange={setLevel}
+        country={country}
+        countryGuides={COUNTRY_GUIDES}
+        onCountryChange={setCountry}
+      />
+      {country && (
+        <div className="focus-bar" role="status">
+          <div className="shell focus-bar-inner">
+            <span className="focus-bar-tag">Country focus</span>
+            <strong>{COUNTRY_TITLE[country]}</strong>
+            <span className="focus-bar-text">Every field tab is cut to this country only.</span>
+            <button type="button" className="focus-bar-clear" onClick={() => setCountry('')}>
+              <X size={13} strokeWidth={2.6} /> Show all countries
+            </button>
+          </div>
+        </div>
+      )}
       <main id="main" key={tab} className="tab-view">
-        {tab === 'home' && <Basecamp atlas={atlas} level={level} />}
-        {tab === 'bollards' && <Bollards atlas={atlas} level={level} />}
-        {tab === 'poles' && <Poles atlas={atlas} level={level} />}
-        {tab === 'signage' && <Signage atlas={atlas} level={level} target={target} />}
-        {tab === 'roadcraft' && <Roadcraft atlas={atlas} level={level} target={target} />}
-        {tab === 'ground' && <Ground atlas={atlas} level={level} target={target} />}
-        {tab === 'camera' && <Camera atlas={atlas} level={level} target={target} />}
-        {tab === 'quiz' && <Quiz atlas={atlas} level={level} />}
-        {tab === 'atlas' && <Atlas atlas={atlas} targetSlug={target} level={level} />}
-        {tab === 'geohints' && <GeoHints atlas={atlas} level={level} target={target} />}
+        {tab === 'home' && <Basecamp atlas={atlas} level={level} country={country} />}
+        {tab === 'bollards' && <Bollards atlas={atlas} level={level} country={country} />}
+        {tab === 'poles' && <Poles atlas={atlas} level={level} country={country} />}
+        {tab === 'signage' && <Signage atlas={atlas} level={level} target={target} country={country} />}
+        {tab === 'roadcraft' && <Roadcraft atlas={atlas} level={level} target={target} country={country} />}
+        {tab === 'ground' && <Ground atlas={atlas} level={level} target={target} country={country} />}
+        {tab === 'camera' && <Camera atlas={atlas} level={level} target={target} country={country} />}
+        {tab === 'quiz' && <Quiz atlas={atlas} level={level} country={country} onCountryChange={setCountry} />}
+        {tab === 'atlas' && <Atlas atlas={atlas} targetSlug={target} level={level} country={country} onCountryChange={setCountry} />}
+        {tab === 'geohints' && <GeoHints atlas={atlas} level={level} target={target} country={country} onCountryChange={setCountry} />}
         {tab === 'manual' && <Manual atlas={atlas} level={level} />}
       </main>
       <Footer totals={totals} />

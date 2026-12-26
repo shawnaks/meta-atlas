@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Search, X } from 'lucide-react';
 import { Lightbox } from './SpecimenDrawer.jsx';
+import { geoMatches } from '../lib/countryFocus.js';
 
 const CONTINENT_ORDER = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
 const PAGE = 24;
@@ -26,7 +27,7 @@ const ATTR_NOUN = {
  * for the mapped subpage(s), grouped by country, with continent chips, country
  * picker, search, lightbox and load-more. Data is lazy-loaded on first open.
  */
-export default function SignLibraryWall({ subs = [], label = 'signs' }) {
+export default function SignLibraryWall({ subs = [], label = 'signs', countryName = '' }) {
   const [lib, setLib] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [continent, setContinent] = useState('all');
@@ -70,9 +71,9 @@ export default function SignLibraryWall({ subs = [], label = 'signs' }) {
       const i = CONTINENT_ORDER.indexOf(c);
       return i < 0 ? CONTINENT_ORDER.length : i;
     };
-    const countries = [...byCountry.values()].sort(
-      (a, b) => contIdx(a.continent) - contIdx(b.continent) || a.country.localeCompare(b.country),
-    );
+    const countries = [...byCountry.values()]
+      .filter((c) => !countryName || geoMatches(countryName, c.country))
+      .sort((a, b) => contIdx(a.continent) - contIdx(b.continent) || a.country.localeCompare(b.country));
     const imageCount = countries.reduce((n, c) => n + c.images.length, 0);
     const continents = [];
     for (const c of countries) {
@@ -85,7 +86,7 @@ export default function SignLibraryWall({ subs = [], label = 'signs' }) {
       row.images += c.images.length;
     }
     return { countries, continents, imageCount, sourceLabels };
-  }, [lib, subs]);
+  }, [lib, subs, countryName]);
 
   const countryOptions = useMemo(() => {
     if (!data) return [];
@@ -141,8 +142,10 @@ export default function SignLibraryWall({ subs = [], label = 'signs' }) {
           <h3 id="signlib-title">All {plural} on GeoHints, in one place.</h3>
           {data && (
             <p className="signlib-copy">
-              {data.imageCount.toLocaleString()} {attr} photos from {data.countries.length} countries, grouped by country.
-              Search a country, pick a continent, or open any photo to enlarge it.
+              {data.imageCount.toLocaleString()} {attr} photos from {data.countries.length}{' '}
+              {data.countries.length === 1 ? 'country' : 'countries'}
+              {countryName ? ` matching ${countryName}` : ''}, grouped by country. Search a country, pick a continent, or
+              open any photo to enlarge it.
             </p>
           )}
         </div>
@@ -219,11 +222,21 @@ export default function SignLibraryWall({ subs = [], label = 'signs' }) {
 
           {filtered.length === 0 ? (
             <div className="poles-empty signlib-empty">
-              <h2>No {plural} match that.</h2>
-              <p>Try a shorter search or clear the country and continent filters.</p>
-              <button type="button" className="btn btn-ink" onClick={clearFilters}>
-                Reset filters
-              </button>
+              <h2>
+                {countryName && data.imageCount === 0
+                  ? `No ${plural} photos for ${countryName} on GeoHints.`
+                  : `No ${plural} match that.`}
+              </h2>
+              <p>
+                {countryName && data.imageCount === 0
+                  ? 'Clear the country picker in the header to browse every country in this GeoHints photo wall.'
+                  : 'Try a shorter search or clear the country and continent filters.'}
+              </p>
+              {!(countryName && data.imageCount === 0) && (
+                <button type="button" className="btn btn-ink" onClick={clearFilters}>
+                  Reset filters
+                </button>
+              )}
             </div>
           ) : (
             <>

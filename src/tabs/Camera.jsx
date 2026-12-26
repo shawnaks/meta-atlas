@@ -9,6 +9,7 @@ import SpecimenDrawer from '../components/SpecimenDrawer.jsx';
 import DichotomousKey from '../components/DichotomousKey.jsx';
 import { DICHOTOMOUS_KEYS } from '../data/dichotomousKeys.js';
 import { byLevel } from '../lib/levels.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 const PAGE = 9;
 const STOP_LABELS = {
@@ -44,9 +45,11 @@ function excerptOf(item, max = 150) {
   return `${s.slice(0, max).replace(/\s+\S*$/, '')}…`;
 }
 
-export default function Camera({ atlas = atlasData, level = 'intermediate', target = null }) {
+export default function Camera({ atlas = atlasData, level = 'intermediate', target = null, country = '' }) {
   const allItems = atlas.tabs.camera;
-  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const items = useMemo(() => byLevel(focusPool(allItems, country), level), [allItems, level, country]);
+  const focusTitle = focusGuideFor(atlas, country)?.title || '';
+  const camCountries = new Set(items.map((i) => i.slug)).size;
   const stops = atlas.meta.tabs.camera.stops;
   const manual = atlas.manualImages || {};
 
@@ -107,8 +110,8 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
         deck={briefFor('camera', level).deck}
         stats={[
           { value: items.length, label: 'camera clues' },
-          { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
-          { value: availableStops.length, label: 'camera tells' },
+          { value: camCountries, label: camCountries === 1 ? 'country' : 'countries' },
+          { value: availableStops.length, label: availableStops.length === 1 ? 'camera tell' : 'camera tells' },
         ]}
       >
         <LevelBar level={level} count={items.length} total={allItems.length} noun="camera clues" />
@@ -118,6 +121,16 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
 
       <section className="camera-section">
         <div className="shell">
+          {availableStops.length === 0 ? (
+            <div className="poles-empty cam-empty">
+              <h2>No camera clues for {focusTitle || 'this cut'} in this cut.</h2>
+              <p>
+                Switch player level in the header to add more camera clues, or clear the country picker to see every
+                generation, mount and car meta.
+              </p>
+            </div>
+          ) : (
+            <>
           <div className="cam-rail" role="group" aria-label="Choose a camera tell">
             {availableStops.map((s) => {
               const on = s.id === activeStop;
@@ -229,6 +242,8 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
               )}
             </div>
           </div>
+            </>
+          )}
 
           <p className="tab-credit">
             Camera and coverage clues from Plonk It’s public country guides, grouped by the tell each clue leads with.

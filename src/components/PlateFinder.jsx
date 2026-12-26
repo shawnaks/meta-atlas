@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import geohintsData from '../data/geohints.json';
 import { PLATE_FAMILIES, PLATE_KEY, plateFamilyId } from '../data/plateFamilies.js';
 import DichotomousKey from './DichotomousKey.jsx';
+import { geoMatches } from '../lib/countryFocus.js';
 
 const PAGE = 18;
 const CONTINENT_ORDER = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
@@ -38,7 +39,7 @@ function withImages(def, examples) {
  * shows example plates, followed by the plate wall — all GeoHints plates
  * grouped into families so differences sit side by side.
  */
-export default function PlateFinder() {
+export default function PlateFinder({ countryName = '' }) {
   const plates = geohintsData.sections.licensePlates?.entries || [];
 
   const examples = useMemo(() => {
@@ -53,8 +54,11 @@ export default function PlateFinder() {
   const visualDef = useMemo(() => withImages(PLATE_KEY, examples), [examples]);
 
   const decorated = useMemo(
-    () => plates.map((e) => ({ ...e, family: plateFamilyId(e.title) })),
-    [plates],
+    () =>
+      plates
+        .map((e) => ({ ...e, family: plateFamilyId(e.title) }))
+        .filter((e) => !countryName || geoMatches(countryName, e.title)),
+    [plates, countryName],
   );
 
   const counts = useMemo(() => {
@@ -78,7 +82,12 @@ export default function PlateFinder() {
 
   useEffect(() => {
     setVisible(PAGE);
-  }, [family, query]);
+  }, [family, query, countryName]);
+
+  useEffect(() => {
+    setFamily('all');
+    setQuery('');
+  }, [countryName]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -124,7 +133,8 @@ export default function PlateFinder() {
           <div>
             <h3 id="platewall-title">Every plate, grouped by look.</h3>
             <p>
-              {plates.length} licence-plate pictures from GeoHints in one wall — spot the shared shape and colour first,
+              {decorated.length} licence-plate {decorated.length === 1 ? 'picture' : 'pictures'} from GeoHints
+              {countryName ? ` matching ${countryName}` : ''} in one wall — spot the shared shape and colour first,
               then use the family chips to compare lookalikes side by side.
             </p>
           </div>
@@ -170,18 +180,28 @@ export default function PlateFinder() {
 
         {filtered.length === 0 ? (
           <div className="poles-empty plate-empty">
-            <h2>No plate matches that.</h2>
-            <p>Try a country name, or clear the search to bring the whole wall back.</p>
-            <button
-              type="button"
-              className="btn btn-ink"
-              onClick={() => {
-                setQuery('');
-                setFamily('all');
-              }}
-            >
-              Reset the wall
-            </button>
+            <h2>
+              {countryName && decorated.length === 0
+                ? `No GeoHints plate pictures for ${countryName}.`
+                : 'No plate matches that.'}
+            </h2>
+            <p>
+              {countryName && decorated.length === 0
+                ? 'Clear the country picker in the header to bring the whole plate wall back.'
+                : 'Try a country name, or clear the search to bring the whole wall back.'}
+            </p>
+            {!(countryName && decorated.length === 0) && (
+              <button
+                type="button"
+                className="btn btn-ink"
+                onClick={() => {
+                  setQuery('');
+                  setFamily('all');
+                }}
+              >
+                Reset the wall
+              </button>
+            )}
           </div>
         ) : (
           <>

@@ -11,6 +11,7 @@ import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 const CONTINENT_ORDER = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
 const SIDE_COLORS = { left: '#2D4BF5', right: '#FFD23F' };
@@ -22,11 +23,12 @@ const KIND_LABELS = {
   furniture: 'Street furniture',
 };
 
-export default function Roadcraft({ atlas = atlasData, level = 'intermediate', target = null }) {
+export default function Roadcraft({ atlas = atlasData, level = 'intermediate', target = null, country = '' }) {
   const allItems = atlas.tabs.roadcraft;
   const allFurn = atlas.tabs.furniture || [];
-  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
-  const furnItems = useMemo(() => byLevel(allFurn, level), [allFurn, level]);
+  const focusGuide = focusGuideFor(atlas, country);
+  const items = useMemo(() => byLevel(focusPool(allItems, country), level), [allItems, level, country]);
+  const furnItems = useMemo(() => byLevel(focusPool(allFurn, country), level), [allFurn, level, country]);
   const railItems = useMemo(() => items.filter((i) => i.kinds.includes('rail')), [items]);
   const guidesBySlug = useMemo(() => new Map(atlas.guides.map((g) => [g.slug, g])), [atlas.guides]);
 
@@ -107,11 +109,15 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
     if (groups.has(selectedSlug)) return;
     const pool = sideFilter === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === sideFilter);
     const first = pool.find((g) => g.slug === 'japan') || pool[0] || sortedGroups[0];
-    if (first) setSelectedSlug(first.slug);
+    if (first) {
+      setSelectedSlug(first.slug);
+      zoomToGroup(first.slug);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groups, selectedSlug, sortedGroups, sideFilter]);
 
-  const activeGroup = groups.get(selectedSlug) || visibleGroups[0] || sortedGroups[0];
-  const activeGuide = guidesBySlug.get(activeGroup.slug);
+  const activeGroup = groups.get(selectedSlug) || visibleGroups[0] || sortedGroups[0] || null;
+  const activeGuide = activeGroup ? guidesBySlug.get(activeGroup.slug) : null;
 
   // Deep links like #roadcraft/left or #roadcraft/right set the driving-side filter.
   useEffect(() => {
@@ -137,7 +143,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
     if (next === sideFilter) return;
     setSideFilter(next);
     const nextVisible = next === 'all' ? sortedGroups : sortedGroups.filter((g) => g.drivesOn === next);
-    if (nextVisible.length && next !== 'all' && activeGroup.drivesOn !== next) {
+    if (nextVisible.length && next !== 'all' && activeGroup && activeGroup.drivesOn !== next) {
       setSelectedSlug(nextVisible[0].slug);
       zoomToGroup(nextVisible[0].slug);
     }
@@ -162,8 +168,8 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
         lat: g.lat,
         label: g.country,
         meta: `Drives ${g.drivesOn === 'left' ? 'on the left' : 'on the right'}`,
-        color: g.slug === activeGroup.slug ? '#FF6B35' : PIN_COLORS[g.drivesOn],
-        active: g.slug === activeGroup.slug,
+        color: g.slug === activeGroup?.slug ? '#FF6B35' : PIN_COLORS[g.drivesOn],
+        active: g.slug === activeGroup?.slug,
       })),
     [visibleGroups, activeGroup],
   );
@@ -215,18 +221,18 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
           isGuardrails
             ? [
                 { value: railItems.length, label: 'guardrail clues' },
-                { value: railCountries, label: 'countries' },
+                { value: railCountries, label: railCountries === 1 ? 'country' : 'countries' },
                 { value: items.length, label: 'road clues in cut' },
               ]
             : isFurniture
               ? [
                   { value: furnItems.length, label: 'furniture clues' },
-                  { value: furnCountries, label: 'countries' },
+                  { value: furnCountries, label: furnCountries === 1 ? 'country' : 'countries' },
                   { value: allItems.length + allFurn.length, label: 'roadcraft clues total' },
                 ]
               : [
                   { value: items.length, label: 'road clues' },
-                  { value: sortedGroups.length, label: 'countries' },
+                  { value: sortedGroups.length, label: sortedGroups.length === 1 ? 'country' : 'countries' },
                   { value: leftCount, label: 'drive on the left' },
                   { value: rightCount, label: 'drive on the right' },
                 ]
@@ -317,10 +323,19 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 onOpen={setSubDrawer}
               />
             </div>
+          ) : sortedGroups.length === 0 ? (
+            <div className="poles-empty rc-empty">
+              <h2>No roadcraft clues for {focusGuide?.title || 'this country'} in this cut.</h2>
+              <p>
+                Switch player level in the header to add more road, guardrail or street-furniture clues, or clear the
+                country picker to see every roadcraft clue.
+              </p>
+            </div>
           ) : (
             <>
           <div className="rc-stage-head">
             <h2>Which side of the road?</h2>
+            {!country && (
             <div className="side-toggle" role="group" aria-label="Filter by driving side">
               {[
                 { id: 'all', label: `All ${sortedGroups.length}` },
@@ -338,6 +353,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 </button>
               ))}
             </div>
+            )}
           </div>
 
           <div className="rc-stage-grid">

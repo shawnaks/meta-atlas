@@ -11,6 +11,7 @@ import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 const TRAITS = [
   { id: 'all', label: 'All poles' },
@@ -120,9 +121,11 @@ function CompareModal({ items, onClose }) {
   );
 }
 
-export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
+export default function Poles({ atlas = atlasData, level = 'intermediate', country = '' }) {
   const allItems = atlas.tabs.poles;
-  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const items = useMemo(() => byLevel(focusPool(allItems, country), level), [allItems, level, country]);
+  const focusGuide = focusGuideFor(atlas, country);
+  const countryCount = new Set(items.map((i) => i.slug)).size;
 
   const [activeTrait, setActiveTrait] = useState('all');
   const [activeRegion, setActiveRegion] = useState('all');
@@ -138,6 +141,16 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
   useEffect(() => {
     setVisible(30);
   }, [activeTrait, activeRegion, activeCountry, query]);
+
+  // Country focus zooms the mini map to that country straight away.
+  useEffect(() => {
+    if (!country) return;
+    const it = allItems.find((i) => i.slug === country);
+    if (it) {
+      setMapFocus({ lng: it.lng, lat: it.lat, featureId: it.featureId || null, nonce: `focus-${country}-${Date.now()}` });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country]);
 
   const traitCounts = useMemo(() => {
     const counts = { all: items.length };
@@ -184,10 +197,12 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
   useEffect(() => {
     if (activeCountry && !mapGroups.some((g) => g.id === activeCountry)) {
       setActiveCountry(null);
-      setMapFocus(null);
-      setMapReset((n) => n + 1);
+      if (!country) {
+        setMapFocus(null);
+        setMapReset((n) => n + 1);
+      }
     }
-  }, [activeCountry, mapGroups]);
+  }, [activeCountry, mapGroups, country]);
 
   const pins = useMemo(
     () =>
@@ -287,7 +302,7 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
         deck={briefFor('poles', level).deck}
         stats={[
           { value: items.length, label: 'pole specimens' },
-          { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
+          { value: countryCount, label: countryCount === 1 ? 'country' : 'countries' },
           { value: traitCounts.tops, label: 'poletop clues' },
         ]}
       >
@@ -302,7 +317,9 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
             <div className="rail-block rail-map-block">
               <div className="rail-map-head">
                 <span className="mono">Filter by map</span>
-                <span className="mono rail-map-count">{mapGroups.length} countries</span>
+                <span className="mono rail-map-count">
+                  {mapGroups.length} {mapGroups.length === 1 ? 'country' : 'countries'}
+                </span>
               </div>
               <WorldMap
                 theme="light"
@@ -340,6 +357,7 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
               </div>
             </div>
 
+            {!country && (
             <div className="rail-block">
               <p className="rail-label">Region</p>
               <div className="rail-chips rail-chips--region" role="group" aria-label="Filter by region">
@@ -365,6 +383,7 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
                 ))}
               </div>
             </div>
+            )}
 
             <div className="rail-block">
               <label className="rail-label" htmlFor="pole-search">
@@ -421,11 +440,21 @@ export default function Poles({ atlas = atlasData, level = 'intermediate' }) {
 
             {filtered.length === 0 ? (
               <div className="poles-empty">
-                <h2>No pole matches that yet.</h2>
-                <p>Try a broader region, a different material, or clear the search. The wall is widest with no filters.</p>
-                <button type="button" className="btn btn-ink" onClick={clearAll}>
-                  Reset the wall
-                </button>
+                <h2>
+                  {country && items.length === 0
+                    ? `No pole clues for ${focusGuide?.title || 'this country'} in this cut.`
+                    : 'No pole matches that yet.'}
+                </h2>
+                <p>
+                  {country && items.length === 0
+                    ? 'Switch player level in the header to add more pole clues, or clear the country picker to see every pole.'
+                    : 'Try a broader region, a different material, or clear the search. The wall is widest with no filters.'}
+                </p>
+                {country && items.length === 0 ? null : (
+                  <button type="button" className="btn btn-ink" onClick={clearAll}>
+                    Reset the wall
+                  </button>
+                )}
               </div>
             ) : (
               <div className="pole-wall">

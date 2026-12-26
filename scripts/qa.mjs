@@ -1564,6 +1564,332 @@ for (const hash of ['home', 'bollards', 'signage', 'signage/signs/crossings', 's
 }
 check('mobile 390: no horizontal overflow on key tabs', mobileOverflow.length === 0, mobileOverflow.join(' '));
 
+/* ------------------------------------------------------------------ */
+/* COUNTRY FOCUS                                                       */
+/* ------------------------------------------------------------------ */
+await page.setViewportSize({ width: 1440, height: 1000 });
+const setCountry = async (slug) => {
+  await page.selectOption('#country-focus', slug);
+  await page.waitForTimeout(480);
+};
+const cfStatPairs = async () =>
+  page.locator('.chapter-stats li').evaluateAll((els) =>
+    els.map((e) => `${e.querySelector('b').textContent} ${e.querySelector('span').textContent}`),
+  );
+const cfFr = (arr) => tier(arr, 2).filter((i) => i.slug === 'france').length;
+const frBoll = cfFr(allTabs.bollards);
+const frPoles = cfFr(allTabs.poles);
+const frSigns = cfFr(allTabs.signs);
+const frLang = cfFr(allTabs.language);
+const frPlates = cfFr(allTabs.plates);
+const frRoad = cfFr(allTabs.roadcraft);
+const frFurn = cfFr(allTabs.furniture);
+const frGround = cfFr(allTabs.ground);
+const frCam = cfFr(allTabs.camera);
+await go('home');
+await setCountry('');
+check(
+  'country: header picker has All countries + 136 guides in 7 continent groups',
+  (await page.locator('#country-focus option').count()) === 137 &&
+    (await page.locator('#country-focus optgroup').count()) === 7 &&
+    (await page.locator('#country-focus option').first().getAttribute('value')) === '' &&
+    (await page.locator('.focus-bar').count()) === 0,
+);
+await setCountry('france');
+const cfTiles = await page.locator('.tell-tile .tell-count').evaluateAll((els) =>
+  els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
+);
+const cfExpect = [frBoll, frPoles, frSigns + frLang + frPlates, frRoad + frFurn, frGround, frCam];
+check(
+  'country: choosing France shows the focus bar, updates the title and stores the pick',
+  /france/i.test(await page.locator('.focus-bar').innerText()) &&
+    (await page.title()).includes('France') &&
+    (await page.evaluate(() => localStorage.getItem('meta-atlas-country'))) === 'france',
+);
+check(
+  'country: home tiles recount to France only (each clue-bearing tile shows 1 country)',
+  cfTiles.length === 6 &&
+    cfTiles.every((t, i) => {
+      const c = cfExpect[i] > 0 ? 1 : 0;
+      return t === `${cfExpect[i]} specimen${cfExpect[i] === 1 ? '' : 's'} ${c} ${c === 1 ? 'country' : 'countries'}`;
+    }),
+  cfTiles.join(' | '),
+);
+check(
+  'country: home hero fact + recent guide follow the focus',
+  /france clues in this cut/i.test(await page.locator('.hero-facts').innerText()) &&
+    (await page.locator('.recent-card').count()) === 1 &&
+    /france/i.test(await page.locator('.recent-card').innerText()),
+  (await page.locator('.hero-facts').innerText()).replace(/\s+/g, ' '),
+);
+
+await go('bollards');
+await page.waitForTimeout(400);
+check(
+  'country: bollards map zooms to France and shows only French clues',
+  (await page.locator('.bp-head h2').innerText()) === 'FRANCE' &&
+    (await zoomOf('.bollard-map')) > 2 &&
+    (await page.locator('.bollard-map .wmap-pin').count()) === 1 &&
+    (await page.locator('.shelf-card').count()) === 1 &&
+    /1 country/i.test(await page.locator('.bollard-map-count').innerText()) &&
+    (await page.locator('.segmented button').count()) === 1,
+  `pins ${await page.locator('.bollard-map .wmap-pin').count()} shelf ${await page.locator('.shelf-card').count()}`,
+);
+check(
+  'country: bollards stat shows 1 country and the nuance lab only keeps France pairs',
+  (await cfStatPairs()).join(' | ') === `${frBoll} bollard specimens | 1 country` &&
+    (await page.locator('.nuance-card').count()) === 1 &&
+    /france/i.test(await page.locator('.nuance-card').innerText()),
+  (await cfStatPairs()).join(' | '),
+);
+
+await go('poles');
+check(
+  'country: poles wall, rail map and counts narrow to France',
+  (await page.locator('.pole-card').count()) === frPoles &&
+    (await page.locator('.poles-minimap .wmap-pin').count()) === 1 &&
+    (await page.locator('.rail-chips--region').count()) === 0 &&
+    (await page.locator('.rail-map-count').innerText()).toLowerCase() === '1 country' &&
+    (await page.locator('.poles-result').innerText()).includes(String(frPoles)) &&
+    (await zoomOf('.poles-minimap')) > 2,
+  await page.locator('.poles-result').innerText().then((s) => s.replace(/\s+/g, ' ')),
+);
+
+await go('signage');
+const cfTypeCounts = await page.locator('.type-tab-count').evaluateAll((els) => els.map((e) => Number(e.textContent)));
+check(
+  'country: signage shelves keep only French signs, words and plates',
+  cfTypeCounts.join(',') === [frSigns, frLang, frPlates].join(',') &&
+    (await page.locator('.signage-result').innerText()).toLowerCase().startsWith(`${frSigns} specimen`) &&
+    (await page.locator('.sign-subtype', { hasText: 'Stop signs' }).innerText()).replace(/\s+/g, ' ').endsWith(' 0'),
+  cfTypeCounts.join(','),
+);
+await go('signage/signs/stop');
+await page.waitForTimeout(900);
+check(
+  'country: stop-sign subpage keeps its clue board empty and cuts the GeoHints wall to France',
+  /No stop signs in this cut/i.test(await page.locator('.cmb-empty').innerText()) &&
+    /matching France/i.test(await page.locator('.signlib-copy').innerText()) &&
+    (await page.locator('.signlib-result').innerText()).toLowerCase().startsWith('2 photos') &&
+    (await page.locator('.signlib-card').count()) === 2,
+  `${await page.locator('.signlib-result').innerText()} | ${await page.locator('.cmb-empty h2').innerText()}`,
+);
+await go('signage/plates');
+check(
+  'country: plate wall cuts to French plates',
+  (await page.locator('.plate-card').count()) === 2 &&
+    (await page.locator('.plate-card h4').allInnerTexts()).every((t) => /france/i.test(t)) &&
+    /matching France/i.test(await page.locator('.platewall-head').innerText()),
+  (await page.locator('.plate-card h4').allInnerTexts()).join(', '),
+);
+
+await go('roadcraft');
+check(
+  'country: roadcraft panel, map and stat narrow to France',
+  (await page.locator('.rc-panel-head h2').innerText()) === 'FRANCE' &&
+    (await page.locator('.rc-map .wmap-pin').count()) === 1 &&
+    (await page.locator('.side-toggle').count()) === 0 &&
+    (await page.locator('.rc-panel .rc-clue').count()) === frRoad &&
+    (await cfStatPairs()).join(' | ') === `${frRoad} road clues | 1 country | 0 drive on the left | 1 drive on the right`,
+  (await cfStatPairs()).join(' | '),
+);
+await go('roadcraft/furniture');
+check(
+  'country: street furniture reads France only and lands on its empty state',
+  /No street-furniture clues in this cut/i.test(await page.locator('.rc-furniture .poles-empty').innerText()) &&
+    (await page.locator('.rc-furniture .cmb-card').count()) === 0,
+  await page.locator('.rc-furniture .poles-empty h2').innerText().catch(() => 'none'),
+);
+
+await go('ground');
+check(
+  'country: ground hides the region rail and reports zero French ground clues at Intermediate',
+  (await page.locator('.ground-region-block').count()) === 0 &&
+    /No ground clues for France in this cut/i.test(await page.locator('.ground-empty h2').innerText()),
+  await page.locator('.ground-empty h2').innerText().catch(() => 'none'),
+);
+await setLevel('advanced');
+await page.waitForTimeout(250);
+check(
+  'country: ground tile mosaic follows France at Advanced',
+  (await page.locator('.ground-tile').count()) === 3 && (await page.locator('.ground-region-block').count()) === 0,
+  `${await page.locator('.ground-tile').count()} tiles`,
+);
+await setLevel('intermediate');
+
+await go('camera');
+check(
+  'country: camera rail keeps only the camera tell France has at Intermediate',
+  (await page.locator('.cam-stop').count()) === 1 &&
+    (await page.locator('.cam-card').count()) === frCam &&
+    (await cfStatPairs()).join(' | ') === `${frCam} camera clues | 1 country | 1 camera tell`,
+  `${await page.locator('.cam-stop').count()} stops, ${await page.locator('.cam-card').count()} cards`,
+);
+
+await go('quiz');
+check(
+  'country: quiz pauses while a single country is focused',
+  (await page.locator('.quiz-focus-lock').count()) === 1 &&
+    /france/i.test(await page.locator('.quiz-focus-lock').innerText()) &&
+    (await page.locator('.quiz-cats').count()) === 0,
+);
+await page.locator('.quiz-focus-lock .btn').click();
+await page.waitForTimeout(500);
+check(
+  'country: the quiz unlock button clears the focus and restarts the round',
+  (await page.inputValue('#country-focus')) === '' &&
+    (await page.locator('.focus-bar').count()) === 0 &&
+    (await page.locator('.quiz-cats').count()) === 1 &&
+    (await page.locator('.quiz-focus-lock').count()) === 0,
+);
+await setCountry('france');
+check('country: re-picking France re-locks the quiz', (await page.locator('.quiz-focus-lock').count()) === 1);
+
+await go('bollards');
+await page.waitForTimeout(250);
+check(
+  'country: France focus survives a full reload',
+  (await page.inputValue('#country-focus')) === 'france' &&
+    (await page.locator('.bp-head h2').innerText()) === 'FRANCE' &&
+    (await page.locator('.focus-bar').count()) === 1,
+);
+
+await go('atlas');
+check(
+  'country: atlas collapses to the single French sheet and drops the directory chrome',
+  (await page.locator('.atlas-card').count()) === 1 &&
+    /france/i.test(await page.locator('.atlas-card').innerText()) &&
+    (await page.locator('.atlas-panel-head h2').innerText()) === 'FRANCE' &&
+    (await page.locator('.atlas-toolbar').count()) === 0 &&
+    (await page.locator('.atlas-library').count()) === 0 &&
+    (await page.locator('.atlas-focus-btn').count()) === 0 &&
+    (await page.locator('.atlas-legend-item').count()) === 1 &&
+    (await zoomOf('.atlas-map')) > 2,
+  (await cfStatPairs()).join(' | '),
+);
+await page.locator('.focus-bar-clear').click();
+await page.waitForTimeout(500);
+check(
+  'country: clearing from the focus bar restores the full atlas and shows the Focus button',
+  (await page.inputValue('#country-focus')) === '' &&
+    (await page.locator('.focus-bar').count()) === 0 &&
+    (await page.locator('.atlas-card').count()) === 24 &&
+    (await page.locator('.atlas-library').count()) === 1 &&
+    (await page.locator('.atlas-focus-btn').count()) === 1,
+);
+await page.locator('.atlas-map').scrollIntoViewIfNeeded();
+await pinClick('.atlas-map', 'germany');
+await page.waitForTimeout(450);
+const cfGermanyPanel = await page.locator('.atlas-panel-head h2').innerText();
+await page.locator('.atlas-focus-btn').click();
+await page.waitForTimeout(500);
+check(
+  'country: "Focus on this country" in the atlas sets the header picker and narrows the atlas',
+  cfGermanyPanel === 'GERMANY' &&
+    (await page.inputValue('#country-focus')) === 'germany' &&
+    /germany/i.test(await page.locator('.focus-bar').innerText()) &&
+    (await page.locator('.atlas-card').count()) === 1 &&
+    /germany/i.test(await page.locator('.atlas-card').innerText()),
+  `panel ${cfGermanyPanel}`,
+);
+
+await setCountry('france');
+await go('geohints');
+check(
+  'country: GeoHints index shows the focus note and recounts cards to France',
+  (await page.locator('.geo-focus-note').count()) === 1 &&
+    /france/i.test(await page.locator('.geo-focus-note').innerText()) &&
+    /^1 entry$/i.test(
+      (
+        await page
+          .locator('.geo-card')
+          .filter({ has: page.locator('.geo-card-title', { hasText: /^Flags$/ }) })
+          .locator('.geo-card-foot')
+          .innerText()
+      ).trim(),
+    ),
+  await page
+    .locator('.geo-card')
+    .filter({ has: page.locator('.geo-card-title', { hasText: /^Flags$/ }) })
+    .locator('.geo-card-foot')
+    .innerText(),
+);
+await go('geohints/flags');
+check(
+  'country: GeoHints flags sheet keeps only the French flag',
+  (await page.locator('.geo-entry').count()) === 1 &&
+    /france/i.test(await page.locator('.geo-entry').innerText()) &&
+    /^1 entry$/i.test((await page.locator('.geo-detail-stats').innerText()).replace(/\s+/g, ' ').trim()),
+  (await page.locator('.geo-detail-stats').innerText()).replace(/\s+/g, ' '),
+);
+await go('geohints/years');
+check(
+  'country: GeoHints years sheet drops the by-year toggle and shows France only',
+  (await page.locator('.geo-year-toggle').count()) === 0 &&
+    (await page.locator('.geo-entry').count()) === 1 &&
+    /france/i.test(await page.locator('.geo-entry').innerText()),
+  (await page.locator('.geo-detail-stats').innerText()).replace(/\s+/g, ' '),
+);
+await go('geohints/bollards');
+check(
+  'country: GeoHints deep dive stats count only French bollard clues',
+  (await page.locator('.geo-detail-stats').innerText()).replace(/\s+/g, ' ').toLowerCase().includes(`${frBoll} bollard clues`),
+  (await page.locator('.geo-detail-stats').innerText()).replace(/\s+/g, ' '),
+);
+
+await setCountry('tanzania');
+await go('bollards');
+const cfTzBoll = await page.locator('.bollard-empty-stage .poles-empty h2').innerText().catch(() => 'none');
+await go('poles');
+const cfTzPoles = await page.locator('.poles-empty h2').innerText().catch(() => 'none');
+await go('signage');
+const cfTzSigns = await page.locator('.signage-empty h2').innerText().catch(() => 'none');
+await go('roadcraft');
+const cfTzRoad = await page.locator('.rc-empty h2').innerText().catch(() => 'none');
+await go('ground');
+const cfTzGround = await page.locator('.ground-empty h2').innerText().catch(() => 'none');
+await go('camera');
+const cfTzCam = await page.locator('.cam-empty h2').innerText().catch(() => 'none');
+check(
+  'country: a country with no clues at this level shows a clean empty state on every field tab',
+  [cfTzBoll, cfTzPoles, cfTzSigns, cfTzRoad, cfTzGround, cfTzCam].every((t) => /tanzania/i.test(t)),
+  [cfTzBoll, cfTzPoles, cfTzSigns, cfTzRoad, cfTzGround, cfTzCam].map((t) => t.replace(/\s+/g, ' ')).join(' | '),
+);
+await go('quiz');
+check('country: quiz still locks for a country with no clues', (await page.locator('.quiz-focus-lock').count()) === 1);
+await page.locator('.focus-bar-clear').click();
+await page.waitForTimeout(500);
+check(
+  'country: clearing from the quiz brings the categories back and empties storage',
+  (await page.inputValue('#country-focus')) === '' &&
+    (await page.locator('.quiz-cats').count()) === 1 &&
+    (await page.locator('.focus-bar').count()) === 0 &&
+    (await page.evaluate(() => localStorage.getItem('meta-atlas-country'))) === null,
+);
+
+await page.setViewportSize({ width: 390, height: 844 });
+await go('home');
+await setCountry('france');
+let cfMobileBad = [];
+for (const hash of ['home', 'bollards', 'poles', 'signage', 'signage/plates', 'signage/signs/stop', 'roadcraft', 'ground', 'camera', 'quiz', 'atlas', 'geohints', 'geohints/flags', 'manual']) {
+  await go(hash);
+  const ox = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (ox > 0) cfMobileBad.push(`${hash}:${ox}`);
+}
+check(
+  'country: mobile 390 header + every tab stay inside the viewport with France focused',
+  cfMobileBad.length === 0 &&
+    (await page.evaluate(() => {
+      const c = document.querySelector('#country-focus')?.getBoundingClientRect();
+      const h = document.querySelector('.site-header')?.getBoundingClientRect();
+      return Boolean(c && h && c.width > 60 && c.bottom <= h.bottom + 1);
+    })),
+  cfMobileBad.join(' '),
+);
+await page.screenshot({ path: `${OUT}/qa-mobile-country-focus.png` });
+await page.locator('.focus-bar-clear').click();
+await page.waitForTimeout(400);
+
 console.log(results.join('\n'));
 const fails = results.filter((r) => r.startsWith('FAIL'));
 console.log(`\n${results.length - fails.length}/${results.length} checks passed`);

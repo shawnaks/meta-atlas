@@ -13,6 +13,7 @@ import { DICHOTOMOUS_KEYS } from '../data/dichotomousKeys.js';
 import WorldMap from '../components/WorldMap.jsx';
 import { byLevel, levelInfo } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 function shuffle(arr) {
   const a = [...arr];
@@ -63,12 +64,17 @@ function makeQuestion(pool, lastSlug = null) {
   return { item, options };
 }
 
-export default function Bollards({ atlas = atlasData, level = 'intermediate' }) {
+export default function Bollards({ atlas = atlasData, level = 'intermediate', country = '' }) {
   const allItems = atlas.tabs.bollards;
-  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const items = useMemo(() => byLevel(focusPool(allItems, country), level), [allItems, level, country]);
+  const focusGuide = focusGuideFor(atlas, country);
   const info = levelInfo(level);
   const groups = useMemo(() => buildGroups(items), [items]);
   const pool = useMemo(() => items.filter((i) => i.image), [items]);
+  const nuances = useMemo(
+    () => (country ? BOLLARD_NUANCES.filter((n) => n.sides.some((s) => s.slug === country)) : BOLLARD_NUANCES),
+    [country],
+  );
 
   const initialSlug = groups.has('france') ? 'france' : [...groups.keys()][0];
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
@@ -157,6 +163,11 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level]);
 
+  // A single-country focus has no distractor countries, so the in-tab quiz steps aside.
+  useEffect(() => {
+    if (country && mode === 'quiz') setMode('study');
+  }, [country, mode]);
+
   const switchMode = (next) => {
     setMode(next);
     if (next === 'quiz' && !quiz) startQuiz();
@@ -200,7 +211,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
         deck={briefFor('bollards', level).deck}
         stats={[
           { value: items.length, label: 'bollard specimens' },
-          { value: groups.size, label: 'countries' },
+          { value: groups.size, label: groups.size === 1 ? 'country' : 'countries' },
         ]}
       >
         <div className="shell bollard-toolbar">
@@ -208,9 +219,11 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
             <button type="button" className={mode === 'study' ? 'is-on' : ''} aria-pressed={mode === 'study'} onClick={() => switchMode('study')}>
               <BookOpen size={16} /> Study the map
             </button>
-            <button type="button" className={mode === 'quiz' ? 'is-on' : ''} aria-pressed={mode === 'quiz'} onClick={() => switchMode('quiz')}>
-              <Shuffle size={16} /> Quiz me
-            </button>
+            {!country && (
+              <button type="button" className={mode === 'quiz' ? 'is-on' : ''} aria-pressed={mode === 'quiz'} onClick={() => switchMode('quiz')}>
+                <Shuffle size={16} /> Quiz me
+              </button>
+            )}
           </div>
           <p className="bollard-toolbar-note">
             {mode === 'study'
@@ -230,7 +243,9 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
               <div className="bollard-mapcol" ref={mapRef}>
                 <div className="bollard-map-head">
                   <span className="mono">Bollard map</span>
-                  <span className="mono bollard-map-count">{sortedGroups.length} countries plotted</span>
+                  <span className="mono bollard-map-count">
+                    {sortedGroups.length} {sortedGroups.length === 1 ? 'country' : 'countries'} plotted
+                  </span>
                 </div>
                 <WorldMap
                   theme="dark"
@@ -389,8 +404,9 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
 
               <DichotomousKey def={DICHOTOMOUS_KEYS.bollards} accent="var(--lime)" />
 
-              <div className="nuance-grid">
-                {BOLLARD_NUANCES.map((n) => (
+              {nuances.length > 0 && (
+                <div className="nuance-grid">
+                  {nuances.map((n) => (
                   <article key={n.id} className="nuance-card">
                     <header className="nuance-head">
                       <span className="nuance-num" aria-hidden="true">
@@ -444,7 +460,8 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
                     </p>
                   </article>
                 ))}
-              </div>
+                </div>
+              )}
 
               <div className="bollard-notes-more">
                 <h3>Three habits that still apply.</h3>
@@ -485,7 +502,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
             </div>
           </section>
         </>
-      ) : (
+      ) : mode === 'quiz' ? (
         <QuizStage
           quiz={quiz}
           levelLabel={info.label}
@@ -494,6 +511,18 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate' }) 
           onReset={startQuiz}
           onBack={() => switchMode('study')}
         />
+      ) : (
+        <section className="bollard-stage on-dark theme-dark bollard-empty-stage">
+          <div className="shell">
+            <div className="poles-empty">
+              <h2>No bollard clues for {focusGuide?.title || 'this country'} in this cut.</h2>
+              <p>
+                Switch player level in the header to add starter or deep-cut clues, or clear the country picker to see
+                every bollard clue.
+              </p>
+            </div>
+          </div>
+        </section>
       )}
 
       <SpecimenDrawer item={drawerItem} onClose={() => setDrawerItem(null)} label="Bollard clue" />

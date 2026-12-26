@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { TABS } from '../tabsConfig.js';
 import { LEVELS, levelInfo } from '../lib/levels.js';
+import { CONTINENT_ORDER } from '../lib/countryFocus.js';
 import TabIcon from './TabIcon.jsx';
 
 function BrandMark() {
@@ -14,8 +16,15 @@ function BrandMark() {
   );
 }
 
-export default function Header({ activeTab, totals, level, onLevelChange }) {
+export default function Header({ activeTab, totals, level, onLevelChange, country = '', countryGuides = [], onCountryChange }) {
   const info = levelInfo(level);
+  const countryGroups = useMemo(
+    () =>
+      CONTINENT_ORDER.map((c) => ({ continent: c, guides: countryGuides.filter((g) => g.continent === c) })).filter(
+        (g) => g.guides.length,
+      ),
+    [countryGuides],
+  );
   return (
     <header className="site-header">
       <div className="shell header-top">
@@ -40,6 +49,29 @@ export default function Header({ activeTab, totals, level, onLevelChange }) {
                   <option key={l.id} value={l.id}>
                     {l.label}
                   </option>
+                ))}
+              </select>
+              <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
+            </span>
+          </label>
+          <label className={`country-picker ${country ? 'is-on' : ''}`}>
+            <span className="level-picker-cap country-cap">Country</span>
+            <span className="level-picker-field">
+              <select
+                id="country-focus"
+                value={country}
+                onChange={(e) => onCountryChange?.(e.target.value)}
+                aria-label="Country focus — restricts every tab to one country"
+              >
+                <option value="">All countries</option>
+                {countryGroups.map(({ continent, guides }) => (
+                  <optgroup key={continent} label={continent}>
+                    {guides.map((g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {g.title}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />

@@ -9,6 +9,7 @@ import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
 import { byLevel } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
+import { focusPool, focusGuideFor } from '../lib/countryFocus.js';
 
 const THEMES = [
   {
@@ -48,9 +49,11 @@ function excerptOf(item, max = 200) {
 
 const initialTheme = (t) => (THEMES.some((x) => x.id === t) ? t : 'all');
 
-export default function Ground({ atlas = atlasData, level = 'intermediate', target = null }) {
+export default function Ground({ atlas = atlasData, level = 'intermediate', target = null, country = '' }) {
   const allItems = atlas.tabs.ground;
-  const items = useMemo(() => byLevel(allItems, level), [allItems, level]);
+  const items = useMemo(() => byLevel(focusPool(allItems, country), level), [allItems, level, country]);
+  const focusGuide = focusGuideFor(atlas, country);
+  const countryCount = new Set(items.map((i) => i.slug)).size;
 
   const [theme, setTheme] = useState(() => initialTheme(target));
   const [region, setRegion] = useState('all');
@@ -137,10 +140,22 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
   useEffect(() => {
     if (activeCountry && !mapGroups.some((g) => g.id === activeCountry)) {
       setActiveCountry(null);
-      setMapFocus(null);
-      setMapReset((n) => n + 1);
+      if (!country) {
+        setMapFocus(null);
+        setMapReset((n) => n + 1);
+      }
     }
-  }, [activeCountry, mapGroups]);
+  }, [activeCountry, mapGroups, country]);
+
+  // Country focus zooms the map to that country straight away.
+  useEffect(() => {
+    if (!country) return;
+    const it = allItems.find((i) => i.slug === country);
+    if (it) {
+      setMapFocus({ lng: it.lng, lat: it.lat, featureId: it.featureId || null, nonce: `focus-${country}-${Date.now()}` });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country]);
 
   const clearCountry = () => {
     setActiveCountry(null);
@@ -220,7 +235,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
         deck={briefFor('ground', level).deck}
         stats={[
           { value: items.length, label: 'ground clues' },
-          { value: new Set(items.map((i) => i.slug)).size, label: 'countries' },
+          { value: countryCount, label: countryCount === 1 ? 'country' : 'countries' },
           { value: themeCounts.landscape, label: 'landscapes' },
           { value: themeCounts.architecture, label: 'architecture' },
           { value: themeCounts.vegetation, label: 'vegetation' },
@@ -264,6 +279,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
                 ))}
               </div>
 
+              {!country && (
               <div className="ground-region-block">
                 <p className="rail-label">Region</p>
                 <div className="rail-chips rail-chips--region" role="group" aria-label="Filter by region">
@@ -289,6 +305,7 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
                   ))}
                 </div>
               </div>
+              )}
             </div>
 
             <div className="ground-mapcol">
@@ -367,11 +384,21 @@ export default function Ground({ atlas = atlasData, level = 'intermediate', targ
 
           {filtered.length === 0 ? (
             <div className="poles-empty ground-empty">
-              <h2>This patch of ground is empty.</h2>
-              <p>Try another clue family, a wider region, or clear the search to bring the whole board back.</p>
-              <button type="button" className="btn btn-ink" onClick={clearAll}>
-                Reset the board
-              </button>
+              <h2>
+                {country && items.length === 0
+                  ? `No ground clues for ${focusGuide?.title || 'this country'} in this cut.`
+                  : 'This patch of ground is empty.'}
+              </h2>
+              <p>
+                {country && items.length === 0
+                  ? 'Switch player level in the header to add more ground clues, or clear the country picker to see every landscape, rooftop and plant.'
+                  : 'Try another clue family, a wider region, or clear the search to bring the whole board back.'}
+              </p>
+              {country && items.length === 0 ? null : (
+                <button type="button" className="btn btn-ink" onClick={clearAll}>
+                  Reset the board
+                </button>
+              )}
             </div>
           ) : (
             <div className={`ground-mosaic ${filtered.length === 1 ? 'is-single' : ''}`}>

@@ -50,10 +50,10 @@ export function byLevel(items, level) {
   return out;
 }
 
-/** Per-tab counts + country counts after the level lens is applied. */
-export function levelTabStats(atlas, level) {
+/** Per-tab counts + country counts after the level lens is applied (and optional country focus). */
+export function levelTabStats(atlas, level, country = '') {
   const tier = levelInfo(level).tier;
-  const keep = (arr) => (arr || []).filter((i) => i.level <= tier);
+  const keep = (arr) => (arr || []).filter((i) => i.level <= tier && (!country || i.slug === country));
   const stat = (arr) => ({ count: arr.length, countries: new Set(arr.map((i) => i.slug)).size });
   const bollards = keep(atlas.tabs.bollards);
   const poles = keep(atlas.tabs.poles);

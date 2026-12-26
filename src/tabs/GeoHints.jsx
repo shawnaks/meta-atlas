@@ -7,37 +7,78 @@ import ChapterHead from '../components/ChapterHead.jsx';
 import LevelBar from '../components/LevelBar.jsx';
 import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
+import { focusGuideFor, geoMatches } from '../lib/countryFocus.js';
 
 const PAGE = 24;
 
 const nCountries = (items) => new Set(items.map((i) => i.slug)).size;
 
-function libraryCount(id) {
+const entryMatches = (e, focusTitle) => !focusTitle || geoMatches(focusTitle, e.title);
+
+/** Atlas clone with every clue tab cut to one country, for GeoHints deep-dive stats. */
+function scopeAtlas(atlas, country) {
+  if (!country) return atlas;
+  const f = (arr) => (arr || []).filter((i) => i.slug === country);
+  const T = atlas.tabs;
+  return {
+    ...atlas,
+    guides: atlas.guides.filter((g) => !g.isLocation || g.slug === country),
+    tabs: {
+      ...T,
+      bollards: f(T.bollards),
+      poles: f(T.poles),
+      roadcraft: f(T.roadcraft),
+      furniture: f(T.furniture),
+      ground: f(T.ground),
+      camera: f(T.camera),
+      signage: { ...T.signage, signs: f(T.signage.signs), language: f(T.signage.language), plates: f(T.signage.plates) },
+    },
+  };
+}
+
+function focusEntryCount(lib, focusTitle) {
+  if (!lib || !focusTitle) return 0;
+  if (lib.groups) return lib.groups.reduce((n, g) => n + g.countries.filter((c) => geoMatches(focusTitle, c)).length, 0);
+  if (lib.byCountry) return lib.byCountry.filter((e) => entryMatches(e, focusTitle)).length;
+  return (lib.entries || []).filter((e) => entryMatches(e, focusTitle)).length;
+}
+
+function libraryCount(id, focusTitle = '') {
   const lib = geohintsData.sections[id];
   if (!lib) return '';
+  if (focusTitle) {
+    const n = focusEntryCount(lib, focusTitle);
+    if (lib.groups || lib.byCountry) return `${n} ${n === 1 ? 'country' : 'countries'}`;
+    return `${n} ${n === 1 ? 'entry' : 'entries'}`;
+  }
   if (lib.entries) return `${lib.entries.length} entries`;
   if (lib.byCountry) return `${lib.byCountry.length} countries`;
   if (lib.groups) return `${lib.groups.reduce((sum, g) => sum + g.countries.length, 0)} countries`;
   return '';
 }
 
+/** [value, label] with a singular/plural label so focused counts of 1 read right. */
+const pl = (n, one, many) => [n, n === 1 ? one : many];
+
 /** Stats + sample thumbnails for sections covered in depth by Meta Atlas tabs. */
 function diveData(id, atlas) {
   const T = atlas.tabs;
+  const samplesOf = (items) => items.slice(0, 8).map((i) => ({ image: i.image, country: i.country }));
   switch (id) {
     case 'architecture': {
       const items = T.ground.filter((i) => i.theme === 'architecture');
       return {
-        stats: [[items.length, 'architecture clues'], [nCountries(items), 'countries']],
-        samples: items.slice(0, 8).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'architecture clue', 'architecture clues'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(items),
       };
     }
     case 'bollards': {
       const items = T.bollards;
-      const samples = items.filter((i) => i.level === 1).slice(0, 8);
+      const starter = items.filter((i) => i.level === 1).slice(0, 8);
+      const deep = items.filter((i) => i.level === 3).length;
       return {
-        stats: [[items.length, 'bollard clues'], [nCountries(items), 'countries'], [items.filter((i) => i.level === 3).length, 'deep region cuts']],
-        samples: (samples.length ? samples : items.slice(0, 8)).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'bollard clue', 'bollard clues'), pl(nCountries(items), 'country', 'countries'), pl(deep, 'deep region cut', 'deep region cuts')],
+        samples: samplesOf(starter.length ? starter : items),
       };
     }
     case 'cameraGens': {
@@ -45,14 +86,15 @@ function diveData(id, atlas) {
       const gens = ['gen2', 'gen3', 'gen4', 'smallcam', 'lowcam'];
       const samples = gens.flatMap((g) => items.filter((i) => i.primaryStop === g).slice(0, 2)).slice(0, 8);
       return {
-        stats: [[items.length, 'camera clues'], [nCountries(items), 'countries'], [atlas.meta.tabs.camera.stops.length, 'camera tells']],
-        samples: samples.map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'camera clue', 'camera clues'), pl(nCountries(items), 'country', 'countries'), pl(atlas.meta.tabs.camera.stops.length, 'camera tell', 'camera tells')],
+        samples: samplesOf(samples),
       };
     }
     case 'countries': {
       const loc = atlas.guides.filter((g) => g.isLocation);
+      const libs = atlas.guides.filter((g) => !g.isLocation).length;
       return {
-        stats: [[loc.length, 'location guides'], [atlas.guides.filter((g) => !g.isLocation).length, 'library pages']],
+        stats: [pl(loc.length, 'location guide', 'location guides'), pl(libs, 'library page', 'library pages')],
         samples: loc.filter((g) => g.heroImage).slice(0, 8).map((g) => ({ image: g.heroImage, country: g.title })),
       };
     }
@@ -61,54 +103,54 @@ function diveData(id, atlas) {
       const right = atlas.guides.filter((g) => g.isLocation && g.drivesOn === 'right').length;
       const samples = T.roadcraft.filter((i) => i.kinds.includes('line')).slice(0, 8);
       return {
-        stats: [[left, 'left-hand guides'], [right, 'right-hand guides']],
-        samples: samples.map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(left, 'left-hand guide', 'left-hand guides'), pl(right, 'right-hand guide', 'right-hand guides')],
+        samples: samplesOf(samples),
       };
     }
     case 'licensePlates': {
       const items = T.signage.plates;
       const starter = items.filter((i) => i.level === 1).slice(0, 8);
       return {
-        stats: [[items.length, 'plate clues'], [nCountries(items), 'countries']],
-        samples: (starter.length ? starter : items.slice(0, 8)).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'plate clue', 'plate clues'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(starter.length ? starter : items),
       };
     }
     case 'lines': {
       const items = T.roadcraft.filter((i) => i.kinds.includes('line'));
       return {
-        stats: [[items.length, 'road-line clues'], [nCountries(items), 'countries']],
-        samples: items.slice(0, 8).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'road-line clue', 'road-line clues'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(items),
       };
     }
     case 'nature': {
       const veg = T.ground.filter((i) => i.theme === 'vegetation');
       const land = T.ground.filter((i) => i.theme === 'landscape');
       return {
-        stats: [[veg.length, 'vegetation clues'], [land.length, 'landscape clues'], [nCountries([...veg, ...land]), 'countries']],
-        samples: veg.slice(0, 8).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(veg.length, 'vegetation clue', 'vegetation clues'), pl(land.length, 'landscape clue', 'landscape clues'), pl(nCountries([...veg, ...land]), 'country', 'countries')],
+        samples: samplesOf(veg),
       };
     }
     case 'sceneries': {
       const items = T.ground.filter((i) => i.theme === 'landscape');
       return {
-        stats: [[items.length, 'landscape clues'], [nCountries(items), 'countries']],
-        samples: items.slice(0, 8).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'landscape clue', 'landscape clues'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(items),
       };
     }
     case 'signs': {
       const items = T.signage.signs;
       const starter = items.filter((i) => i.level === 1).slice(0, 8);
       return {
-        stats: [[items.length, 'road signs'], [new Set(items.map((i) => i.signType)).size, 'sign subtypes'], [nCountries(items), 'countries']],
-        samples: (starter.length ? starter : items.slice(0, 8)).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'road sign', 'road signs'), pl(new Set(items.map((i) => i.signType)).size, 'sign subtype', 'sign subtypes'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(starter.length ? starter : items),
       };
     }
     case 'utilityPoles': {
       const items = T.poles;
       const starter = items.filter((i) => i.level === 1).slice(0, 8);
       return {
-        stats: [[items.length, 'pole clues'], [nCountries(items), 'countries']],
-        samples: (starter.length ? starter : items.slice(0, 8)).map((i) => ({ image: i.image, country: i.country })),
+        stats: [pl(items.length, 'pole clue', 'pole clues'), pl(nCountries(items), 'country', 'countries')],
+        samples: samplesOf(starter.length ? starter : items),
       };
     }
     default:
@@ -182,9 +224,15 @@ function DetailHeader({ section, stats = [], links = [], also = [] }) {
   );
 }
 
-function GeoIndex({ atlas, level }) {
+function GeoIndex({ atlas, level, country = '', onCountryChange }) {
   const diveCount = GEOHINTS_SECTIONS.filter((s) => s.kind === 'dive').length;
   const libCount = GEOHINTS_SECTIONS.length - diveCount;
+  const focusTitle = focusGuideFor(atlas, country)?.title || '';
+  const scoped = useMemo(() => scopeAtlas(atlas, country), [atlas, country]);
+  const diveCounts = useMemo(
+    () => Object.fromEntries(GEOHINTS_SECTIONS.filter((s) => s.kind === 'dive').map((s) => [s.id, diveData(s.id, scoped)])),
+    [scoped],
+  );
   return (
     <div className="geo-tab">
       <ChapterHead
@@ -215,10 +263,24 @@ function GeoIndex({ atlas, level }) {
             </p>
           </div>
 
+          {focusTitle && (
+            <div className="geo-focus-note">
+              <p>
+                <span className="mono">Country focus</span> GeoHints entries are cut to <strong>{focusTitle}</strong>, and
+                deep dives use this country’s clues. Sheets with no match open empty.
+              </p>
+              <button type="button" className="poles-clear" onClick={() => onCountryChange?.('')}>
+                Show all countries <X size={13} />
+              </button>
+            </div>
+          )}
+
           <div className="geo-grid">
             {GEOHINTS_SECTIONS.map((s) => {
               const count =
-                s.kind === 'dive' ? `${diveData(s.id, atlas).stats[0][0]} ${diveData(s.id, atlas).stats[0][1]}` : libraryCount(s.id);
+                s.kind === 'dive'
+                  ? `${diveCounts[s.id].stats[0][0]} ${diveCounts[s.id].stats[0][1]}`
+                  : libraryCount(s.id, focusTitle);
               return (
                 <a key={s.id} className={`geo-card geo-card--${s.kind}`} href={`#geohints/${s.id}`}>
                   <span className="geo-card-media">
@@ -250,8 +312,10 @@ function GeoIndex({ atlas, level }) {
   );
 }
 
-function GeoSection({ section, atlas }) {
+function GeoSection({ section, atlas, country = '', onCountryChange }) {
   const lib = geohintsData.sections[section.id] || null;
+  const focusTitle = focusGuideFor(atlas, country)?.title || '';
+  const scopedAtlas = useMemo(() => scopeAtlas(atlas, country), [atlas, country]);
   const subcats = lib?.subcats || null;
   const [sub, setSub] = useState(subcats ? subcats[0].id : '');
   const [group, setGroup] = useState('all');
@@ -259,11 +323,31 @@ function GeoSection({ section, atlas }) {
   const [visible, setVisible] = useState(PAGE);
   const [yearMode, setYearMode] = useState('byCountry');
 
+  // A new country focus starts from a clean sheet: first subcategory, no search/group.
+  useEffect(() => {
+    setSub(subcats ? subcats[0].id : '');
+    setGroup('all');
+    setQuery('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country]);
+
   const rawEntries = useMemo(() => {
     if (!lib) return [];
-    if (lib.layout === 'years') return lib[yearMode] || [];
-    return lib.entries || [];
-  }, [lib, yearMode]);
+    if (lib.layout === 'years') {
+      if (focusTitle) return (lib.byCountry || []).filter((e) => entryMatches(e, focusTitle));
+      return lib[yearMode] || [];
+    }
+    return (lib.entries || []).filter((e) => entryMatches(e, focusTitle));
+  }, [lib, yearMode, focusTitle]);
+
+  const snowMatches = useMemo(
+    () =>
+      (lib?.groups || []).map((g) => ({
+        ...g,
+        countries: focusTitle ? g.countries.filter((c) => geoMatches(focusTitle, c)) : g.countries,
+      })),
+    [lib, focusTitle],
+  );
 
   const subEntries = useMemo(() => {
     if (!subcats || !sub) return rawEntries;
@@ -287,10 +371,10 @@ function GeoSection({ section, atlas }) {
 
   useEffect(() => {
     setVisible(PAGE);
-  }, [sub, group, query, yearMode]);
+  }, [sub, group, query, yearMode, focusTitle]);
 
   if (section.kind === 'dive') {
-    const data = diveData(section.id, atlas);
+    const data = diveData(section.id, scopedAtlas);
     return (
       <div className="geo-tab">
         <section className="geo-section geo-detail">
@@ -334,13 +418,20 @@ function GeoSection({ section, atlas }) {
   const layout = lib.layout;
   const isSnow = layout === 'snow';
   const isYears = layout === 'years';
+  const snowCount = snowMatches.reduce((n, g) => n + g.countries.length, 0);
+  const focusEmpty = Boolean(focusTitle) && (isSnow ? snowCount === 0 : rawEntries.length === 0);
   const shown = filtered.slice(0, visible);
   const activeSub = subcats?.find((s) => s.id === sub);
   const stats = [];
-  if (isSnow) stats.push([lib.groups.reduce((sum, g) => sum + g.countries.length, 0), 'country entries']);
-  else if (isYears) stats.push([lib.byCountry.length, 'countries'], [lib.byYear.length, 'coverage years']);
-  else stats.push([rawEntries.length, subcats ? 'entries across subcategories' : 'entries']);
-  if (subcats) stats.push([subcats.length, 'subcategories']);
+  if (isSnow) stats.push([snowCount, snowCount === 1 ? 'country entry' : 'country entries']);
+  else if (isYears) {
+    stats.push([rawEntries.length, rawEntries.length === 1 ? 'country' : 'countries']);
+    if (!focusTitle) stats.push([lib.byYear.length, 'coverage years']);
+  } else {
+    const entryNoun = rawEntries.length === 1 ? 'entry' : 'entries';
+    stats.push([rawEntries.length, subcats ? `${entryNoun} across subcategories` : entryNoun]);
+  }
+  if (subcats) stats.push([subcats.length, subcats.length === 1 ? 'subcategory' : 'subcategories']);
 
   const snowQuery = query.trim().toLowerCase();
 
@@ -350,7 +441,18 @@ function GeoSection({ section, atlas }) {
         <div className="shell">
           <DetailHeader section={section} stats={stats} also={section.also || []} />
 
-          {isSnow ? (
+          {focusEmpty ? (
+            <div className="poles-empty geo-empty geo-focus-empty">
+              <h2>The {section.title} sheet has no entries for {focusTitle}.</h2>
+              <p>
+                GeoHints’ scraped {section.title} sheet has nothing tagged {focusTitle}. Clear the country focus to see
+                the whole sheet.
+              </p>
+              <button type="button" className="btn btn-ink" onClick={() => onCountryChange?.('')}>
+                Show all countries
+              </button>
+            </div>
+          ) : isSnow ? (
             <div className="geo-snow">
               <p className="geo-snow-intro">{lib.intro}</p>
               <div className="geo-tools geo-tools--plain">
@@ -372,7 +474,7 @@ function GeoSection({ section, atlas }) {
                 </div>
               </div>
               <div className="geo-snow-groups">
-                {lib.groups.map((g) => {
+                {snowMatches.map((g) => {
                   const countries = g.countries.filter((c) => !snowQuery || c.toLowerCase().includes(snowQuery));
                   return (
                     <article key={g.name} className="geo-entry geo-entry--text geo-snow-group">
@@ -398,7 +500,7 @@ function GeoSection({ section, atlas }) {
               {subcats && (
                 <div className="geo-subcats" role="group" aria-label="Subcategory">
                   {subcats.map((sc) => {
-                    const count = (lib.entries || []).filter((e) => e.sub === sc.id).length;
+                    const count = rawEntries.filter((e) => e.sub === sc.id).length;
                     const on = sub === sc.id;
                     return (
                       <button
@@ -422,7 +524,7 @@ function GeoSection({ section, atlas }) {
               )}
 
               <div className="geo-tools">
-                {isYears && (
+                {isYears && !focusTitle && (
                   <div className="geo-year-toggle" role="group" aria-label="Group coverage years">
                     <button
                       type="button"
@@ -665,8 +767,8 @@ function GeoEntry({ e, layout }) {
   );
 }
 
-export default function GeoHints({ atlas = atlasData, level = 'intermediate', target = null }) {
+export default function GeoHints({ atlas = atlasData, level = 'intermediate', target = null, country = '', onCountryChange }) {
   const section = target && GEOHINTS_BY_ID[target] ? GEOHINTS_BY_ID[target] : null;
-  if (!section) return <GeoIndex atlas={atlas} level={level} />;
-  return <GeoSection key={section.id} section={section} atlas={atlas} />;
+  if (!section) return <GeoIndex atlas={atlas} level={level} country={country} onCountryChange={onCountryChange} />;
+  return <GeoSection key={section.id} section={section} atlas={atlas} country={country} onCountryChange={onCountryChange} />;
 }

@@ -8,6 +8,7 @@ import { briefFor } from '../data/levelBriefs.js';
 import RichText from '../components/RichText.jsx';
 import { levelInfo, QUIZ_CATEGORIES } from '../lib/levels.js';
 import { SIGN_TYPE_LABELS } from '../lib/signTypes.js';
+import { focusGuideFor } from '../lib/countryFocus.js';
 
 const STOP_LABELS = {
   gen2: 'Gen 2',
@@ -124,8 +125,9 @@ function pickQuestion(groups, category, seen, allCountries, tier) {
 
 const freshQuiz = (q) => ({ q, picked: null, correct: 0, total: 0, streak: 0, best: 0 });
 
-export default function Quiz({ atlas = atlasData, level = 'intermediate' }) {
+export default function Quiz({ atlas = atlasData, level = 'intermediate', country = '', onCountryChange }) {
   const info = levelInfo(level);
+  const focusTitle = focusGuideFor(atlas, country)?.title || '';
   const groups = useMemo(() => buildGroups(atlas, level), [atlas, level]);
   const allCountries = useMemo(
     () => [...new Set(Object.values(groups).flatMap((pool) => pool.map((i) => i.country)))].sort(),
@@ -226,6 +228,23 @@ export default function Quiz({ atlas = atlasData, level = 'intermediate' }) {
 
       <FieldBrief tabId="quiz" level={level} atlas={atlas} />
 
+      {focusTitle ? (
+        <section className="quiz-stage on-dark theme-dark">
+          <div className="shell">
+            <div className="quiz-focus-lock">
+              <p className="quiz-cats-label mono">Country focus · {focusTitle}</p>
+              <h2>Quiz needs more than one country.</h2>
+              <p>
+                Every question asks which country a clue belongs to, so the round pauses while {focusTitle} is the only
+                country in view. Clear the focus to play with every country again.
+              </p>
+              <button type="button" className="btn btn-lime" onClick={() => onCountryChange?.('')}>
+                Show all countries <ArrowRight size={17} />
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
       <section className="quiz-stage on-dark theme-dark">
         <div className="shell">
           <div className="quiz-cats" role="group" aria-label="Choose what to be quizzed on">
@@ -357,6 +376,7 @@ export default function Quiz({ atlas = atlasData, level = 'intermediate' }) {
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }
