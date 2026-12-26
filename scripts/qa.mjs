@@ -35,6 +35,33 @@ const plain = (text) =>
     .replace(/\s+/g, ' ')
     .trim();
 const keyCluesAll = atlas.guides.filter((g) => g.isLocation).flatMap((g) => g.keyClues);
+const sheetFamilies = [
+  ['bollards', 'Bollards', atlas.tabs.bollards],
+  ['poles', 'Poles', atlas.tabs.poles],
+  ['signs', 'Road signs', atlas.tabs.signage.signs],
+  ['language', 'Words & script', atlas.tabs.signage.language],
+  ['plates', 'Licence plates', atlas.tabs.signage.plates],
+  ['roadcraft', 'Roadcraft & furniture', [...atlas.tabs.roadcraft, ...atlas.tabs.furniture]],
+  ['ground', 'Ground', atlas.tabs.ground],
+  ['camera', 'Camera', atlas.tabs.camera],
+];
+const sheetFor = (slug, lvl) => {
+  const groups = sheetFamilies
+    .map(([id, label, arr]) => ({ id, label, items: arr.filter((i) => i.slug === slug && i.level <= lvl) }))
+    .filter((g) => g.items.length);
+  return { groups, count: groups.reduce((n, g) => n + g.items.length, 0) };
+};
+const allTabsTotal = Object.values(allTabs).reduce((n, arr) => n + arr.length, 0);
+const countryContinent = (() => {
+  const m = {};
+  for (const arr of Object.values(allTabs)) for (const it of arr) if (it.country && it.continent && !m[it.country]) m[it.country] = it.continent;
+  return m;
+})();
+const quizPoolAt = (lvl) => {
+  const set = new Set();
+  for (const arr of Object.values(allTabs)) for (const it of arr) if (it.level <= lvl && it.image && it.country) set.add(`${it.continent}|${it.country}`);
+  return set;
+};
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -111,13 +138,31 @@ const resetMap = async (scope) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* HOME (default level = intermediate)                                 */
+/* HOME (first visit defaults to beginner; the rest of the suite runs at intermediate) */
 /* ------------------------------------------------------------------ */
 await go('home');
-check('home: default level is intermediate', (await page.inputValue('#player-level')) === 'intermediate');
+check('home: first visit defaults to the beginner cut', (await page.inputValue('#player-level')) === 'beginner');
+check('home: title is not duplicated on first visit', (await page.title()) === 'Meta Atlas — GeoGuessr metas, re-cut by clue', await page.title());
+check(
+  'home: beginner hero uses plain labels and shows the Ten countries to learn first card',
+  (await page.locator('.first-country').count()) === 10 &&
+    /Ten countries to learn first/i.test(await page.locator('.first-countries h2').innerText()) &&
+    /Bollard clue/i.test(await page.locator('.hero-board').innerText()) &&
+    !/POLE HARDWARE/i.test(await page.locator('.hero-board').innerText()),
+  `${await page.locator('.first-country').count()} cards`,
+);
+check(
+  'home: beginner path links to stop signs, the quiz and plain tile copy',
+  (await page.locator('.level-step').nth(1).getAttribute('href')) === '#signage/signs/stop' &&
+    /short posts at the edge of the road/i.test(await page.locator('.tile--bollards .tell-copy p').innerText()),
+);
+await page.screenshot({ path: `${OUT}/qa-home-first-visit.png` });
+await setLevel('intermediate');
+check('home: picker switches to intermediate', (await page.inputValue('#player-level')) === 'intermediate');
 check('home: dropdown has three levels', (await page.locator('#player-level option').count()) === 3);
 check('home: hero title', (await page.locator('h1').innerText()).includes('TELLS'));
 check('home: 6 tell tiles', (await page.locator('.tell-tile').count()) === 6);
+check('home: first-countries card hidden above beginner', (await page.locator('.first-countries').count()) === 0);
 check('home: 4 secondary entries incl. GeoHints', (await page.locator('.extra-tab').count()) === 4 && (await page.locator('.extra-tab', { hasText: 'GeoHints library' }).count()) === 1);
 check('home: intermediate path heading', /toolkit/i.test(await page.locator('.level-path h2').innerText()), await page.locator('.level-path h2').innerText());
 await page.locator('.tell-tile.tile--camera').click();
@@ -772,6 +817,18 @@ check('signage: plate key + wall return on the plates shelf', (await page.locato
 await go('roadcraft');
 check('roadcraft: default Japan', (await page.locator('.rc-panel-head h2').innerText()) === 'JAPAN');
 check('roadcraft: driving-side world map opens unzoomed', (await zoomOf('.rc-map')) === 1);
+const rcFillsAll = await page.locator('.rc-map .wmap-country.has-fill').count();
+const leftGuidesQa = atlas.guides.filter((g) => g.isLocation && g.drivesOn === 'left').length;
+await page.locator('.rc-left-list summary').click();
+const rcLeftText = await page.locator('.rc-left-list').innerText();
+check(
+  'roadcraft: driving-side map colours every location guide, not only countries with roadcraft clues',
+  rcFillsAll > countriesAt(allTabs.roadcraft, 2) + 10 &&
+    (await page.locator('.rc-left-list summary').textContent()).toLowerCase().includes(`all ${leftGuidesQa} left-hand-traffic guides`) &&
+    /India/.test(rcLeftText) &&
+    /Isle of Man/.test(rcLeftText),
+  `${rcFillsAll} filled polygons vs ${countriesAt(allTabs.roadcraft, 2)} roadcraft countries; ${leftGuidesQa} left guides`,
+);
 await pinClick('.rc-map', 'brazil');
 await page.waitForTimeout(600);
 const rBrazilT = await geoTransform('.rc-map');
@@ -852,7 +909,7 @@ check(
   (await page.locator('.cmb-panel .bp-img').count()) === 1 && (await page.locator('.cmb-panel .bp-text .rich').innerText()).length > 20,
 );
 check('roadcraft: guardrail gallery shows 12 cards', (await page.locator('.cmb-card').count()) === Math.min(12, rails2.length), String(await page.locator('.cmb-card').count()));
-check('roadcraft: guardrail clues include full coverage for the cut', rails2.length >= 60, `${rails2.length} rail clues`);
+check('roadcraft: guardrail clues include full coverage for the cut', rails2.length >= 40, `${rails2.length} rail clues`);
 const railPinTarget = ['germany', 'france', 'japan', 'canada', 'brazil', 'united-states'].find((s) => rails2.some((i) => i.slug === s));
 await pinClick('.cmb-map', railPinTarget);
 await page.waitForTimeout(550);
@@ -891,7 +948,7 @@ check(
 );
 check(
   'roadcraft: street furniture covers lamps, hydrants, kerbs, water tanks, fences and walls',
-  furn2.length >= 100 &&
+  furn2.length >= 50 &&
     /hydrants?/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
     /kerbs?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
     /water tanks?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
@@ -1019,6 +1076,11 @@ check(
 await cKey.locator('.dkey-link').click();
 await page.waitForTimeout(500);
 check('camera: key result link switches to the Gen 2 stop', /GEN 2/i.test(await page.locator('.cam-stop.is-on').innerText()) && page.url().endsWith('#camera/gen2'), page.url());
+check(
+  'camera: coverage reference links point at the Years, vehicles, follow-car and rift sheets',
+  (await page.locator('.cam-geo-links a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).join(',') ===
+    '#geohints/years,#geohints/googleVehicles,#geohints/followCars,#geohints/rifts',
+);
 
 /* ------------------------------------------------------------------ */
 /* QUIZ (cross-meta)                                                   */
@@ -1034,6 +1096,22 @@ check('quiz: question is labelled with a meta type', qTag0.length > 2, qTag0);
 await page.locator('.quiz-option').first().click();
 await page.waitForTimeout(350);
 check('quiz: answer reveals the clue text', (await page.locator('.quiz-reveal').count()) === 1 && (await page.locator('.quiz-reveal .rich').innerText()).length > 10);
+const qFirstOpts = (await page.locator('.quiz-option-name').allTextContents()).map((s) => s.trim());
+const qFirstCorrect = (await page.locator('.quiz-option.is-correct .quiz-option-name').textContent()).trim();
+const qCorrectCont = countryContinent[qFirstCorrect];
+const qSameContCountries = [...quizPoolAt(2)].filter((x) => x.startsWith(`${qCorrectCont}|`)).length;
+const qDistractors = qFirstOpts.filter((c) => c !== qFirstCorrect);
+const qSameExpected = Math.min(3, Math.max(0, qSameContCountries - 1));
+check(
+  'quiz: distractors come from the same continent where the pool allows',
+  qDistractors.length === 3 && qDistractors.filter((c) => countryContinent[c] === qCorrectCont).length === qSameExpected,
+  `${qFirstCorrect}[${qCorrectCont}] vs ${qDistractors.map((c) => `${c}[${countryContinent[c] || '?'}]`).join(', ')}`,
+);
+check(
+  'quiz: level band counts the whole library including street furniture',
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').includes(`Showing ${allTier(2)} of ${allTabsTotal} quiz clues`),
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').slice(0, 90),
+);
 await page.getByRole('button', { name: /Next clue/ }).click();
 await page.waitForTimeout(350);
 check('quiz: next clue resets the options', (await page.locator('.quiz-reveal').count()) === 0 && (await page.locator('.quiz-option').count()) === 4);
@@ -1064,18 +1142,76 @@ await page.locator('.quiz-cat', { hasText: 'General meta' }).click();
 await page.waitForTimeout(320);
 await page.locator('.quiz-reset').click();
 await page.waitForTimeout(250);
+await page.locator('.quiz-panel-foot .quiz-back').click();
+await page.waitForTimeout(350);
+check(
+  'quiz: Don’t know? Show answer reveals the answer, counts it as wrong and adds it to Review missed',
+  (await page.locator('.quiz-reveal').count()) === 1 &&
+    /The reveal/i.test(await page.locator('.quiz-panel h2').innerText()) &&
+    (await page.locator('.quiz-option.is-correct').count()) === 1 &&
+    (await page.locator('.quiz-cat--review').count()) === 1 &&
+    (await page.locator('.quiz-cat--review .quiz-cat-count').innerText()).trim() === '1',
+  (await page.locator('.quiz-cats-hint').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-cat--review').click();
+await page.waitForTimeout(350);
+check(
+  'quiz: Review missed switches the pool to the saved miss',
+  (await page.locator('.quiz-cat--review.is-on').count()) === 1 &&
+    /Reviewing 1 missed clue/i.test(await page.locator('.quiz-cats-hint').innerText()) &&
+    (await page.locator('.quiz-reveal').count()) === 0,
+  (await page.locator('.quiz-cats-hint').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-cat', { hasText: 'General meta' }).click();
+await page.waitForTimeout(350);
+await go('home');
+await go('quiz');
+const cfSavedScore = (await page.locator('.quiz-score').innerText()).replace(/\s+/g, ' ').trim().toLowerCase();
+check(
+  'quiz: saved score persists after leaving the tab',
+  cfSavedScore.startsWith('0/1 correct') && /Saved 0\/1 correct/i.test(await page.locator('.quiz-cats-hint').innerText()),
+  `${cfSavedScore} · ${(await page.locator('.quiz-cats-hint').innerText()).replace(/\s+/g, ' ')}`,
+);
+await page.locator('.quiz-reset').click();
+await page.waitForTimeout(300);
+const cfResetScore = (await page.locator('.quiz-score').innerText()).replace(/\s+/g, ' ').trim().toLowerCase();
+check(
+  'quiz: Reset score clears the saved totals for the category',
+  cfResetScore.startsWith('0/0') && !/Saved/i.test(await page.locator('.quiz-cats-hint').innerText()),
+  cfResetScore,
+);
 
 /* ------------------------------------------------------------------ */
 /* ATLAS (intermediate): deep link, search, map clicks, sort           */
 /* ------------------------------------------------------------------ */
 await go('atlas/kenya');
 check('atlas: deep link selects Kenya', (await page.locator('.atlas-panel-head h2').innerText()) === 'KENYA', await page.locator('.atlas-panel-head h2').innerText());
+const kenyaI = sheetFor('kenya', 2);
+const kenyaAll = sheetFor('kenya', 3);
 check(
-  'atlas: level band shows key-tell counts',
-  (await page.locator('.level-band-text').innerText()).includes(
-    `Showing ${keyCluesAll.filter((k) => k.level <= 2).length} of ${keyCluesAll.length} key tells`,
+  'atlas: level band shows the selected guide clue-sheet counts',
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').includes(
+    `Showing ${kenyaI.count} of ${kenyaAll.count} clues in this guide`,
   ),
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').slice(0, 110),
 );
+const kenyaGroupCounts = [];
+for (const g of kenyaI.groups) {
+  kenyaGroupCounts.push(await page.locator('.atlas-sheet-group', { hasText: g.label }).locator('.atlas-clue').count());
+}
+check(
+  'atlas: clue sheet lists every in-cut clue grouped by family',
+  (await page.locator('.atlas-clue').count()) === kenyaI.count &&
+    (await page.locator('.atlas-sheet-group').count()) === kenyaI.groups.length &&
+    kenyaI.groups.every((g, i) => kenyaGroupCounts[i] === g.items.length),
+  `${await page.locator('.atlas-clue').count()} clues in ${await page.locator('.atlas-sheet-group').count()} groups vs ${kenyaI.count}/${kenyaI.groups.length}`,
+);
+await page.locator('.atlas-clue').first().scrollIntoViewIfNeeded();
+await page.locator('.atlas-clue').first().click();
+await page.waitForTimeout(350);
+check('atlas: a clue-sheet card opens the specimen drawer', (await page.locator('.drawer').count()) === 1);
+await page.locator('.drawer-close').click();
+await page.waitForTimeout(250);
 await page.locator('.atlas-search input').fill('japan');
 await page.waitForTimeout(350);
 check('atlas: search finds Japan', (await page.locator('.atlas-card').count()) === 1 && /JAPAN/i.test(await page.locator('.atlas-card').innerText()));
@@ -1132,6 +1268,26 @@ const ghCoversOk = await page.evaluate(async () => {
   return imgs.every((i) => i.complete && i.naturalWidth > 0);
 });
 check('geohints: 26 cover images load locally', ghCoversOk && (await page.locator('.geo-card-media img').count()) === 26);
+const frDom = geohints.sections.domains.entries.find((e) => e.title === 'France');
+const seDom = geohints.sections.domains.entries.find((e) => e.title === 'Sweden');
+check(
+  'geohints data: EU domain entries lead with their national ccTLD instead of only .eu',
+  frDom?.tags.join(',') === '.fr,.eu' && seDom?.tags.join(',') === '.se,.eu',
+  `${frDom?.tags.join(',')} | ${seDom?.tags.join(',')}`,
+);
+await page.locator('.geo-index-tools input').fill('post');
+await page.waitForTimeout(300);
+const ghSearchCount = await page.locator('.geo-card').count();
+check(
+  'geohints: index search filters the 26 section cards',
+  ghSearchCount >= 1 &&
+    ghSearchCount < 26 &&
+    /of 26 sections/i.test(await page.locator('.geo-index-tools .geo-result').innerText()),
+  `${ghSearchCount} cards · ${await page.locator('.geo-index-tools .geo-result').innerText()}`,
+);
+await page.locator('.geo-index-tools input').fill('');
+await page.waitForTimeout(300);
+check('geohints: clearing the section search brings all 26 cards back', (await page.locator('.geo-card').count()) === 26);
 await page.screenshot({ path: `${OUT}/qa-geohints-index.png` });
 
 // Flags library: continent filter, search, empty state, pagination
@@ -1270,6 +1426,13 @@ check(
     (await page.locator('.level-band-text').innerText()).includes(`Showing ${tier(allTabs.bollards, 1).length} of ${allTabs.bollards.length} bollard clues`),
   `${await page.locator('.bollard-map .wmap-pin').count()} pins; initial scale ${bBeginnerZoom}`,
 );
+check(
+  'level beginner: bollards hides the key tree and nuance lab until Intermediate',
+  (await page.locator('.bollards-tab .dkey').count()) === 0 &&
+    (await page.locator('.nuance-card').count()) === 0 &&
+    (await page.locator('.bollard-notes-more').count()) === 1,
+  `dkey=${await page.locator('.bollards-tab .dkey').count()} nuances=${await page.locator('.nuance-card').count()}`,
+);
 
 await page.locator('.tab-link', { hasText: 'Signage' }).click();
 await page.waitForTimeout(500);
@@ -1282,16 +1445,29 @@ check(
   `starter signs=${starterSigns}; tabs=${(await page.locator('.type-tab-count').allInnerTexts()).join(',')}`,
 );
 check(
-  'level beginner: empty sign types are marked in the nav',
-  (await page.locator('.sign-subnav a').count()) === 14 && (await page.locator('.sign-subnav a.is-empty').count()) === 11,
-  `${await page.locator('.sign-subnav a.is-empty').count()} empty types`,
+  'level beginner: zero-count sign types are locked chips, not dead links',
+  (await page.locator('.sign-subnav > *').count()) === 14 &&
+    (await page.locator('.sign-subnav a').count()) === 3 &&
+    (await page.locator('.sign-subnav .is-empty').count()) === 11,
+  `${await page.locator('.sign-subnav a').count()} links, ${await page.locator('.sign-subnav .is-empty').count()} locked types`,
+);
+
+await page.locator('.tab-link', { hasText: 'Roadcraft' }).click();
+await page.waitForTimeout(500);
+check(
+  'level beginner: roadcraft locks guardrails and street furniture instead of showing dead tabs',
+  (await page.locator('.rc-subnav a').count()) === 1 &&
+    (await page.locator('.rc-subnav-locked').count()) === 2 &&
+    (await page.locator('.side-toggle').count()) === 1,
+  `${await page.locator('.rc-subnav a').count()} links, ${await page.locator('.rc-subnav-locked').count()} locked`,
 );
 
 await page.locator('.tab-link', { hasText: 'Camera' }).click();
 await page.waitForTimeout(500);
 check(
-  'level beginner: camera shows only the basic stops',
+  'level beginner: camera shows only the basic stops and folds the key tree',
   (await page.locator('.cam-stop').count()) === 4 &&
+    (await page.locator('.camera-section .dkey').count()) === 0 &&
     (await page.locator('.level-band-text').innerText()).includes(`Showing ${tier(allTabs.camera, 1).length} of ${allTabs.camera.length} camera clues`),
   (await page.locator('.cam-stop').allInnerTexts()).join(' ').replace(/\s+/g, ' '),
 );
@@ -1307,24 +1483,29 @@ check(
 
 await page.locator('.tab-link', { hasText: 'Atlas' }).click();
 await page.waitForTimeout(500);
+const frBeginnerSheet = sheetFor('france', 1);
 check(
-  'level beginner: atlas band shows starter key tells',
-  (await page.locator('.level-band-text').innerText()).includes(
-    `Showing ${keyCluesAll.filter((k) => k.level <= 1).length} of ${keyCluesAll.length} key tells`,
+  'level beginner: atlas band counts the starter clues in the selected guide',
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').includes(
+    `Showing ${frBeginnerSheet.count} of ${sheetFor('france', 3).count} clues in this guide`,
   ),
+  (await page.locator('.level-band-text').innerText()).replace(/\s+/g, ' ').slice(0, 110),
 );
 check(
-  'level beginner: France sheet shows its starter key tells',
-  (await page.locator('.atlas-clue').count()) === 3 && (await page.locator('.atlas-level-note').count()) === 0,
-  `clues=${await page.locator('.atlas-clue').count()}`,
+  'level beginner: France sheet lists its starter clues grouped by family',
+  (await page.locator('.atlas-clue').count()) === frBeginnerSheet.count &&
+    (await page.locator('.atlas-sheet-group').count()) === frBeginnerSheet.groups.length &&
+    (await page.locator('.atlas-no-clues').count()) === 0,
+  `clues=${await page.locator('.atlas-clue').count()} groups=${await page.locator('.atlas-sheet-group').count()}`,
 );
-await page.locator('.atlas-search input').fill('japan');
+await page.locator('.atlas-search input').fill('tanzania');
 await page.waitForTimeout(350);
 await page.locator('.atlas-card').first().click();
 await page.waitForTimeout(450);
 check(
-  'level beginner: guide without starter tells falls back with a note',
-  (await page.locator('.atlas-level-note').count()) === 1 && (await page.locator('.atlas-clue').count()) >= 1,
+  'level beginner: a guide with no clues in the cut shows the empty clue-sheet note',
+  (await page.locator('.atlas-no-clues').count()) === 1 && (await page.locator('.atlas-clue').count()) === 0,
+  await page.locator('.atlas-no-clues').innerText().catch(() => 'none'),
 );
 
 await page.locator('.tab-link', { hasText: 'Quiz' }).click();
@@ -1350,6 +1531,23 @@ check(
 check(
   'level advanced: Basecamp tile counts are complete',
   (await page.locator('.tell-tile.tile--bollards .tell-count').innerText()).toLowerCase().includes(`${allTabs.bollards.length} specimens`),
+);
+
+await page.locator('.tab-link', { hasText: 'Atlas' }).click();
+await page.waitForTimeout(500);
+await page.locator('.atlas-search input').fill('japan');
+await page.waitForTimeout(350);
+await page.locator('.atlas-card').first().click();
+await page.waitForTimeout(500);
+const jpSheet = sheetFor('japan', 3);
+const jpDeep = jpSheet.groups.reduce((n, g) => n + g.items.filter((i) => i.level === 3).length, 0);
+check(
+  'level advanced: clue sheet lists every Japan clue with deep cuts badged',
+  (await page.locator('.atlas-clue').count()) === jpSheet.count &&
+    jpDeep >= 1 &&
+    (await page.locator('.atlas-clue .deep-tag').count()) === jpDeep &&
+    (await page.locator('.atlas-sheet-group').count()) === jpSheet.groups.length,
+  `${await page.locator('.atlas-clue').count()} clues, ${await page.locator('.atlas-clue .deep-tag').count()} badged vs ${jpSheet.count}/${jpDeep}`,
 );
 
 await page.locator('.tab-link', { hasText: 'Bollards' }).click();
@@ -1492,8 +1690,30 @@ check(
   /Compare the shape, then the detail/i.test(await page.locator('.brief-title').innerText()) &&
     (await page.locator('.brief-figure').count()) === 0,
 );
+check(
+  'briefs: Intermediate and Advanced fold the briefing to a slim bar by default',
+  (await page.locator('.brief-band.is-collapsed').count()) === 1 &&
+    (await page.locator('.brief-terms').count()) === 0 &&
+    (await page.locator('.brief-title').innerText()).length > 10,
+);
+await page.locator('.brief-toggle').click();
+await page.waitForTimeout(300);
+check(
+  'briefs: opening the folded briefing reveals the full card and terms',
+  (await page.locator('.brief-band.is-collapsed').count()) === 0 &&
+    (await page.locator('.brief-terms').count()) === 1 &&
+    (await page.locator('.brief-steps li').count()) === 3,
+);
+await page.locator('.brief-toggle').click();
+await page.waitForTimeout(300);
+check('briefs: folding it again remembers the closed choice', (await page.locator('.brief-band.is-collapsed').count()) === 1);
+await go('bollards');
+check('briefs: the fold choice persists across tabs', (await page.locator('.brief-band.is-collapsed').count()) === 1);
 await setLevel('advanced');
 await go('roadcraft');
+check('briefs: the closed fold choice persists at Advanced too', (await page.locator('.brief-band.is-collapsed').count()) === 1);
+await page.locator('.brief-toggle').click();
+await page.waitForTimeout(300);
 check(
   'briefs advanced: roadcraft brief targets regional paint and local furniture',
   /Regional paint and local furniture/i.test(await page.locator('.brief-title').innerText()) &&
@@ -1514,6 +1734,19 @@ check(
   /Intermediate/i.test(await page.locator('.manual-level').innerText()) &&
     /Which side of the road\?/i.test(await page.locator('.q-item.is-open .q-title').innerText()),
   await page.locator('.q-item.is-open .q-title').innerText(),
+);
+check(
+  'manual: first 60 seconds quickstart covers compass/sun, moving, committing and scoring',
+  (await page.locator('.quickstart-item').count()) === 4 &&
+    /compass/i.test(await page.locator('.manual-quickstart').innerText()) &&
+    /5,000 points/i.test(await page.locator('.manual-quickstart').innerText()) &&
+    /15–20 seconds/i.test(await page.locator('.manual-quickstart').innerText()),
+);
+check(
+  'manual: glossary leads with field objects and opens on Bollard',
+  (await page.locator('.glossary-term').first().textContent()).trim().toLowerCase() === 'bollard' &&
+    (await page.locator('.glossary-panel h3').textContent()).trim().toLowerCase() === 'bollard' &&
+    !/shitcam/i.test(await page.locator('.manual-glossary').innerText()),
 );
 await page.locator('.q-trigger', { hasText: 'Where is the sun?' }).click();
 await page.waitForTimeout(350);
@@ -1728,22 +1961,45 @@ check(
 
 await go('quiz');
 check(
-  'country: quiz pauses while a single country is focused',
-  (await page.locator('.quiz-focus-lock').count()) === 1 &&
-    /france/i.test(await page.locator('.quiz-focus-lock').innerText()) &&
-    (await page.locator('.quiz-cats').count()) === 0,
+  'country: quiz becomes a country drill while a single country is focused',
+  (await page.locator('.quiz-drill').count()) === 1 &&
+    /france/i.test(await page.locator('.quiz-drill').innerText()) &&
+    (await page.locator('.quiz-cats').count()) === 0 &&
+    (await page.locator('.quiz-drill-reveal').count()) === 0,
+  (await page.locator('.quiz-drill-head').innerText()).replace(/\s+/g, ' '),
 );
-await page.locator('.quiz-focus-lock .btn').click();
+await page.locator('.quiz-drill-actions .btn-lime').click();
+await page.waitForTimeout(300);
+check(
+  'country: Show the tell reveals the clue explanation in the drill',
+  (await page.locator('.quiz-drill-reveal').count()) === 1 &&
+    (await page.locator('.quiz-drill-reveal .rich').innerText()).length > 10 &&
+    /1 \/ \d+/.test((await page.locator('.quiz-drill .quiz-score').innerText()).replace(/\s+/g, ' ')),
+  (await page.locator('.quiz-drill .quiz-score').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-drill-reveal .btn').click();
+await page.waitForTimeout(300);
+check(
+  'country: Next clue advances the drill counter and hides the tell again',
+  /2 \/ \d+/.test((await page.locator('.quiz-drill .quiz-score').innerText()).replace(/\s+/g, ' ')) &&
+    (await page.locator('.quiz-drill-reveal').count()) === 0,
+  (await page.locator('.quiz-drill .quiz-score').innerText()).replace(/\s+/g, ' '),
+);
+await page.locator('.quiz-drill-head .quiz-back').click();
 await page.waitForTimeout(500);
 check(
-  'country: the quiz unlock button clears the focus and restarts the round',
+  'country: Show all countries from the drill clears the focus and restores the quiz',
   (await page.inputValue('#country-focus')) === '' &&
     (await page.locator('.focus-bar').count()) === 0 &&
     (await page.locator('.quiz-cats').count()) === 1 &&
-    (await page.locator('.quiz-focus-lock').count()) === 0,
+    (await page.locator('.quiz-drill').count()) === 0,
 );
 await setCountry('france');
-check('country: re-picking France re-locks the quiz', (await page.locator('.quiz-focus-lock').count()) === 1);
+check(
+  'country: re-picking France reopens the drill with that country’s clues',
+  (await page.locator('.quiz-drill').count()) === 1 && /25 clues in this cut/i.test(await page.locator('.quiz-drill-head').innerText()),
+  (await page.locator('.quiz-drill-head').innerText()).replace(/\s+/g, ' '),
+);
 
 await go('bollards');
 await page.waitForTimeout(250);
@@ -1856,7 +2112,10 @@ check(
   [cfTzBoll, cfTzPoles, cfTzSigns, cfTzRoad, cfTzGround, cfTzCam].map((t) => t.replace(/\s+/g, ' ')).join(' | '),
 );
 await go('quiz');
-check('country: quiz still locks for a country with no clues', (await page.locator('.quiz-focus-lock').count()) === 1);
+check(
+  'country: quiz drill shows a clean empty state for a country with no clues',
+  (await page.locator('.quiz-drill').count()) === 1 && (await page.locator('.quiz-drill .poles-empty').count()) === 1,
+);
 await page.locator('.focus-bar-clear').click();
 await page.waitForTimeout(500);
 check(

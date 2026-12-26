@@ -492,3 +492,45 @@
     font-size: 2.55rem;
   }
 }
+
+/* coverage reference links */
+.cam-geo-links {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.cam-geo-links > p {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.cam-geo-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cam-geo-link-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.cam-geo-link-row a:hover {
+  background: var(--ink);
+  color: var(--paper-on-dark);
+}

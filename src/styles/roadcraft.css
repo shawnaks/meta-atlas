@@ -588,3 +588,58 @@
 .rc-furniture .stype-head {
   margin-top: 0;
 }
+
+/* locked subnav entries (no clues in the current cut) */
+.rc-subnav .rc-subnav-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px 7px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 3px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: not-allowed;
+}
+
+.rc-subnav .rc-subnav-locked span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  padding: 2px 4px 1px;
+  border-radius: 2px;
+  background: var(--paper-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.rc-left-list {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.rc-left-list summary {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rc-left-list p {
+  margin-top: 6px;
+  color: var(--ink-2);
+}

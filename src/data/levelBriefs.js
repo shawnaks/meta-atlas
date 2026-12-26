@@ -118,7 +118,7 @@ export const LEVEL_BRIEFS = {
     beginner: {
       deck: 'Start with the signs you already recognise: stop signs, give-way signs and the words on signs. Open a sign type, look at real photos and learn the handful that appear in every game.',
       title: 'Start with the signs you already know.',
-      body: 'There are 13 sign types on this page. As a beginner you only need two: stop signs (the red octagon) and yield or give-way signs (the inverted triangle). After that, start noticing the shape and colour of other signs.',
+      body: 'There are 13 sign types on this page. As a beginner, two shapes matter most: stop signs (the red octagon) and yield or give-way signs (the inverted triangle) — plus the starter word and licence-plate clues that come up in the starter cut. Every other sign type opens at Intermediate.',
       steps: [
         { label: 'Read the stop sign', text: 'The word is the giveaway: STOP in many countries, ALTO in Mexico and Central America, PARE in South America and the Caribbean, ARRÊT in Québec, DUR in Turkey, BERHENTI in Malaysia.' },
         { label: 'Then give way', text: 'YIELD in the US and Ireland, GIVE WAY in the UK, and text-colour differences between neighbours such as Australia and New Zealand.' },
@@ -131,7 +131,7 @@ export const LEVEL_BRIEFS = {
         { term: 'Road numbering', plain: 'The letters and numbers on route signs that name a road.' },
         { term: 'Licence plate', plain: 'The plate on the front or back of a car; colour and shape are a clue too.' },
       ],
-      tip: 'At Beginner the Road signs shelf shows only stop and yield signs. Switch Player level in the header when you want to see everything.',
+      tip: 'At Beginner the signage shelf is stop and yield signs plus starter word and plate clues. Switch Player level in the header when you want every sign type.',
       figure: 'signs',
     },
     intermediate: {
@@ -170,21 +170,21 @@ export const LEVEL_BRIEFS = {
 
   roadcraft: {
     beginner: {
-      deck: 'What the road itself tells you: which side cars drive on, what colour the centre line is, and what the guardrail looks like. No reading required.',
+      deck: 'What the road itself tells you: which side cars drive on and what colour the centre line is. No reading required.',
       title: 'Read the road before the signs.',
-      body: 'Roadcraft means the road and its furniture: driving side, road lines, guardrails and street furniture such as lamps, kerbs, hydrants and fences. Two checks take seconds: which side the traffic drives on, and whether the centre line is yellow or white.',
+      body: 'Roadcraft means the road surface itself. Two checks take seconds: which side the traffic drives on, and whether the centre line is yellow or white. Guardrails and street furniture join at Intermediate.',
       steps: [
         { label: 'Driving side', text: 'Left-hand traffic is a short list: Britain and Ireland, Japan, Australia, New Zealand, India, much of southern and eastern Africa. Most of the world drives on the right.' },
         { label: 'Line colour', text: 'Yellow centre lines: the Americas, Japan, South Korea, Norway and others. White centre lines: most of Europe, Oceania and much of Africa and Asia.' },
-        { label: 'Guardrails', text: 'The barrier at the edge of the road has a country shape — rounded or square, a W profile or a pipe — and its own reflector colour.' },
+        { label: 'Double or single', text: 'Two lines, one line, dashed or solid — the pattern narrows countries further once you know the colour.' },
       ],
       terms: [
         { term: 'Driving side', plain: 'Whether traffic runs on the left or the right of the road.' },
         { term: 'Centre line', plain: 'The line dividing opposite directions of traffic.' },
-        { term: 'Guardrail', plain: 'The metal safety barrier along the edge of the road.' },
-        { term: 'Street furniture', plain: 'The small roadside objects: lamps, hydrants, kerbs, water tanks and fences.' },
+        { term: 'Edge line', plain: 'The line marking the outer edge of the road.' },
+        { term: 'Dash pattern', plain: 'The length and spacing of the broken centre or edge lines.' },
       ],
-      tip: 'If you cannot see a moving car, look at parked cars, sign backs or which side the guardrail sits on.',
+      tip: 'If you cannot see a moving car, look at parked cars or sign backs to work out which way traffic flows.',
       figure: 'roadlines',
     },
     intermediate: {
@@ -280,7 +280,7 @@ export const LEVEL_BRIEFS = {
     beginner: {
       deck: 'Before looking at the place, look at the camera: blurry or sharp, grey or vivid, a halo in the sky or not. Three generations cover most rounds.',
       title: 'What generation is the camera?',
-      body: 'Street View images were taken by generations of cameras. Gen 2 is soft with a big halo in the sky; Gen 3 is sharper but grey and dull; Gen 4 is crisp and vivid. A round that looks unusually blurry, low or small may be Smallcam, Lowcam or a trekker.',
+      body: 'Street View images were taken by generations of cameras. Gen 2 is soft with a big halo in the sky; Gen 3 is sharper but grey and dull; Gen 4 is crisp and vivid. The classic Lowcam clue (often Switzerland) also appears in the starter cut.',
       steps: [
         { label: 'Sky and colour', text: 'A bright halo and heavy blur means Gen 2; flat grey colours mean Gen 3; saturated and sharp means Gen 4.' },
         { label: 'Look for the car', text: 'Part of the Street View car, roof rack, antenna or mirror in frame is called car meta.' },
@@ -293,7 +293,7 @@ export const LEVEL_BRIEFS = {
         { term: 'Car meta', plain: 'Identifying a country from the Street View car itself.' },
         { term: 'Trekker', plain: 'A backpack camera used on paths and in unusual places.' },
       ],
-      tip: 'At Beginner you see only the basic camera generations. Switch level to explore Smallcam, Lowcam, car meta and more.',
+      tip: 'At Beginner you see the basic camera generations plus the classic Lowcam clue. Switch level to add Smallcam, car meta, follow cars and trekker coverage.',
       figure: 'cameraGens',
     },
     intermediate: {
@@ -369,9 +369,9 @@ export const LEVEL_BRIEFS = {
       title: 'Test the deep cuts.',
       body: 'At Advanced the quiz draws on every clue and puts deep regional cuts first. Use one category at a time to test regional knowledge, then General meta to practise switching between regional clues and national fallbacks.',
       steps: [
-        { label: 'Expect fewer giveaways', text: 'Deep cuts are states, cities, provinces and rare coverage. The country is often easy; the region is the question.' },
-        { label: 'Use the tag', text: 'A Deep cut badge means the clue only appears at Advanced.' },
-        { label: 'Revisit the tab', text: 'Each reveal links back to the source tab. Open the deep items you missed and read the map panel.' },
+        { label: 'Expect fewer giveaways', text: 'Deep cuts name states, cities, provinces and rare coverage. The country is still the answer here; use the region detail to get there faster.' },
+        { label: 'Use the tag', text: 'A Deep cut badge means the clue names a region, city or rare coverage detail.' },
+        { label: 'Revisit the tab', text: 'Each reveal links back to the source tab. Open the deep items you missed and read the panel notes.' },
       ],
       terms: [
         { term: 'Deep cut', plain: 'A regional clue shown only at Advanced.' },
@@ -384,52 +384,52 @@ export const LEVEL_BRIEFS = {
 
   atlas: {
     beginner: {
-      deck: 'Every Plonk It country guide on one map. Click a country to see its three most useful starter tips, or search for a flag and a name.',
+      deck: 'Every Plonk It country guide on one map. Click a country to see every starter clue it has in this cut, grouped by clue type — or search for a flag and a name.',
       title: 'Meet the countries one at a time.',
-      body: 'The Atlas keeps all 136 location guides in one place. At Beginner each country sheet shows only the key starter tells — enough to recognise a flag, a stop sign or a landscape without reading a whole guide.',
+      body: 'The Atlas keeps all 136 location guides in one place. At Beginner each country sheet lists the guide’s starter clues, grouped by clue type, so you can meet a country before reading a whole guide.',
       steps: [
         { label: 'Search or click', text: 'Click a country on the map or use the search box. The directory below sorts by name, code or continent.' },
-        { label: 'Read the key tells', text: 'The three clues on the sheet are the ones Plonk It marks as most useful.' },
+        { label: 'Read the starter clues', text: 'Each sheet lists the clues in your cut under Bollards, Road signs, Plates, Roadcraft, Ground and Camera.' },
         { label: 'Open the full guide', text: 'The source link opens Plonk It’s original page when you want every region and exception.' },
       ],
       terms: [
         { term: 'Guide', plain: 'Plonk It’s page for one country or territory.' },
-        { term: 'Key tells', plain: 'The three most useful clues highlighted on a country sheet.' },
+        { term: 'Starter clue', plain: 'A clue in the Beginner cut, listed on the country sheet.' },
         { term: 'Code', plain: 'The two-letter country code shown beside the country name.' },
       ],
       tip: 'Start with big countries you meet often — the US, Canada, Brazil, Russia, Australia, France — then fill in their neighbours.',
     },
     intermediate: {
-      deck: 'All 136 guides, searchable and sorted. Each sheet shows the country-level key tells that match your Intermediate cut.',
+      deck: 'All 136 guides, searchable and sorted. Each sheet lists the country-level clues in your Intermediate cut, grouped by clue type.',
       title: 'Country sheets as a checklist.',
-      body: 'Use the Atlas as a revision list: open a country you keep missing, read its key tells, then jump to the matching field tab to see the full clue family. Filters and sorting help you focus on one continent or code.',
+      body: 'Use the Atlas as a revision list: open a country you keep missing, read its clues grouped by clue family, then open any clue for the full tell. Filters and sorting help you focus on one continent or code.',
       steps: [
         { label: 'Find the country', text: 'Use search, continent chips or the sort toggle in the directory.' },
-        { label: 'Check the sheet', text: 'Key tells are filtered to Intermediate, so they stay country-level.' },
-        { label: 'Jump to the clue family', text: 'Each field tab holds the full set of bollards, signs, plates or lines for that country.' },
+        { label: 'Check the sheet', text: 'Each sheet lists every clue for that country in your cut, grouped by clue family with counts.' },
+        { label: 'Open a clue', text: 'Tap any clue to open its photo, full tip and map locator — study the family that keeps catching you out.' },
       ],
       terms: [
-        { term: 'Key tell', plain: 'One of the top three clues from a country guide.' },
+        { term: 'Clue sheet', plain: 'The list of clues for one country inside your level cut.' },
         { term: 'Location guide', plain: 'A guide to a country or territory, as opposed to a library page.' },
         { term: 'Library page', plain: 'A non-country guide such as maps or spillover countries.' },
       ],
-      tip: 'If a country has no Intermediate tells, the sheet says so — open the Plonk It guide for its full clues.',
+      tip: 'If a country has no clues in your cut, the sheet says so — switch level in the header or open the Plonk It guide for its full list.',
     },
     advanced: {
-      deck: 'Country sheets with deep regional cuts put first. Check the guide, then follow the region clues into the deep field tabs.',
+      deck: 'Country sheets listing every clue in the deep library: state, province, city and coverage cuts, badged and sorted first.',
       title: 'Country first, then region.',
-      body: 'At Advanced, each country sheet highlights its rarest tells first. The Atlas is the place to check whether a deep clue is national or regional before you bet on it.',
+      body: 'At Advanced each country sheet lists every clue in the library for that guide — national and regional — with deep cuts badged and sorted first. Check the sheet to see whether a deep clue is national or regional before you bet on it.',
       steps: [
-        { label: 'Check the key tells', text: 'Deep clues are shown first and badged, so you can see what is regional on the sheet.' },
+        { label: 'Scan the deep cuts', text: 'Deep clues are badged and listed first inside each clue family.' },
         { label: 'Compare neighbours', text: 'Open two neighbouring countries to see whether the deep clue crosses the border.' },
         { label: 'Follow the source', text: 'The Plonk It link opens the full guide with every region, city and exception.' },
       ],
       terms: [
-        { term: 'Deep cut', plain: 'A regional or local clue that only appears at Advanced.' },
+        { term: 'Deep cut', plain: 'A regional, state, city or coverage clue badged and sorted first at Advanced.' },
         { term: 'Spillover', plain: 'A border area where one country’s roads or signs appear in another.' },
-        { term: 'Key tell', plain: 'A highlighted clue from the country guide.' },
+        { term: 'Clue sheet', plain: 'Every clue for one country in your current level cut, grouped by tab.' },
       ],
-      tip: 'Country sheets show the top clues; the Plonk It source link is where the region-level detail lives.',
+      tip: 'When a deep cut looks familiar, compare it with the national clue in the same family — the difference is usually one detail.',
     },
   },
 
@@ -439,14 +439,14 @@ export const LEVEL_BRIEFS = {
       title: 'The reference shelf behind every clue.',
       body: 'GeoHints collects hundreds of small reference sheets: flags, plates, currencies, phone numbers, post boxes, signs and many more. As a beginner, start with the sheets that match the starter tabs: flags, licence plates, signs and traffic lights.',
       steps: [
-        { label: 'Deep dives vs libraries', text: 'Deep dive cards open Meta Atlas maps and quizzes. Library cards open the scraped GeoHints sheet with search and photos.' },
+        { label: 'Deep dives vs libraries', text: 'Eleven cards jump to Meta Atlas deep dives built from Plonk It. Fifteen open local copies of scraped GeoHints sheets with search and photos.' },
         { label: 'Search and filter', text: 'Inside a library, use the search box and group chips to jump to a country or continent.' },
         { label: 'Start with the basics', text: 'Flags, licence plates and traffic lights are the quickest wins for new players.' },
       ],
       terms: [
         { term: 'GeoHints', plain: 'A community reference site for GeoGuessr metas.' },
         { term: 'Library', plain: 'A scraped GeoHints sheet stored locally on this site.' },
-        { term: 'Deep dive', plain: 'A Meta Atlas tab built from Plonk It data.' },
+        { term: 'Deep dive', plain: 'A Meta Atlas preview page that links into our own field tabs.' },
       ],
       tip: 'GeoHints sheets do not follow Player level — everything is open at every level. It is the field tabs that change.',
     },
@@ -457,12 +457,12 @@ export const LEVEL_BRIEFS = {
       steps: [
         { label: 'Pick the sheet', text: 'Library cards open on paper with search, continent chips and entry cards; the stats show how many entries are inside.' },
         { label: 'Use the local images', text: 'Every entry image is stored locally, so it opens instantly and works offline.' },
-        { label: 'Deep dives cover the rest', text: 'Bollards, poles, signs, plates, lines, camera and countries link back into the main tabs.' },
+        { label: 'Deep dives cover the rest', text: 'Eleven Meta Atlas deep dives summarise our own tabs for bollards, poles, signs, plates, lines, camera and countries.' },
       ],
       terms: [
         { term: 'Entry', plain: 'One item in a sheet: a flag, brand, post box or phone code.' },
         { term: 'Subcategory', plain: 'An extra sheet inside a section, such as Beer, Gas Stations and Post under Companies.' },
-        { term: 'Deep dive', plain: 'A Meta Atlas tab built from Plonk It data.' },
+        { term: 'Deep dive', plain: 'A Meta Atlas preview page that links into our own field tabs.' },
       ],
       tip: 'Search by country name first; the group chips are faster than scrolling through long sheets.',
     },
@@ -472,12 +472,12 @@ export const LEVEL_BRIEFS = {
       body: 'Advanced players use GeoHints for the odd clues that are hard to classify: a local brand, a domain on a van, a post-box style or a sidewalk pattern. These sheets are raw reference — combine them with the deep cuts in the main tabs.',
       steps: [
         { label: 'Brands and businesses', text: 'The Companies subcategories — Beer, Gas Stations, Post — cover logos and chains by country.' },
-        { label: 'Numeric clues', text: 'Domains, phone numbers, area codes and currency give region-level hints when signs are blurred.' },
+        { label: 'Numeric clues', text: 'Dialling codes, web domains, currencies and plates give extra hints when signs are blurred.' },
         { label: 'Small objects', text: 'Post boxes, house numbers, rifts and sidewalk patterns each have their own sheet.' },
       ],
       terms: [
         { term: 'Domain', plain: 'The country-code web suffix on vans and shopfronts.' },
-        { term: 'Area code', plain: 'The dialling prefix that often maps to a region.' },
+        { term: 'Dialling code', plain: 'The international phone prefix listed per country, like +33 or +81.' },
         { term: 'Rift', plain: 'A stitching seam in Street View coverage.' },
       ],
       tip: 'Sheets stay open at every level — keep them as lookups while you drill deep cuts in the field tabs.',

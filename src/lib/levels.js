@@ -12,8 +12,8 @@ export const LEVELS = [
     short: 'New',
     tier: 1,
     tierName: 'Starter clues',
-    tierBlurb: 'Sun direction, driving side, stop signs and the most unmistakable national posts.',
-    bandNote: 'The must-know basics only — deeper country and regional cuts stay hidden until you move up a level.',
+    tierBlurb: 'Sun & driving side, stop and yield signs, starter words and plates, the clearest roadside posts and basic camera generations.',
+    bandNote: 'The starter cut: plain-language briefings and the basics only. Country and regional clues stay hidden until you move up a level.',
   },
   {
     id: 'intermediate',
@@ -21,8 +21,8 @@ export const LEVELS = [
     short: 'Intermediate',
     tier: 2,
     tierName: 'Core metas',
-    tierBlurb: 'All the national-level bollards, poles, signs, plates, road paint, landscapes and camera metas.',
-    bandNote: 'Starter basics plus all country-level metas. Switch to Advanced to add regional and city-level tells.',
+    tierBlurb: 'The country-level metas: national bollards, poles, signs, plates, road paint, landscapes and camera clues.',
+    bandNote: 'Starter basics plus the country-level metas. Most clues are national; state, city and regional deep cuts are held back for Advanced.',
   },
   {
     id: 'advanced',
@@ -30,12 +30,12 @@ export const LEVELS = [
     short: 'Advanced',
     tier: 3,
     tierName: 'Deep region cuts',
-    tierBlurb: 'State bollards, regional road paint, city street signs and coverage clues for region-guessing.',
-    bandNote: 'Everything is included, with deep regional cuts sorted first and badged “Deep cut”.',
+    tierBlurb: 'Everything: the country-level metas plus the regional, state and city cuts that separate a country guess from a pinpoint.',
+    bandNote: 'Everything is included: national metas plus the deep regional and city cuts, sorted first and badged “Deep cut”.',
   },
 ];
 
-export const DEFAULT_LEVEL = 'intermediate';
+export const DEFAULT_LEVEL = 'beginner';
 export const LEVEL_BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));
 
 export function levelInfo(id) {
@@ -88,16 +88,16 @@ export const LEVEL_PATHS = {
         text: 'Run the six-question checklist: sun direction, driving side, roadside posts, words, land and camera.',
       },
       {
-        href: '#signage',
-        kicker: 'Step 02 · Stop and yield',
-        label: 'Signage: stop signs',
-        text: 'Learn YIELD, GIVE WAY, ALTO and PARE first, then the most common scripts and plates.',
+        href: '#signage/signs/stop',
+        kicker: 'Step 02 · Stop and give way',
+        label: 'Signage: stop & yield signs',
+        text: 'Learn YIELD, GIVE WAY, ALTO and PARE first, plus the starter words and plates that survive the blur.',
       },
       {
         href: '#quiz',
         kicker: 'Step 03 · Test the basics',
         label: 'Starter quiz',
-        text: 'Quiz yourself on starter clues only — a single meta type or all of them mixed together.',
+        text: 'Quiz yourself on starter clues only — one clue family at a time, or all of them mixed together. Use “Show answer” whenever you are unsure.',
       },
     ],
   },

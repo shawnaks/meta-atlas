@@ -82,8 +82,13 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    const title = COUNTRY_TITLE[country];
-    document.title = `${TAB_BY_ID[tab]?.title || 'Meta Atlas'}${title ? ` · ${title}` : ''} — Meta Atlas`;
+    const tabTitle = tab === 'home' ? '' : TAB_BY_ID[tab]?.title || '';
+    const countryName = COUNTRY_TITLE[country];
+    if (tab === 'home' && !countryName) {
+      document.title = 'Meta Atlas — GeoGuessr metas, re-cut by clue';
+    } else {
+      document.title = [tabTitle, countryName, 'Meta Atlas'].filter(Boolean).join(' · ');
+    }
   }, [tab, target, country]);
 
   const totals = useMemo(

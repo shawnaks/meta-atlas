@@ -228,11 +228,16 @@ function GeoIndex({ atlas, level, country = '', onCountryChange }) {
   const diveCount = GEOHINTS_SECTIONS.filter((s) => s.kind === 'dive').length;
   const libCount = GEOHINTS_SECTIONS.length - diveCount;
   const focusTitle = focusGuideFor(atlas, country)?.title || '';
+  const [q, setQ] = useState('');
   const scoped = useMemo(() => scopeAtlas(atlas, country), [atlas, country]);
   const diveCounts = useMemo(
     () => Object.fromEntries(GEOHINTS_SECTIONS.filter((s) => s.kind === 'dive').map((s) => [s.id, diveData(s.id, scoped)])),
     [scoped],
   );
+  const needle = q.trim().toLowerCase();
+  const visibleSections = needle
+    ? GEOHINTS_SECTIONS.filter((s) => `${s.title} ${s.blurb}`.toLowerCase().includes(needle))
+    : GEOHINTS_SECTIONS;
   return (
     <div className="geo-tab">
       <ChapterHead
@@ -243,8 +248,8 @@ function GeoIndex({ atlas, level, country = '', onCountryChange }) {
         deck={briefFor('geohints', level).deck}
         stats={[
           { value: GEOHINTS_SECTIONS.length, label: 'meta sections' },
-          { value: diveCount, label: 'Meta Atlas deep-dives' },
-          { value: libCount, label: 'GeoHints libraries' },
+          { value: diveCount, label: 'Meta Atlas dives' },
+          { value: libCount, label: 'scraped GeoHints sheets' },
           { value: geohintsData.meta.entryCount.toLocaleString(), label: 'library entries' },
         ]}
       >
@@ -258,16 +263,38 @@ function GeoIndex({ atlas, level, country = '', onCountryChange }) {
           <div className="geo-index-head">
             <h2>Choose a meta section.</h2>
             <p>
-              Deep-dive cards open our own maps, filters and quizzes built from Plonk It. GeoHints library cards open
-              scraped GeoHints entries — grouped by continent and searchable — with local copies of their images.
+              Eleven cards jump to Meta Atlas dives — our own tabs built from Plonk It. Fifteen open local copies of the
+              GeoHints sheets, grouped by continent and searchable, with local images. Use the box below to find a sheet.
             </p>
+          </div>
+
+          <div className="geo-index-tools">
+            <div className="signage-search geo-search">
+              <Search size={15} aria-hidden="true" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Find a sheet — flags, post boxes, years, companies…"
+                aria-label="Search GeoHints sections"
+                autoComplete="off"
+              />
+              {q && (
+                <button type="button" onClick={() => setQ('')} aria-label="Clear section search">
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <span className="geo-result mono" aria-live="polite">
+              {visibleSections.length} of {GEOHINTS_SECTIONS.length} sections
+            </span>
           </div>
 
           {focusTitle && (
             <div className="geo-focus-note">
               <p>
                 <span className="mono">Country focus</span> GeoHints entries are cut to <strong>{focusTitle}</strong>, and
-                deep dives use this country’s clues. Sheets with no match open empty.
+                Meta Atlas dives use this country’s clues. Sheets with no match open empty.
               </p>
               <button type="button" className="poles-clear" onClick={() => onCountryChange?.('')}>
                 Show all countries <X size={13} />
@@ -275,36 +302,46 @@ function GeoIndex({ atlas, level, country = '', onCountryChange }) {
             </div>
           )}
 
-          <div className="geo-grid">
-            {GEOHINTS_SECTIONS.map((s) => {
-              const count =
-                s.kind === 'dive'
-                  ? `${diveCounts[s.id].stats[0][0]} ${diveCounts[s.id].stats[0][1]}`
-                  : libraryCount(s.id, focusTitle);
-              return (
-                <a key={s.id} className={`geo-card geo-card--${s.kind}`} href={`#geohints/${s.id}`}>
-                  <span className="geo-card-media">
-                    <img src={s.cover} alt="" loading="lazy" />
-                    <span className="geo-card-kind">{s.kind === 'dive' ? 'Deep dive' : 'Library'}</span>
-                  </span>
-                  <span className="geo-card-body">
-                    <span className="geo-card-title">{s.title}</span>
-                    <span className="geo-card-blurb">{s.blurb}</span>
-                    <span className="geo-card-foot">
-                      <span>{count}</span>
-                      <ArrowUpRight size={16} aria-hidden="true" />
+          {visibleSections.length === 0 ? (
+            <div className="poles-empty geo-empty">
+              <h2>No GeoHints section matches “{q.trim()}”.</h2>
+              <p>Try a shorter word like flags, plates, post or years.</p>
+              <button type="button" className="btn btn-ink" onClick={() => setQ('')}>
+                Show all 26 sections
+              </button>
+            </div>
+          ) : (
+            <div className="geo-grid">
+              {visibleSections.map((s) => {
+                const count =
+                  s.kind === 'dive'
+                    ? `${diveCounts[s.id].stats[0][0]} ${diveCounts[s.id].stats[0][1]}`
+                    : libraryCount(s.id, focusTitle);
+                return (
+                  <a key={s.id} className={`geo-card geo-card--${s.kind}`} href={`#geohints/${s.id}`}>
+                    <span className="geo-card-media">
+                      <img src={s.cover} alt="" loading="lazy" />
+                      <span className="geo-card-kind">{s.kind === 'dive' ? 'Meta Atlas dive' : 'GeoHints sheet'}</span>
                     </span>
-                  </span>
-                </a>
-              );
-            })}
-          </div>
+                    <span className="geo-card-body">
+                      <span className="geo-card-title">{s.title}</span>
+                      <span className="geo-card-blurb">{s.blurb}</span>
+                      <span className="geo-card-foot">
+                        <span>{count}</span>
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
 
           <p className="tab-credit">
-            GeoHints section entries, text and imagery are scraped from{' '}
+            GeoHints sheet entries, text and imagery are scraped from{' '}
             <a href="https://geohints.com/" target="_blank" rel="noreferrer">geohints.com</a> and belong to its
-            contributors. Meta Atlas deep-dives use the Plonk It guide library. Both are study aids — check the source
-            guides for the full, current version.
+            contributors. Meta Atlas dives summarise our own tabs, which are built from the Plonk It guide library. Both
+            are study aids — check the source guides for the full, current version.
           </p>
         </div>
       </section>

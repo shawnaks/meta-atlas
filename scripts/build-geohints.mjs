@@ -100,16 +100,24 @@ function parseCompanies(slug) {
   });
 }
 
+// GeoHints lists only ".eu" for many EU members; prepend the national ccTLD those countries actually use.
+const EU_CC_TLD = {
+  Croatia: '.hr', Finland: '.fi', France: '.fr', Greece: '.gr', Hungary: '.hu', Ireland: '.ie', Italy: '.it',
+  Latvia: '.lv', Lithuania: '.lt', Luxembourg: '.lu', Malta: '.mt', Netherlands: '.nl', Poland: '.pl', Portugal: '.pt',
+  Romania: '.ro', Slovakia: '.sk', Slovenia: '.si', Sweden: '.se',
+};
+
 function parseDomains() {
   return parse('domains', () => {
     const n = (s) => (s || '').replace(/\s+/g, ' ').trim();
     return [...document.querySelectorAll('#search-results .p-4.border')]
       .map((card) => {
         const kids = [...card.children];
-        return {
-          title: n(kids[0]?.textContent),
-          tags: [...(kids[1]?.children || [])].map((x) => n(x.textContent)).filter(Boolean),
-        };
+        const title = n(kids[0]?.textContent);
+        const tags = [...(kids[1]?.children || [])].map((x) => n(x.textContent)).filter(Boolean);
+        const cc = EU_CC_TLD[title];
+        if (cc && tags.includes('.eu') && !tags.includes(cc)) tags.unshift(cc);
+        return { title, tags };
       })
       .filter((e) => e.title);
   });

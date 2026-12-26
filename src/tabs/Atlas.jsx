@@ -7,9 +7,9 @@ import WorldMap from '../components/WorldMap.jsx';
 import LevelBar from '../components/LevelBar.jsx';
 import FieldBrief from '../components/FieldBrief.jsx';
 import { briefFor } from '../data/levelBriefs.js';
-import { levelInfo } from '../lib/levels.js';
+import { byLevel, levelInfo } from '../lib/levels.js';
 import { buildFeatureToSlug } from '../lib/featureMap.js';
-import { focusGuideFor } from '../lib/countryFocus.js';
+import { focusGuideFor, focusPool } from '../lib/countryFocus.js';
 
 const CONTINENTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
 
@@ -46,6 +46,30 @@ const plain = (text) =>
 
 const PAGE = 24;
 
+// Every clue family on a country sheet, in reading order.
+const SHEET_FAMILIES = [
+  { id: 'bollards', label: 'Bollards', pick: (T) => T.bollards },
+  { id: 'poles', label: 'Poles', pick: (T) => T.poles },
+  { id: 'signs', label: 'Road signs', pick: (T) => T.signage.signs },
+  { id: 'language', label: 'Words & script', pick: (T) => T.signage.language },
+  { id: 'plates', label: 'Licence plates', pick: (T) => T.signage.plates },
+  { id: 'roadcraft', label: 'Roadcraft & furniture', pick: (T) => [...T.roadcraft, ...(T.furniture || [])] },
+  { id: 'ground', label: 'Ground', pick: (T) => T.ground },
+  { id: 'camera', label: 'Camera', pick: (T) => T.camera },
+];
+
+/** All clues a guide has in the level cut, grouped by clue family (deep cuts sorted first at Advanced). */
+function sheetFor(atlas, slug, level) {
+  if (!slug) return [];
+  const T = atlas.tabs;
+  const groups = [];
+  for (const f of SHEET_FAMILIES) {
+    const items = byLevel(focusPool(f.pick(T), slug), level);
+    if (items.length) groups.push({ id: f.id, label: f.label, items });
+  }
+  return groups;
+}
+
 function excerptOf(text, max = 150) {
   const s = plain((text || []).join(' '));
   if (s.length <= max) return s;
@@ -61,7 +85,6 @@ export default function Atlas({
 }) {
   const guides = atlas.guides;
   const info = levelInfo(level);
-  const tier = info.tier;
   const focusedGuide = focusGuideFor(atlas, country);
   const locationGuides = useMemo(() => guides.filter((g) => g.isLocation), [guides]);
   const scopeGuides = useMemo(() => (focusedGuide ? [focusedGuide] : locationGuides), [focusedGuide, locationGuides]);
@@ -131,15 +154,6 @@ export default function Atlas({
   }, [scopeGuides]);
 
   const featureToSlug = useMemo(() => buildFeatureToSlug(scopeGuides), [scopeGuides]);
-
-  const allKeyClueCount = useMemo(
-    () => scopeGuides.reduce((sum, g) => sum + g.keyClues.length, 0),
-    [scopeGuides],
-  );
-  const levelKeyClueCount = useMemo(
-    () => scopeGuides.reduce((sum, g) => sum + g.keyClues.filter((k) => k.level <= tier).length, 0),
-    [scopeGuides, tier],
-  );
 
   const fills = useMemo(() => {
     const f = {};
@@ -214,9 +228,10 @@ export default function Atlas({
   };
 
   const shownDir = sortedDirectory.slice(0, visible);
-  const levelKeyClues = selected ? selected.keyClues.filter((k) => k.level <= tier) : [];
-  const sheetClues = levelKeyClues.length ? levelKeyClues : selected?.keyClues || [];
-  const noLevelClues = Boolean(selected?.keyClues.length) && levelKeyClues.length === 0;
+  const sheetGroups = useMemo(() => sheetFor(atlas, selected?.slug, level), [atlas, selected?.slug, level]);
+  const sheetGroupsAll = useMemo(() => sheetFor(atlas, selected?.slug, 'advanced'), [atlas, selected?.slug]);
+  const sheetCount = sheetGroups.reduce((n, g) => n + g.items.length, 0);
+  const sheetAllCount = sheetGroupsAll.reduce((n, g) => n + g.items.length, 0);
   const heroSrc = selected?.heroImage || selected?.keyClues?.find((k) => k.image)?.image || null;
   const continentColor = CONTINENT_COLORS[selected?.continent] || CONTINENT_COLORS.Other;
 
@@ -240,13 +255,13 @@ export default function Atlas({
       >
         <LevelBar
           level={level}
-          count={levelKeyClueCount}
-          total={allKeyClueCount}
-          noun="key tells"
+          count={sheetCount}
+          total={sheetAllCount}
+          noun="clues in this guide"
           note={
             focusedGuide
               ? `${focusedGuide.title} focus — showing this guide only. Clear the country picker to browse all ${locationGuides.length} guides.`
-              : `All ${locationGuides.length} guides stay browsable; each country sheet highlights the key tells that match your level.`
+              : `All ${locationGuides.length} guides stay browsable; each country sheet lists the clues in your level cut, grouped by clue family.`
           }
         />
       </ChapterHead>
@@ -305,7 +320,7 @@ export default function Atlas({
               <div className="atlas-panel-head">
                 <h2>{selected.title}</h2>
                 <p>
-                  {selected.clueCount} clues · {selected.stepCount} sections · updated {selected.updatedLabel}
+                  {sheetCount} clues in this cut · {selected.clueCount} on Plonk It · updated {selected.updatedLabel}
                   {selected.drivesOn ? ` · drives ${selected.drivesOn === 'left' ? 'on the left' : 'on the right'}` : ''}
                 </p>
               </div>
@@ -322,40 +337,49 @@ export default function Atlas({
                 )}
 
                 <div className="atlas-keyclues-head">
-                  <h3>Key tells</h3>
+                  <h3>Clue sheet</h3>
                   <span className="mono">
-                    {levelKeyClues.length && tier < 3 ? `${info.label} cut · ` : ''}Tap to open
+                    {sheetCount} of {sheetAllCount} clues · {info.label} cut
                   </span>
                 </div>
-                {noLevelClues && (
-                  <p className="atlas-level-note">
-                    This guide has no key tells in the {info.label} cut yet — showing its general tells instead.
+                {sheetCount === 0 ? (
+                  <p className="atlas-no-clues">
+                    This guide has no clues in the {info.label} cut yet. Switch player level in the header, or open the
+                    Plonk It guide for the full list.
                   </p>
+                ) : (
+                  <div className="atlas-sheet">
+                    {sheetGroups.map((g) => (
+                      <section key={g.id} className="atlas-sheet-group" aria-label={`${selected.title} ${g.label}`}>
+                        <h4 className="atlas-sheet-label">
+                          {g.label} <span>{g.items.length}</span>
+                        </h4>
+                        <div className="atlas-keyclues">
+                          {g.items.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className="atlas-clue"
+                              onClick={() => setDrawerItem(item)}
+                              aria-label={`Open ${g.label.toLowerCase()} clue for ${selected.title}`}
+                            >
+                              <span className="atlas-clue-media">
+                                {item.image ? <img src={item.image} alt="" loading="lazy" /> : <span className="img-placeholder" />}
+                              </span>
+                              <span className="atlas-clue-copy">
+                                {level === 'advanced' && item.level === 3 && <span className="deep-tag">Deep cut</span>}
+                                <span className="atlas-clue-excerpt">{excerptOf(item.text, 170)}</span>
+                                <span className="atlas-clue-open">
+                                  Open clue <ArrowUpRight size={14} />
+                                </span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
                 )}
-                <div className="atlas-keyclues">
-                  {sheetClues.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="atlas-clue"
-                      onClick={() => setDrawerItem(item)}
-                      aria-label={`Open key clue for ${selected.title}`}
-                    >
-                      <span className="atlas-clue-media">
-                        {item.image ? <img src={item.image} alt="" loading="lazy" /> : <span className="img-placeholder" />}
-                      </span>
-                      <span className="atlas-clue-copy">
-                        <span className="atlas-clue-excerpt">{excerptOf(item.text, 170)}</span>
-                        <span className="atlas-clue-open">
-                          Open clue <ArrowUpRight size={14} />
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                  {selected.keyClues.length === 0 && (
-                    <p className="atlas-no-clues">This guide entry has no tips attached in the atlas cut. Open the source page for its maps and resources.</p>
-                  )}
-                </div>
 
                 <div className="atlas-panel-foot">
                   <a className="btn btn-ink btn-sm" href={selected.sourceUrl} target="_blank" rel="noreferrer">
@@ -553,7 +577,7 @@ export default function Atlas({
         </div>
       </section>
 
-      <SpecimenDrawer item={drawerItem} onClose={() => setDrawerItem(null)} label="Key clue" />
+      <SpecimenDrawer item={drawerItem} onClose={() => setDrawerItem(null)} label="Clue" />
     </div>
   );
 }

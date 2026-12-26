@@ -43,7 +43,8 @@ export default function Header({ activeTab, totals, level, onLevelChange, countr
                 id="player-level"
                 value={info.id}
                 onChange={(e) => onLevelChange(e.target.value)}
-                aria-label="Player level — changes which clues the site shows"
+                aria-label="Player level — changes how many and which clues every tab shows"
+                title="Player level sets how deep every tab goes: New / Beginner = plain-language starter clues, Intermediate = country-level metas, Advanced = everything with deep regional cuts first."
               >
                 {LEVELS.map((l) => (
                   <option key={l.id} value={l.id}>

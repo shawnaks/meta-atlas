@@ -8,6 +8,7 @@
  * and a small curated starter list, not official Plonk It categories.
  */
 import { signTypeFor } from './sign-types.mjs';
+import worldCountries from 'world-countries';
 
 export const TIER = { STARTER: 1, CORE: 2, DEEP: 3 };
 
@@ -265,6 +266,71 @@ const DEEP_KEYS = new Set([
   'uruguay|uru_truck_distr.png',
 ]);
 
+/* Sub-national place cues: a capitalised place name after a locative phrase that
+ * is not a country, continent, language or demonym ("found in Nevada", "unique to
+ * Kansas", "in the canton of Glarus"). Catches state/province/prefecture/city
+ * tells that DEEP_RE misses while leaving national mentions at Core. */
+const REGION_COUNTRY_NAMES = (() => {
+  const names = new Set();
+  for (const c of worldCountries) {
+    for (const n of [c.name.common, c.name.official, c.region, c.subregion, ...(c.altSpellings || [])]) {
+      if (n) names.add(String(n).toLowerCase());
+    }
+  }
+  return names;
+})();
+
+const PLACE_STOP = new Set(
+  (
+    'english spanish french german italian dutch portuguese russian arabic chinese japanese korean turkish greek polish ' +
+    'swedish norwegian danish finnish czech hungarian romanian bulgarian serbian croatian thai vietnamese indonesian malay ' +
+    'hindi persian hebrew georgian armenian latin cyrillic google street view earth shell toyota honda ford total esso audi ' +
+    'bmw mercedes volkswagen nissan mazda subaru suzuki mitsubishi chevrolet tesla hyundai kia volvo peugeot renault fiat ' +
+    'opel skoda seat dacia summer winter autumn spring january february march april may june july august september october ' +
+    'november december monday tuesday wednesday thursday friday saturday sunday generation note notes tip north south east ' +
+    'west northern southern eastern western central america europe asia africa oceania antarctic arctic atlantic pacific ' +
+    'indian mediterranean baltic balkan caribbean scandinavia siberia patagonia amazon sahara alps himalayas rockies andes ' +
+    'urals its it they this that these those there here most many some all both each every no not only also often usually ' +
+    'sometimes rarely always never one two three four five six seven eight nine ten first second third last next other ' +
+    'another same such than then when where which while with without within across through during before after above below ' +
+    'between among around near along inside outside over under again further once very just about into onto upon from per ' +
+    'via meta atlas plonk geohints geoguessr streetview maps map camera gen generations car cars truck trucks follow walking ' +
+    'trekker tripod smallcam lowcam ari official unofficial region regions state states city cities town towns village county ' +
+    'province district area zone side part national parks park step steps catalan basque galician welsh scottish irish breton ' +
+    'corsican alsatian frisian flemish kurdish tamil punjabi bengali urdu marathi telugu malayalam kannada sinhala tibetan ' +
+    'mongolian kazakh uzbek tajik turkmen kyrgyz azeri pashto dari amharic swahili zulu xhosa afrikaans somali hausa yoruba ' +
+    'igbo malagasy maori hawaiian samoan tongan fijian'
+  ).split(/\s+/),
+);
+
+const PLACE_RE =
+  /\b(?:in|on|near|around|across|throughout|outside|within|unique to|found only in|only in|native to|specific to|endemic to|exclusive to)\s+(?:the\s+)?(?:(?:canton|state|province|region|department|prefecture|county|district|oblast|krai|commune|municipality)\s+of\s+)?((?:[A-Z][A-Za-zÀ-ÿ'-]+)(?:\s+[A-Z][A-Za-zÀ-ÿ'-]+){0,3})/g;
+
+const DEMONYM_RE = /(ian|ean|ese|ish|ic|ist|i)$/i;
+
+export function looksRegional(plainText = '') {
+  PLACE_RE.lastIndex = 0;
+  let m;
+  while ((m = PLACE_RE.exec(plainText))) {
+    const words = m[1].split(/\s+/);
+    let prefix = '';
+    let rejected = false;
+    for (let k = 1; k <= words.length; k++) {
+      prefix = words.slice(0, k).join(' ').toLowerCase();
+      if (REGION_COUNTRY_NAMES.has(prefix)) {
+        rejected = true;
+        break;
+      }
+    }
+    if (rejected) continue;
+    const first = words[0];
+    const low = first.toLowerCase();
+    if (low.length < 3 || PLACE_STOP.has(low) || REGION_COUNTRY_NAMES.has(low) || DEMONYM_RE.test(first)) continue;
+    return true;
+  }
+  return false;
+}
+
 const NOT_DEEP_KEYS = new Set([
   // bollards
   'azores|portugueseinfra_az.png',
@@ -367,5 +433,6 @@ export function classifyLevel(t, tab, extras = {}) {
   if (DEEP_KEYS.has(key)) return TIER.DEEP;
   if (NOT_DEEP_KEYS.has(key)) return TIER.CORE;
   if (DEEP_RE.test(plain(t.text || []))) return TIER.DEEP;
+  if (looksRegional(plain(t.text || []))) return TIER.DEEP;
   return TIER.CORE;
 }

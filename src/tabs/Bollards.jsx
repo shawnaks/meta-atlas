@@ -397,11 +397,14 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate', co
                   the detail.
                 </h2>
                 <p>
-                  Lookalike bollards, side by side. Each card pairs the full clues with zoomed crops of the tell that
-                  separates them — open any photo for the full Plonk It tip.
+                  {level === 'beginner'
+                    ? 'Three habits that make the post easier to read. The lookalike lab and key tree open at Intermediate.'
+                    : 'Lookalike bollards, side by side. Each card pairs the full clues with zoomed crops of the tell that separates them — open any photo for the full Plonk It tip.'}
                 </p>
               </div>
 
+              {level !== 'beginner' && (
+                <>
               <DichotomousKey def={DICHOTOMOUS_KEYS.bollards} accent="var(--lime)" />
 
               {nuances.length > 0 && (
@@ -461,6 +464,8 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate', co
                   </article>
                 ))}
                 </div>
+              )}
+                </>
               )}
 
               <div className="bollard-notes-more">
@@ -553,7 +558,12 @@ function QuizStage({ quiz, levelLabel, onPick, onNext, onReset, onBack }) {
             </span>
           </div>
           <figure className="quiz-figure">
-            <img key={q.item.id} src={q.item.image} alt="Bollard clue" />
+            <img
+              key={q.item.id}
+              className={q.item.w === 1000 && q.item.h === 491 ? 'is-composite' : undefined}
+              src={q.item.image}
+              alt="Bollard clue"
+            />
           </figure>
           <p className="quiz-figure-hint">No country label. No map pin. Just the post.</p>
         </div>

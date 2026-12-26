@@ -150,7 +150,7 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
             })}
           </div>
 
-          <DichotomousKey def={DICHOTOMOUS_KEYS.camera} accent="var(--red)" />
+          {level !== 'beginner' && <DichotomousKey def={DICHOTOMOUS_KEYS.camera} accent="var(--red)" />}
 
           <div className="cam-board">
             <aside className="cam-guide" aria-live="polite">
@@ -240,6 +240,16 @@ export default function Camera({ atlas = atlasData, level = 'intermediate', targ
                   </span>
                 </div>
               )}
+            </div>
+          </div>
+
+          <div className="cam-geo-links">
+            <p className="mono">Coverage reference sheets</p>
+            <div className="cam-geo-link-row">
+              <a href="#geohints/years">Coverage years by country <ArrowUpRight size={14} /></a>
+              <a href="#geohints/googleVehicles">Google vehicles <ArrowUpRight size={14} /></a>
+              <a href="#geohints/followCars">Follow cars <ArrowUpRight size={14} /></a>
+              <a href="#geohints/rifts">Coverage rifts <ArrowUpRight size={14} /></a>
             </div>
           </div>
             </>

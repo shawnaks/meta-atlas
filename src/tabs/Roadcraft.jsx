@@ -66,7 +66,19 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   const leftCount = useMemo(() => sortedGroups.filter((g) => g.drivesOn === 'left').length, [sortedGroups]);
   const rightCount = sortedGroups.length - leftCount;
 
-  const featureToSlug = useMemo(() => buildFeatureToSlug(atlas.guides, new Set(groups.keys())), [atlas.guides, groups]);
+  // Colour every location guide by driving side, not only the ones with a roadcraft clue.
+  const featureToSlug = useMemo(
+    () => buildFeatureToSlug(atlas.guides, new Set(atlas.guides.filter((g) => g.isLocation).map((g) => g.slug))),
+    [atlas.guides],
+  );
+  const leftGuides = useMemo(
+    () =>
+      atlas.guides
+        .filter((g) => g.isLocation && g.drivesOn === 'left')
+        .map((g) => g.title)
+        .sort((a, b) => a.localeCompare(b)),
+    [atlas.guides],
+  );
 
   const initialSide = target === 'left' || target === 'right' ? target : 'all';
   const [sideFilter, setSideFilter] = useState(initialSide);
@@ -152,13 +164,15 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   const fills = useMemo(() => {
     const f = {};
     for (const [fid, slug] of Object.entries(featureToSlug)) {
-      const g = groups.get(slug);
+      const g = groups.get(slug) || guidesBySlug.get(slug);
       if (!g) continue;
-      if (sideFilter !== 'all' && g.drivesOn !== sideFilter) continue;
-      f[fid] = SIDE_COLORS[g.drivesOn];
+      if (country && slug !== country) continue;
+      const side = g.drivesOn || 'right';
+      if (sideFilter !== 'all' && side !== sideFilter) continue;
+      f[fid] = SIDE_COLORS[side];
     }
     return f;
-  }, [featureToSlug, groups, sideFilter]);
+  }, [featureToSlug, groups, guidesBySlug, sideFilter, country]);
 
   const pins = useMemo(
     () =>
@@ -257,14 +271,28 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
             >
               Driving side &amp; road lines
             </a>
-            <a href="#roadcraft/guardrails" className={isGuardrails ? 'is-on' : ''} aria-current={isGuardrails ? 'page' : undefined}>
-              Guardrails
-              <span>{railItems.length}</span>
-            </a>
-            <a href="#roadcraft/furniture" className={isFurniture ? 'is-on' : ''} aria-current={isFurniture ? 'page' : undefined}>
-              Street furniture
-              <span>{furnItems.length}</span>
-            </a>
+            {railItems.length > 0 ? (
+              <a href="#roadcraft/guardrails" className={isGuardrails ? 'is-on' : ''} aria-current={isGuardrails ? 'page' : undefined}>
+                Guardrails
+                <span>{railItems.length}</span>
+              </a>
+            ) : (
+              <span className="rc-subnav-locked" aria-disabled="true" title="No guardrail clues in this cut yet — opens at Intermediate">
+                Guardrails
+                <span>0</span>
+              </span>
+            )}
+            {furnItems.length > 0 ? (
+              <a href="#roadcraft/furniture" className={isFurniture ? 'is-on' : ''} aria-current={isFurniture ? 'page' : undefined}>
+                Street furniture
+                <span>{furnItems.length}</span>
+              </a>
+            ) : (
+              <span className="rc-subnav-locked" aria-disabled="true" title="No street-furniture clues in this cut yet — opens at Intermediate">
+                Street furniture
+                <span>0</span>
+              </span>
+            )}
           </nav>
 
           {isGuardrails ? (
@@ -374,9 +402,14 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 className="rc-map"
               />
               <p className="rc-map-foot">
-                Blue countries drive on the left; yellow countries drive on the right. Uncoloured land has no roadcraft
-                specimen in this cut.
+                Blue countries drive on the left; yellow countries drive on the right. Every location guide is coloured
+                from its driving side, whether or not it has a roadcraft clue in this cut — only coloured countries with
+                a clue open a panel when clicked. Uncoloured land has no guide.
               </p>
+              <details className="rc-left-list">
+                <summary>All {leftGuides.length} left-hand-traffic guides</summary>
+                <p>{leftGuides.join(' · ')}</p>
+              </details>
             </div>
 
             <aside className="rc-panel" aria-live="polite">

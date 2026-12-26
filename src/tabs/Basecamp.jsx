@@ -9,7 +9,7 @@ const TILES = [
     id: 'bollards',
     href: '#bollards',
     title: 'Bollards',
-    blurb: 'The little posts that give a country away. Find them on the map, study the reflector, then test yourself.',
+    blurb: 'The short posts at the edge of the road that give a country away. Find them on the map, study the reflector, then test yourself.',
     className: 'tile--bollards',
     tab: 'bollards',
   },
@@ -17,7 +17,7 @@ const TILES = [
     id: 'poles',
     href: '#poles',
     title: 'Poles',
-    blurb: 'Wood, concrete, lattice, or a very particular hat. Filter a field wall of poletops and roadside hardware.',
+    blurb: 'Wood, concrete or metal utility poles, and what sits on top of them. Filter a photo wall of poles and roadside hardware.',
     className: 'tile--poles',
     tab: 'poles',
   },
@@ -25,7 +25,7 @@ const TILES = [
     id: 'signage',
     href: '#signage',
     title: 'Signage',
-    blurb: 'Route shields, border colours, scripts, plates, and the words that narrow a country down.',
+    blurb: 'Road signs, number plates, scripts and the words on signs that narrow a country down.',
     className: 'tile--signage',
     tab: 'signage',
   },
@@ -33,7 +33,7 @@ const TILES = [
     id: 'roadcraft',
     href: '#roadcraft',
     title: 'Roadcraft',
-    blurb: 'Which side drives, how the paint is dashed, and which guardrail keeps watch. Read the road itself.',
+    blurb: 'Which side cars drive on, how the road is painted, and which guardrails and street furniture line it.',
     className: 'tile--roadcraft',
     tab: 'roadcraft',
   },
@@ -49,11 +49,26 @@ const TILES = [
     id: 'camera',
     href: '#camera',
     title: 'Camera',
-    blurb: 'Blur, colour, blur size, roof rack, low mount. The camera can tell you where you are before the scenery does.',
+    blurb: 'Blur, colour, mount and roof rack. The camera can tell you where you are before the scenery does.',
     className: 'tile--camera',
     tab: 'camera',
   },
 ];
+
+const FIRST_COUNTRIES = [
+  { code: 'US', name: 'United States', look: 'Wide roads, yellow centre lines and STOP signs; speeds are posted in mph.', mix: 'Canada shares the yellow lines but uses km/h and often bilingual signs.' },
+  { code: 'GB', name: 'United Kingdom', look: 'Traffic drives on the LEFT, rear plates are yellow, and junctions say GIVE WAY.', mix: 'Ireland also drives on the left but keeps white rear plates.' },
+  { code: 'FR', name: 'France', look: 'White roadside posts with a band near the top, blue plate strips, “Priorité” signs.', mix: 'Belgium and Italy use similar posts — check the band and the plate layout.' },
+  { code: 'DE', name: 'Germany', look: 'Dense, tidy towns, German words like “Straße”, white plates with a blue EU strip.', mix: 'Austria and German-speaking Switzerland sound the same — check the plate shape.' },
+  { code: 'ES', name: 'Spain', look: 'Dry yellow-brown plains, white posts, street signs reading “Calle”.', mix: 'Portugal looks similar but reads “Rua” and uses its own posts and plates.' },
+  { code: 'JP', name: 'Japan', look: 'Traffic drives on the LEFT, kanji and kana signs, slender poles crowded with wires.', mix: 'Taiwan also drives on the left — look for Chinese characters instead of kana.' },
+  { code: 'BR', name: 'Brazil', look: 'Portuguese signs reading “Rua”, red soil in many regions and yellow centre lines.', mix: 'Portugal speaks Portuguese too but has European plates and narrow old towns.' },
+  { code: 'AU', name: 'Australia', look: 'Traffic drives on the LEFT, yellow centre lines, “Give Way” signs, red soil and eucalyptus.', mix: 'New Zealand is greener and uses different plates and road markings.' },
+  { code: 'RU', name: 'Russia', look: 'Cyrillic signs, wide avenues, birch trees and long apartment blocks.', mix: 'Other Cyrillic countries use different letter shapes, plates and cars.' },
+  { code: 'ID', name: 'Indonesia', look: 'Traffic drives on the LEFT, “Jalan” street signs, rice fields, volcanoes and motorbikes.', mix: 'Malaysia also drives on the left — check the plates and the road lines.' },
+];
+
+const BEGINNER_TICKER = ['Bollards', 'Road signs', 'Stop signs', 'Number plates', 'Road paint', 'Landscapes', 'Rooftops', 'Crops', 'Camera blur', 'Street names'];
 
 const HERO_COPY = {
   beginner: {
@@ -108,7 +123,7 @@ const HERO_COPY = {
     manualHeading: 'The round is still the foundation.',
     manualBody: [
       'Region-guessing starts after the country is locked. The round routine does not change: sun, driving side, posts, words, land and camera, then the subdivision.',
-      'At the Advanced level every field tab shows only deep regional, state, city and road-specific tells — the cuts that separate a country guess from a pinpoint.',
+      'At the Advanced level every field tab unlocks the deep regional, state, city and road-specific cuts — badged “Deep cut” and sorted first alongside the national metas.',
     ],
     manualCta: 'Review the round routine',
     manualHref: '#manual',
@@ -166,7 +181,7 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
         .slice(0, 3);
   const manualHero = atlas.manualImages?.compass;
 
-  const marqueeItems = [
+  const marqueeItems = info.id === 'beginner' ? BEGINNER_TICKER : [
     'Bollards',
     'Poletops',
     'Route shields',
@@ -182,6 +197,7 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
     'Soil',
     'Landforms',
   ];
+  const plainBoardLabels = info.id === 'beginner' || Boolean(country);
 
   return (
     <div className="home">
@@ -237,21 +253,21 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
             <HeroCard
               item={picks.bollard}
               code={picks.bollard?.code || 'FR'}
-              label={country ? 'Bollard clue' : 'Pointed bollard'}
+              label={plainBoardLabels ? 'Bollard clue' : 'Pointed bollard'}
               className="hero-shot--a"
               imageAlt={picks.bollard ? `${picks.bollard.country} bollard clue` : 'Bollard clue'}
             />
             <HeroCard
               item={picks.pole}
               code={picks.pole?.code || 'JP'}
-              label={country ? 'Pole clue' : 'Pole hardware'}
+              label={plainBoardLabels ? 'Pole clue' : 'Pole hardware'}
               className="hero-shot--b"
               imageAlt={picks.pole ? `${picks.pole.country} pole clue` : 'Pole clue'}
             />
             <HeroCard
               item={picks.sign}
               code={picks.sign?.code || 'JP'}
-              label={country ? 'Sign clue' : 'Road sign'}
+              label={plainBoardLabels ? 'Sign clue' : 'Road sign'}
               className="hero-shot--c"
               imageAlt={picks.sign ? `${picks.sign.country} sign clue` : 'Sign clue'}
             />
@@ -312,6 +328,38 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
           </ol>
         </div>
       </section>
+
+      {info.id === 'beginner' && (
+        <section className="first-countries" aria-label="Ten countries to learn first">
+          <div className="shell">
+            <div className="first-countries-head">
+              <h2>Ten countries to learn first.</h2>
+              <p>
+                One safe thing to look for in each, plus the neighbour it usually gets mixed up with. When you are truly
+                lost, pick a big, well-covered country you know rather than a random spot in the ocean.
+              </p>
+            </div>
+            <ol className="first-countries-grid">
+              {FIRST_COUNTRIES.map((c) => (
+                <li key={c.code} className="first-country">
+                  <span className="first-country-top">
+                    <span className="first-country-code">{c.code}</span>
+                    <h3>{c.name}</h3>
+                  </span>
+                  <p>
+                    <span className="first-country-tag">Look for</span>
+                    {c.look}
+                  </p>
+                  <p>
+                    <span className="first-country-tag first-country-tag--mix">Don’t mix up</span>
+                    {c.mix}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       <section className="section tells-section">
         <div className="shell">

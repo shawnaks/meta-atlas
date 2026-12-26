@@ -193,3 +193,56 @@
   font-size: 0.98rem;
   line-height: 1.55;
 }
+
+/* ---------- composite clue photos: crop the embedded locator map ---------- */
+
+.quiz-figure img.is-composite {
+  aspect-ratio: 560 / 491;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* ---------- country drill, review chip, panel foot ---------- */
+
+.quiz-drill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.quiz-drill-head .quiz-cats-label {
+  margin-bottom: 0;
+}
+
+.quiz-drill-reveal {
+  margin-top: 6px;
+}
+
+.quiz-drill-actions {
+  margin-top: 16px;
+}
+
+.quiz-cat--review {
+  border-style: dashed;
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.quiz-cat--review.is-on {
+  border-style: solid;
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.quiz-cat--review.is-on .quiz-cat-count {
+  background: var(--ink);
+  color: var(--orange);
+}

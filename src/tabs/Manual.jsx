@@ -10,7 +10,7 @@ const LEVEL_NOTES = {
     title: 'New / Beginner: you only need the six questions.',
     body: 'Open the first question and walk down the list. Ignore the exceptions for now — sun direction, driving side, the posts by the road, the words on signs and the camera will carry most of your early rounds.',
     links: [
-      { href: '#signage', label: 'Start with stop signs' },
+      { href: '#signage/signs/stop', label: 'Start with stop & yield signs' },
       { href: '#quiz', label: 'Starter quiz' },
     ],
     open: 0,
@@ -118,7 +118,59 @@ const PRACTICE = [
   },
 ];
 
+const QUICKSTART = [
+  {
+    title: 'Find the compass and the sun',
+    body: 'Open the in-game compass or press N twice to point it north. In the Northern Hemisphere the sun sits in the south; in the Southern Hemisphere it sits in the north. Shadows fall away from the sun, so they point the other way.',
+  },
+  {
+    title: 'Check which side traffic drives on',
+    body: 'Look at parked cars, road signs and who is coming toward you. Left-hand traffic is a short list: the UK, Ireland, Japan, Australia, New Zealand, India and much of southern and eastern Africa. Most of the world drives on the right.',
+  },
+  {
+    title: 'Move a little, then stop and commit',
+    body: 'There is no bonus for exploring the whole map. Move for about 15–20 seconds, or until one clue repeats, then place your pin. If the timer is running low, guess now — an early guess beats an empty one.',
+  },
+  {
+    title: 'Guess somewhere sensible when you are lost',
+    body: 'A round is scored out of 5,000 points; a perfect five-round game is 25,000. A near miss still scores well, so when nothing fits, pick a large, well-covered country you know rather than a random spot in an ocean.',
+  },
+];
+
 const GLOSSARY = [
+  // Field objects first: the things you actually look at before the slang.
+  {
+    term: 'Bollard',
+    def: 'The short post at the edge of the road that marks the verge; also called a delineator or reflector post. Shape, colour and reflector decide the country.',
+  },
+  {
+    term: 'Reflector',
+    def: 'The small coloured plastic or glass piece on a bollard, guardrail or post that bounces light back at night. Colour and position are country-specific.',
+  },
+  {
+    term: 'Poletop',
+    def: 'The top of a utility pole: crossarms, insulators and caps. Its shape is one of the most reliable country and regional clues.',
+  },
+  {
+    term: 'Chevron',
+    def: 'The arrow panel on a sharp bend. Background colour, arrow colour and shape change by country.',
+  },
+  {
+    term: 'Route shield',
+    def: 'The badge or shape that carries a road number, such as a US state highway shield or a rectangular European route box.',
+  },
+  {
+    term: 'Guardrail',
+    def: 'The metal safety barrier along the road edge. Profile, end shape and reflector colour separate countries.',
+  },
+  {
+    term: 'Sign back',
+    def: 'The rear of a road sign. Its colour, stripes and stickers are often regional or city-specific.',
+  },
+  {
+    term: 'Kerb',
+    def: 'The raised or painted edge between road and pavement; striped or painted kerbs often mark a region or city.',
+  },
   {
     term: 'Meta',
     def: 'Any clue used to identify a country or region. “Meta” started as shorthand for game knowledge and now covers everything from a bollard’s reflector to a camera generation.',
@@ -159,7 +211,7 @@ const GLOSSARY = [
   },
   {
     term: 'Ari',
-    def: 'Unofficial coverage. The name comes from “Autori”, a company whose coverage appeared in Finland. “Official Ari” or “shitcam” refers to Google’s low-quality camera used in some countries.',
+    def: 'Unofficial coverage. The name comes from “Autori”, a company whose coverage appeared in Finland. “Official Ari” refers to Google’s low-quality camera used in some countries.',
   },
   {
     term: 'Trekker',
@@ -185,42 +237,10 @@ const GLOSSARY = [
     term: 'Regionguess',
     def: 'Getting the right subdivision, province or area inside a country, rather than only the country itself.',
   },
-  // Field objects: also defined in the per-tab field briefings.
-  {
-    term: 'Bollard',
-    def: 'The short post at the edge of the road that marks the verge; also called a delineator or reflector post. Shape, colour and reflector decide the country.',
-  },
-  {
-    term: 'Reflector',
-    def: 'The small coloured plastic or glass piece on a bollard, guardrail or post that bounces light back at night. Colour and position are country-specific.',
-  },
-  {
-    term: 'Poletop',
-    def: 'The top of a utility pole: crossarms, insulators and caps. Its shape is one of the most reliable country and regional clues.',
-  },
-  {
-    term: 'Chevron',
-    def: 'The arrow panel on a sharp bend. Background colour, arrow colour and shape change by country.',
-  },
-  {
-    term: 'Route shield',
-    def: 'The badge or shape that carries a road number, such as a US state highway shield or a rectangular European route box.',
-  },
-  {
-    term: 'Guardrail',
-    def: 'The metal safety barrier along the road edge. Profile, end shape and reflector colour separate countries.',
-  },
-  {
-    term: 'Sign back',
-    def: 'The rear of a road sign. Its colour, stripes and stickers are often regional or city-specific.',
-  },
-  {
-    term: 'Kerb',
-    def: 'The raised or painted edge between road and pavement; striped or painted kerbs often mark a region or city.',
-  },
 ];
 
 const SECTIONS = [
+  { id: 'manual-quickstart', label: 'First 60 seconds' },
   { id: 'manual-round', label: 'The round checklist' },
   { id: 'manual-cockpit', label: 'The cockpit' },
   { id: 'manual-practice', label: 'Training that transfers' },
@@ -232,7 +252,7 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
   const info = levelInfo(level);
   const note = LEVEL_NOTES[info.id] || LEVEL_NOTES.intermediate;
   const [openQ, setOpenQ] = useState(note.open);
-  const [activeTerm, setActiveTerm] = useState('Meta');
+  const [activeTerm, setActiveTerm] = useState(GLOSSARY[0].term);
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
 
   useEffect(() => {
@@ -255,8 +275,8 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
         accent="#B9D8C4"
         deck={
           <>
-            The Plonk It beginner’s guide, distilled into a field routine: six questions for every spawn, the cockpit
-            controls worth knowing cold, practice that transfers, and the words the community actually uses.
+            The Plonk It beginner’s guide in plain words: your first 60 seconds on any spawn, the six-question round
+            routine, the controls worth knowing cold, how to practise, and the words the community uses.
           </>
         }
         stats={[
@@ -315,6 +335,27 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
                 ))}
               </div>
             </aside>
+
+            <section id="manual-quickstart" className="manual-block manual-quickstart">
+              <div className="manual-section-head">
+                <h2>Your first 60 seconds.</h2>
+                <p>
+                  You do not need to know a single country to start scoring. Run these four checks on every round, in
+                  this order — they work even when you have never seen the place before.
+                </p>
+              </div>
+              <ol className="quickstart-grid">
+                {QUICKSTART.map((q, i) => (
+                  <li key={q.title} className="quickstart-item">
+                    <span className="quickstart-no mono" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3>{q.title}</h3>
+                    <p>{q.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
             <section id="manual-round" className="manual-block manual-round">
               <div className="manual-lead">

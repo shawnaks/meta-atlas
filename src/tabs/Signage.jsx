@@ -71,12 +71,26 @@ function SignTypeNav({ counts, total, activeSub }) {
       </a>
       {SIGN_TYPES.map((t) => {
         const count = counts[t.id] || 0;
+        if (count === 0) {
+          // Nothing in this cut yet: show it as locked instead of a dead link.
+          return (
+            <span
+              key={t.id}
+              className="filter-chip filter-chip--plain sign-subtype is-empty"
+              aria-disabled="true"
+              title="No clues of this type in your cut yet — switch Player level to open it"
+            >
+              {t.label}
+              <span>{count}</span>
+            </span>
+          );
+        }
         const on = activeSub === t.id;
         return (
           <a
             key={t.id}
             href={`#signage/signs/${t.id}`}
-            className={`filter-chip filter-chip--plain sign-subtype ${on ? 'is-on' : ''} ${count === 0 ? 'is-empty' : ''}`}
+            className={`filter-chip filter-chip--plain sign-subtype ${on ? 'is-on' : ''}`}
             aria-current={on ? 'page' : undefined}
           >
             {t.label}

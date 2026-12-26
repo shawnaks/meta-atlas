@@ -1016,3 +1016,22 @@
 .geo-focus-empty {
   margin-top: 8px;
 }
+
+/* ---------- index search ---------- */
+
+.geo-index-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+
+.geo-index-tools .geo-search {
+  flex: 1 1 300px;
+  max-width: 460px;
+}
+
+.geo-index-tools .geo-result {
+  color: var(--muted);
+}

@@ -1655,3 +1655,119 @@
     padding: 13px 44px 14px 13px;
   }
 }
+
+/* ---------- beginner: ten countries to learn first ---------- */
+
+.first-countries {
+  padding-block: clamp(28px, 4vw, 48px);
+  background: var(--paper-2);
+  border-block: 1.5px solid var(--ink);
+}
+
+.first-countries-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 48px);
+  align-items: end;
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.first-countries-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.first-countries-head p {
+  color: var(--ink-2);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.first-countries-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.first-country {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 13px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--card);
+}
+
+.first-country-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.first-country-code {
+  flex: none;
+  padding: 3px 6px 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.first-country h3 {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.first-country p {
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.first-country-tag {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.first-country-tag--mix {
+  color: var(--orange);
+}
+
+@media (max-width: 1120px) {
+  .first-countries-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .first-countries-head {
+    grid-template-columns: 1fr;
+  }
+  .first-countries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .first-countries-grid {
+    grid-template-columns: 1fr;
+  }
+}
