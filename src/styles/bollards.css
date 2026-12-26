@@ -360,7 +360,7 @@
   line-height: 1.55;
 }
 
-/* RichText lives on paper cards nested inside the dark stage, so restore paper ink colours. */
+/* RichText lives on paper cards nested inside the dark stage, so restore paper ink colors. */
 .on-dark .bollard-panel .rich-p,
 .on-dark .bollard-panel .rich-list li,
 .on-dark .quiz-panel .rich-p,

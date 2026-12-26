@@ -1,5 +1,5 @@
 /**
- * Licence-plate visual system data: visual families for the plate wall and
+ * License-plate visual system data: visual families for the plate wall and
  * the picture-led key. GeoHints plate cards are matched to families by country
  * name; anything unmatched lands in "Other distinctive plates".
  */
@@ -128,11 +128,11 @@ export function plateFamilyId(country) {
   return FAMILY_BY_COUNTRY[country] || 'other';
 }
 
-/** Visual key tree for licence plates. Each branch/outcome can list example countries for picture thumbnails. */
+/** Visual key tree for license plates. Each branch/outcome can list example countries for picture thumbnails. */
 export const PLATE_KEY = {
   id: 'plates',
   kicker: 'Visual key',
-  title: 'Which licence plate is it?',
+  title: 'Which license plate is it?',
   intro:
     'Follow the branches from the top — every branch shows example plates, and every outcome also appears as a picture family in the plate wall below.',
   start: 'root',
@@ -142,7 +142,7 @@ export const PLATE_KEY = {
       hint: 'Squint at the overall tone first: blur turns lettering into a pale block, not a readable word.',
       options: [
         { key: 'a', label: 'Yes — a dark plate with light text', next: 'dark', exampleCountries: ['Malaysia', 'Singapore', 'Tunisia'] },
-        { key: 'b', label: 'No — light or brightly coloured plate', next: 'shape', exampleCountries: ['Germany', 'United States'] },
+        { key: 'b', label: 'No — light or brightly colored plate', next: 'shape', exampleCountries: ['Germany', 'United States'] },
       ],
     },
     dark: {
@@ -253,7 +253,7 @@ export const PLATE_KEY = {
       options: [
         { key: 'a', label: 'Fully white plate with black text', next: 'white_plain', exampleCountries: ['Switzerland', 'Russia', 'Iceland'] },
         { key: 'b', label: 'White front plate, yellow rear plate', next: 'uk_crown', exampleCountries: ['United Kingdom', 'Isle of Man'] },
-        { key: 'c', label: 'Something else (green band, unusual colour…)', next: 'other_long', exampleCountries: ['Cyprus', 'Monaco'] },
+        { key: 'c', label: 'Something else (green band, unusual color…)', next: 'other_long', exampleCountries: ['Cyprus', 'Monaco'] },
       ],
     },
     white_plain: {
@@ -298,32 +298,32 @@ export const PLATE_KEY = {
       },
     },
     short: {
-      question: 'What is the main colour of the short plate?',
+      question: 'What is the main color of the short plate?',
       options: [
         { key: 'a', label: 'Yellow overall', next: 'short_yellow', exampleCountries: ['Colombia', 'Israel'] },
-        { key: 'b', label: 'White or light-coloured', next: 'short_white', exampleCountries: ['United States', 'Brazil'] },
+        { key: 'b', label: 'White or light-colored', next: 'short_white', exampleCountries: ['United States', 'Brazil'] },
       ],
     },
     short_yellow: {
       result: {
         title: 'Colombia, Alaska or Israel',
         code: 'CO / US-AK / IL',
-        summary: 'Yellow short plates are a strong regional tell — the colour survives even heavy blur.',
+        summary: 'Yellow short plates are a strong regional tell — the color survives even heavy blur.',
         countries: ['Colombia', 'Israel'],
         points: [
           'Colombia — yellow plates are almost exclusively Colombian within South America.',
-          'Alaska (US) — the most recognisable Alaskan plate is all yellow; Gen 4 also adds a large orange circle.',
+          'Alaska (US) — the most recognizable Alaskan plate is all yellow; Gen 4 also adds a large orange circle.',
           'Israel — a yellow plate with a blue strip on the left.',
         ],
         link: { href: '#atlas/colombia', label: 'Colombia in the Atlas' },
       },
     },
     short_white: {
-      question: 'On a short white or light plate, which extra colour or strip do you see?',
+      question: 'On a short white or light plate, which extra color or strip do you see?',
       options: [
         { key: 'a', label: 'A blue strip or band across the top', next: 'panama_brazil', exampleCountries: ['Panama', 'Brazil'] },
         { key: 'b', label: 'Blue lettering or an overall light-blue tinge', next: 'cr_bo', exampleCountries: ['Costa Rica', 'Bolivia'] },
-        { key: 'c', label: 'A colourful state-style design or graphic', next: 'us_canada', exampleCountries: ['United States', 'Canada'] },
+        { key: 'c', label: 'A colorful state-style design or graphic', next: 'us_canada', exampleCountries: ['United States', 'Canada'] },
         { key: 'd', label: 'Plain white with black characters, nothing else', next: 'plain_white', exampleCountries: ['Uruguay', 'Argentina'] },
       ],
     },
@@ -357,12 +357,12 @@ export const PLATE_KEY = {
       result: {
         title: 'United States or Canada',
         code: 'US / CA',
-        summary: 'Short plates with their own state or province design — colour and graphics survive the blur.',
+        summary: 'Short plates with their own state or province design — color and graphics survive the blur.',
         countries: ['United States', 'Canada', 'Mexico'],
         points: [
           'United States — every state has its own design; front plates are common, though not in every state.',
           'Canada — province-specific designs; several provinces do not require front plates.',
-          'Hawaii — white plate with a rainbow across the centre.',
+          'Hawaii — white plate with a rainbow across the center.',
           'Mexico — also short with many designs, and front plates are required.',
         ],
         link: { href: '#atlas/united-states', label: 'United States in the Atlas' },
@@ -376,7 +376,7 @@ export const PLATE_KEY = {
         countries: ['Uruguay', 'Argentina', 'Chile'],
         points: [
           'Uruguay — plain white with black characters.',
-          'Argentina — white plates with black characters; older black plates with a white centre also exist.',
+          'Argentina — white plates with black characters; older black plates with a white center also exist.',
           'Chile — white plates for regular cars; taxis and commercial vehicles use orange.',
           'Puerto Rico — white with blue text; front plates are rare.',
         ],

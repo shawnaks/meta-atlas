@@ -9,31 +9,31 @@ export const SIGN_TYPES = [
     label: 'Stop signs',
     gh: ['stop'],
     blurb:
-      'The octagon is easy; the word, font and colour split the countries — ALTO, PARE, ARRÊT, DUR, BERHENTI, ЗОГС and more. Below the Plonk It map: every stop sign GeoHints has on file, country by country.',
+      'The octagon is easy; the word, font and color split the countries — ALTO, PARE, ARRÊT, DUR, BERHENTI, ЗОГС and more. Below the Plonk It map: every stop sign GeoHints has on file, country by country.',
   },
   {
     id: 'yield',
     label: 'Yield & give way',
     gh: ['yield'],
-    blurb: 'Inverted triangles: YIELD vs GIVE WAY, and the border, text colour and font differences that separate them.',
+    blurb: 'Inverted triangles: YIELD vs GIVE WAY, and the border, text color and font differences that separate them.',
   },
   {
     id: 'chevrons',
     label: 'Chevrons',
     gh: ['chevrons'],
-    blurb: 'Colour schemes and arrow shapes on bends from Albania to New Zealand — one of the most country-specific bits of road furniture.',
+    blurb: 'Color schemes and arrow shapes on bends from Albania to New Zealand — one of the most country-specific bits of road furniture.',
   },
   {
     id: 'crossings',
     label: 'Crossings',
     gh: ['pedestrian', 'railwayCrossing'],
-    blurb: 'Pedestrian and railway crossing signs: stripe counts, people shapes, signal designs and signs that do not look like the neighbours’. The GeoHints wall covers both pedestrian signs and railway crossings.',
+    blurb: 'Pedestrian and railway crossing signs: stripe counts, people shapes, signal designs and signs that do not look like the neighbors’. The GeoHints wall covers both pedestrian signs and railway crossings.',
   },
   {
     id: 'warnings',
     label: 'Warnings',
     gh: ['animalWarning'],
-    blurb: 'Warning-sign shapes and colours: triangular, diamond, yellow-filled or white-filled — plus the animal-warning silhouettes GeoHints collects.',
+    blurb: 'Warning-sign shapes and colors: triangular, diamond, yellow-filled or white-filled — plus the animal-warning silhouettes GeoHints collects.',
   },
   {
     id: 'speed-limits',
@@ -45,7 +45,7 @@ export const SIGN_TYPES = [
     id: 'directional',
     label: 'Directional & towns',
     gh: ['directions', 'citySigns'],
-    blurb: 'Direction signs and town-entry signs: background colour, arrows, fonts and borders.',
+    blurb: 'Direction signs and town-entry signs: background color, arrows, fonts and borders.',
   },
   {
     id: 'road-numbers',
@@ -59,19 +59,19 @@ export const SIGN_TYPES = [
     label: 'Traffic lights',
     gh: ['trafficLights'],
     blurb:
-      'Housings, mounts, backboards and pole colours. Traffic signals are roadside furniture with their own country style — horizontal vs vertical, striped poles, reflective bands.',
+      'Housings, mounts, backboards and pole colors. Traffic signals are roadside furniture with their own country style — horizontal vs vertical, striped poles, reflective bands.',
   },
   {
     id: 'street-signs',
     label: 'Street signs',
     gh: ['streetNames'],
-    blurb: 'Street-name signs: colours, shapes, mounts, lettering and city-specific designs — plus the full GeoHints street-sign wall.',
+    blurb: 'Street-name signs: colors, shapes, mounts, lettering and city-specific designs — plus the full GeoHints street-sign wall.',
   },
   {
     id: 'signposts-backs',
     label: 'Signposts & backs',
     gh: ['backOfSigns', 'signPosts'],
-    blurb: 'Signposts, sign backs and attachments — stripes, slots, colours, reflectors and crossbars.',
+    blurb: 'Signposts, sign backs and attachments — stripes, slots, colors, reflectors and crossbars.',
   },
   {
     id: 'bus-stops',

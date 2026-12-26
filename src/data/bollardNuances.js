@@ -34,7 +34,7 @@ export const BOLLARD_NUANCES = [
     id: 'spain-chile',
     num: '02',
     title: 'Spain vs Chile',
-    sub: 'Which colour faces front?',
+    sub: 'Which color faces front?',
     intro: 'Both use a yellow-orange reflector and a white one, with two white dots on the back. They sit on opposite faces.',
     tell: 'Yellow-orange on the front and two white dots on the back → Spain. White on the front and yellow-orange on the back → Chile.',
     sides: [
@@ -61,8 +61,8 @@ export const BOLLARD_NUANCES = [
     num: '03',
     title: 'Australia vs New Zealand',
     sub: 'How far does the red wrap?',
-    intro: 'Both are white posts with red on one face and grey or white on the other. Check how far the red band runs around the post.',
-    tell: 'Red stops short, with a plain grey back → Australia. Red strip wraps end-to-end around the top → New Zealand.',
+    intro: 'Both are white posts with red on one face and gray or white on the other. Check how far the red band runs around the post.',
+    tell: 'Red stops short, with a plain gray back → Australia. Red strip wraps end-to-end around the top → New Zealand.',
     sides: [
       {
         slug: 'australia',
@@ -70,7 +70,7 @@ export const BOLLARD_NUANCES = [
         name: 'Australia',
         flag: 'AU',
         detail: 'images/details/australia-nz-australia.webp',
-        detailCaption: 'Short red reflector on the front; plain grey back.',
+        detailCaption: 'Short red reflector on the front; plain gray back.',
       },
       {
         slug: 'new-zealand',

@@ -35,7 +35,7 @@ function withImages(def, examples) {
 }
 
 /**
- * Visual licence-plate system: a picture-led key where every option and result
+ * Visual license-plate system: a picture-led key where every option and result
  * shows example plates, followed by the plate wall — all GeoHints plates
  * grouped into families so differences sit side by side.
  */
@@ -122,7 +122,7 @@ export default function PlateFinder({ countryName = '' }) {
     family === 'all'
       ? 'All families are stacked in order and each card carries its family chip. Pick a chip above to see one look on its own.'
       : activeFamily?.hint ||
-        'Plate designs that do not fit the main families — still distinctive, with their own colours, strips and fonts.';
+        'Plate designs that do not fit the main families — still distinctive, with their own colors, strips and fonts.';
 
   return (
     <div className="platefinder">
@@ -133,8 +133,8 @@ export default function PlateFinder({ countryName = '' }) {
           <div>
             <h3 id="platewall-title">Every plate, grouped by look.</h3>
             <p>
-              {decorated.length} licence-plate {decorated.length === 1 ? 'picture' : 'pictures'} from GeoHints
-              {countryName ? ` matching ${countryName}` : ''} in one wall — spot the shared shape and colour first,
+              {decorated.length} license-plate {decorated.length === 1 ? 'picture' : 'pictures'} from GeoHints
+              {countryName ? ` matching ${countryName}` : ''} in one wall — spot the shared shape and color first,
               then use the family chips to compare lookalikes side by side.
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function PlateFinder({ countryName = '' }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a country or family…"
-              aria-label="Search licence plates"
+              aria-label="Search license plates"
               autoComplete="off"
             />
             {query && (
@@ -213,7 +213,7 @@ export default function PlateFinder({ countryName = '' }) {
                       <figure key={im.src} className="plate-shot">
                         <img
                           src={im.src}
-                          alt={`${e.title}${e.variant ? ` ${e.variant}` : ''} licence plate${im.label ? ` — ${im.label}` : ''}`}
+                          alt={`${e.title}${e.variant ? ` ${e.variant}` : ''} license plate${im.label ? ` — ${im.label}` : ''}`}
                           loading="lazy"
                         />
                         {im.label && e.images.length > 1 && <figcaption>{im.label}</figcaption>}
@@ -245,7 +245,7 @@ export default function PlateFinder({ countryName = '' }) {
         )}
 
         <p className="plate-credit mono">
-          Plate pictures: GeoHints licence-plate sheet (geohints.com), stored locally. Reading aid only — keep the key
+          Plate pictures: GeoHints license-plate sheet (geohints.com), stored locally. Reading aid only — keep the key
           examples and blur in mind.
         </p>
       </section>

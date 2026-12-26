@@ -11,7 +11,7 @@ export const focusPool = (items, country) => (country ? (items || []).filter((i)
 /** Resolve the focused guide object, or null. */
 export const focusGuideFor = (atlas, country) => (country ? atlas.guides.find((g) => g.slug === country && g.isLocation) || null : null);
 
-// Atlas guide titles that differ from the GeoHints country name once both are normalised.
+// Atlas guide titles that differ from the GeoHints country name once both are normalized.
 // Region guides share their parent country's GeoHints sheets.
 const GEO_ALIASES = {
   'united states of america': 'united states',
@@ -39,7 +39,7 @@ const normGeo = (s) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-/** Normalised, alias-resolved GeoHints country key for an atlas title or GeoHints name. */
+/** Normalized, alias-resolved GeoHints country key for an atlas title or GeoHints name. */
 export function geoKey(name) {
   const key = normGeo(name);
   return GEO_ALIASES[key] || key;

@@ -66,7 +66,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
   const leftCount = useMemo(() => sortedGroups.filter((g) => g.drivesOn === 'left').length, [sortedGroups]);
   const rightCount = sortedGroups.length - leftCount;
 
-  // Colour every location guide by driving side, not only the ones with a roadcraft clue.
+  // Color every location guide by driving side, not only the ones with a roadcraft clue.
   const featureToSlug = useMemo(
     () => buildFeatureToSlug(atlas.guides, new Set(atlas.guides.filter((g) => g.isLocation).map((g) => g.slug))),
     [atlas.guides],
@@ -300,7 +300,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
               <header className="stype-head">
                 <h2>Guardrails.</h2>
                 <p className="stype-blurb">
-                  A-type or B-type, rounded or square, reflector colour, bolt pattern and how the barrier ends: guardrails
+                  A-type or B-type, rounded or square, reflector color, bolt pattern and how the barrier ends: guardrails
                   are one of the most dependable roadside tells. Every guardrail clue in the current cut is plotted with
                   its own photo pin.
                 </p>
@@ -328,7 +328,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
               <header className="stype-head">
                 <h2>Street furniture.</h2>
                 <p className="stype-blurb">
-                  Street lamps, fire hydrants, painted kerbs, roof water tanks, fences and rock walls. The small roadside
+                  Street lamps, fire hydrants, painted curbs, roof water tanks, fences and rock walls. The small roadside
                   objects are some of the best regional and city clues in the game once you know the local design.
                   Every street-furniture clue in the current cut is plotted with its own photo pin.
                 </p>
@@ -342,10 +342,10 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 items={furnItems}
                 guides={atlas.guides}
                 mapLabel="Street furniture map"
-                mapAria="World map of countries with street furniture clues; photo pins show actual street lamp, hydrant, kerb, water tank, fence and wall images"
+                mapAria="World map of countries with street furniture clues; photo pins show actual street lamp, hydrant, curb, water tank, fence and wall images"
                 panelLabel="Street furniture"
                 galleryTitle="All street furniture clues"
-                searchPlaceholder="Search lamps, hydrants, kerbs, water tanks, fences…"
+                searchPlaceholder="Search lamps, hydrants, curbs, water tanks, fences…"
                 emptyTitle="No street-furniture clues in this cut"
                 emptyBody="Switch player level in the header to add more street furniture clues."
                 onOpen={setSubDrawer}
@@ -402,9 +402,9 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 className="rc-map"
               />
               <p className="rc-map-foot">
-                Blue countries drive on the left; yellow countries drive on the right. Every location guide is coloured
-                from its driving side, whether or not it has a roadcraft clue in this cut — only coloured countries with
-                a clue open a panel when clicked. Uncoloured land has no guide.
+                Blue countries drive on the left; yellow countries drive on the right. Every location guide is colored
+                from its driving side, whether or not it has a roadcraft clue in this cut — only colored countries with
+                a clue open a panel when clicked. Uncolored land has no guide.
               </p>
               <details className="rc-left-list">
                 <summary>All {leftGuides.length} left-hand-traffic guides</summary>
@@ -487,7 +487,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 </div>
                 <h3>Paint is a nationality.</h3>
                 <p>
-                  Yellow centre lines and white edges point across the Americas, while large parts of Europe run on
+                  Yellow center lines and white edges point across the Americas, while large parts of Europe run on
                   white paint alone. Double yellow is not a global default, and the length of a dash can narrow a region
                   before a single sign appears.
                 </p>
@@ -499,7 +499,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
                 <h3>Guardrails have a family tree.</h3>
                 <p>
                   Shape, height and reflectors separate the rails: rounded A-types, square B-types, thin B-types and
-                  reflector colours that change by country. On a narrow mountain road, the barrier can be more honest
+                  reflector colors that change by country. On a narrow mountain road, the barrier can be more honest
                   than the view.
                 </p>
               </article>
@@ -520,7 +520,7 @@ export default function Roadcraft({ atlas = atlasData, level = 'intermediate', t
           <p className="tab-credit">
             Road-line, guardrail and street-furniture clues from Plonk It’s public country guides. Driving side is drawn
             from the guides and the beginner’s guide driving-direction map. Right-hand traffic is the default for guides
-            not shown in colour.
+            not shown in color.
           </p>
             </>
           )}

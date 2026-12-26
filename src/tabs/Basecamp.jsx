@@ -49,21 +49,21 @@ const TILES = [
     id: 'camera',
     href: '#camera',
     title: 'Camera',
-    blurb: 'Blur, colour, mount and roof rack. The camera can tell you where you are before the scenery does.',
+    blurb: 'Blur, color, mount and roof rack. The camera can tell you where you are before the scenery does.',
     className: 'tile--camera',
     tab: 'camera',
   },
 ];
 
 const FIRST_COUNTRIES = [
-  { code: 'US', name: 'United States', look: 'Wide roads, yellow centre lines and STOP signs; speeds are posted in mph.', mix: 'Canada shares the yellow lines but uses km/h and often bilingual signs.' },
+  { code: 'US', name: 'United States', look: 'Wide roads, yellow center lines and STOP signs; speeds are posted in mph.', mix: 'Canada shares the yellow lines but uses km/h and often bilingual signs.' },
   { code: 'GB', name: 'United Kingdom', look: 'Traffic drives on the LEFT, rear plates are yellow, and junctions say GIVE WAY.', mix: 'Ireland also drives on the left but keeps white rear plates.' },
   { code: 'FR', name: 'France', look: 'White roadside posts with a band near the top, blue plate strips, “Priorité” signs.', mix: 'Belgium and Italy use similar posts — check the band and the plate layout.' },
   { code: 'DE', name: 'Germany', look: 'Dense, tidy towns, German words like “Straße”, white plates with a blue EU strip.', mix: 'Austria and German-speaking Switzerland sound the same — check the plate shape.' },
   { code: 'ES', name: 'Spain', look: 'Dry yellow-brown plains, white posts, street signs reading “Calle”.', mix: 'Portugal looks similar but reads “Rua” and uses its own posts and plates.' },
   { code: 'JP', name: 'Japan', look: 'Traffic drives on the LEFT, kanji and kana signs, slender poles crowded with wires.', mix: 'Taiwan also drives on the left — look for Chinese characters instead of kana.' },
-  { code: 'BR', name: 'Brazil', look: 'Portuguese signs reading “Rua”, red soil in many regions and yellow centre lines.', mix: 'Portugal speaks Portuguese too but has European plates and narrow old towns.' },
-  { code: 'AU', name: 'Australia', look: 'Traffic drives on the LEFT, yellow centre lines, “Give Way” signs, red soil and eucalyptus.', mix: 'New Zealand is greener and uses different plates and road markings.' },
+  { code: 'BR', name: 'Brazil', look: 'Portuguese signs reading “Rua”, red soil in many regions and yellow center lines.', mix: 'Portugal speaks Portuguese too but has European plates and narrow old towns.' },
+  { code: 'AU', name: 'Australia', look: 'Traffic drives on the LEFT, yellow center lines, “Give Way” signs, red soil and eucalyptus.', mix: 'New Zealand is greener and uses different plates and road markings.' },
   { code: 'RU', name: 'Russia', look: 'Cyrillic signs, wide avenues, birch trees and long apartment blocks.', mix: 'Other Cyrillic countries use different letter shapes, plates and cars.' },
   { code: 'ID', name: 'Indonesia', look: 'Traffic drives on the LEFT, “Jalan” street signs, rice fields, volcanoes and motorbikes.', mix: 'Malaysia also drives on the left — check the plates and the road lines.' },
 ];
@@ -85,7 +85,7 @@ const HERO_COPY = {
     manualHeading: 'Start with the round, not the country.',
     manualBody: [
       'Before you learn a single bollard, learn how to read a round: where the sun sits, which side the traffic drives on, how to line up a road with the compass, and when to commit.',
-      'At the New / Beginner level the field tabs show only starter clues: stop and yield signs, the clearest national posts, basic camera generations and the first road-paint colours.',
+      'At the New / Beginner level the field tabs show only starter clues: stop and yield signs, the clearest national posts, basic camera generations and the first road-paint colors.',
     ],
     manualCta: 'Open the field manual',
     manualHref: '#manual',
@@ -335,7 +335,7 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
             <div className="first-countries-head">
               <h2>Ten countries to learn first.</h2>
               <p>
-                One safe thing to look for in each, plus the neighbour it usually gets mixed up with. When you are truly
+                One safe thing to look for in each, plus the neighbor it usually gets mixed up with. When you are truly
                 lost, pick a big, well-covered country you know rather than a random spot in the ocean.
               </p>
             </div>
@@ -366,7 +366,7 @@ export default function Basecamp({ atlas, level = 'intermediate', country = '' }
           <div className="section-intro section-intro--split">
             <h2>Pick your tell.</h2>
             <p>
-              Six ways into the same game. Every field tab cuts across the whole guide library and organises the clues
+              Six ways into the same game. Every field tab cuts across the whole guide library and organizes the clues
               differently: map-first, filterable wall, shelf, route board, mosaic or camera timeline. Counts below
               follow your <strong>{info.label}</strong> level
               {focusGuide ? (

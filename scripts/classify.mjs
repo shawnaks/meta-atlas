@@ -266,7 +266,7 @@ const DEEP_KEYS = new Set([
   'uruguay|uru_truck_distr.png',
 ]);
 
-/* Sub-national place cues: a capitalised place name after a locative phrase that
+/* Sub-national place cues: a capitalized place name after a locative phrase that
  * is not a country, continent, language or demonym ("found in Nevada", "unique to
  * Kansas", "in the canton of Glarus"). Catches state/province/prefecture/city
  * tells that DEEP_RE misses while leaving national mentions at Core. */

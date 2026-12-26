@@ -40,7 +40,7 @@ const sheetFamilies = [
   ['poles', 'Poles', atlas.tabs.poles],
   ['signs', 'Road signs', atlas.tabs.signage.signs],
   ['language', 'Words & script', atlas.tabs.signage.language],
-  ['plates', 'Licence plates', atlas.tabs.signage.plates],
+  ['plates', 'License plates', atlas.tabs.signage.plates],
   ['roadcraft', 'Roadcraft & furniture', [...atlas.tabs.roadcraft, ...atlas.tabs.furniture]],
   ['ground', 'Ground', atlas.tabs.ground],
   ['camera', 'Camera', atlas.tabs.camera],
@@ -662,10 +662,10 @@ check(
 );
 await page.screenshot({ path: `${OUT}/qa-bus-stops.png` });
 
-// Back to all signs catalogue
+// Back to all signs catalog
 await go('signage/signs');
 check(
-  'signage: all signs catalogue returns with 12 cards',
+  'signage: all signs catalog returns with 12 cards',
   /all signs/i.test(await page.locator('.sign-subnav a.is-on').innerText()) && (await page.locator('.sign-card').count()) === 12,
 );
 await page.locator('.signage-regions .filter-chip', { hasText: 'Europe' }).click();
@@ -683,7 +683,7 @@ check(
   (await page.locator('.signage-result').innerText()).includes(String(lang2.length)) && (await page.locator('.sign-subnav').count()) === 0,
   await page.locator('.signage-result').innerText(),
 );
-await page.locator('.type-tab', { hasText: 'Licence plates' }).click();
+await page.locator('.type-tab', { hasText: 'License plates' }).click();
 await page.waitForTimeout(400);
 check('signage: plates tab count', (await page.locator('.signage-result').innerText()).includes(String(plates2.length)), await page.locator('.signage-result').innerText());
 await page.locator('.signage-search input').fill('japan');
@@ -703,14 +703,14 @@ check('signage: surprise me opens drawer', (await page.locator('.drawer').count(
 await page.locator('.drawer-close').click();
 await page.waitForTimeout(250);
 
-// Visual licence-plate system: picture-led key + plate wall
+// Visual license-plate system: picture-led key + plate wall
 await go('signage/plates');
-check('signage: deep link opens the plates shelf', /LICENCE PLATES/i.test(await page.locator('.type-tab.is-on').innerText()));
+check('signage: deep link opens the plates shelf', /LICENSE PLATES/i.test(await page.locator('.type-tab.is-on').innerText()));
 const pKey = page.locator('.dkey');
 check(
   'signage: plate visual key is a full tree showing every branch and outcome at once',
   (await pKey.count()) === 1 &&
-    /WHICH LICENCE PLATE IS IT\?/i.test(await pKey.locator('h3').innerText()) &&
+    /WHICH LICENSE PLATE IS IT\?/i.test(await pKey.locator('h3').innerText()) &&
     (await pKey.locator('.kt-qbtn').count()) === 7 &&
     (await pKey.locator('.kt-branch-btn').count()) === 20 &&
     (await pKey.locator('.kt-leaf').count()) === 14,
@@ -721,7 +721,7 @@ check(
   (await pKey.locator('.kt-thumbs img').count()) >= 8 && (await pKey.locator('.kt-leaf', { hasText: 'Netherlands or Luxembourg' }).count()) === 1,
   `${await pKey.locator('.kt-thumbs img').count()} branch pictures`,
 );
-await pKey.locator('.kt-branch-btn', { hasText: 'light or brightly coloured' }).click();
+await pKey.locator('.kt-branch-btn', { hasText: 'light or brightly colored' }).click();
 await page.waitForTimeout(180);
 check(
   'signage: clicking a plate branch previews the next question with outcome shortcuts',
@@ -807,7 +807,7 @@ await wall.screenshot({ path: `${OUT}/qa-platewall.png` });
 await page.locator('.type-tab', { hasText: 'Road signs' }).click();
 await page.waitForTimeout(350);
 check('signage: plate key + wall hide on other shelves', (await page.locator('.dkey').count()) === 0 && (await page.locator('.platewall').count()) === 0);
-await page.locator('.type-tab', { hasText: 'Licence plates' }).click();
+await page.locator('.type-tab', { hasText: 'License plates' }).click();
 await page.waitForTimeout(350);
 check('signage: plate key + wall return on the plates shelf', (await page.locator('.dkey').count()) === 1 && (await page.locator('.platewall').count()) === 1);
 
@@ -822,7 +822,7 @@ const leftGuidesQa = atlas.guides.filter((g) => g.isLocation && g.drivesOn === '
 await page.locator('.rc-left-list summary').click();
 const rcLeftText = await page.locator('.rc-left-list').innerText();
 check(
-  'roadcraft: driving-side map colours every location guide, not only countries with roadcraft clues',
+  'roadcraft: driving-side map colors every location guide, not only countries with roadcraft clues',
   rcFillsAll > countriesAt(allTabs.roadcraft, 2) + 10 &&
     (await page.locator('.rc-left-list summary').textContent()).toLowerCase().includes(`all ${leftGuidesQa} left-hand-traffic guides`) &&
     /India/.test(rcLeftText) &&
@@ -947,10 +947,10 @@ check(
   `initial scale ${furnInitialZoom}; ${await page.locator('.cmb-map .wmap-pin-img').count()} image pins / ${furnCountries2} countries`,
 );
 check(
-  'roadcraft: street furniture covers lamps, hydrants, kerbs, water tanks, fences and walls',
+  'roadcraft: street furniture covers lamps, hydrants, curbs, water tanks, fences and walls',
   furn2.length >= 50 &&
     /hydrants?/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
-    /kerbs?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
+    /curbs?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
     /water tanks?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
     /fences?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
     /(rock|stone) walls?\b/i.test(furn2.map((i) => i.text.join(' ')).join(' ')) &&
@@ -1092,7 +1092,7 @@ check(
   /GENERAL META/i.test(await page.locator('.quiz-cat.is-on').innerText()) && (await page.locator('.quiz-option').count()) === 4,
 );
 const qTag0 = await page.locator('.quizx-tag').innerText();
-check('quiz: question is labelled with a meta type', qTag0.length > 2, qTag0);
+check('quiz: question is labeled with a meta type', qTag0.length > 2, qTag0);
 await page.locator('.quiz-option').first().click();
 await page.waitForTimeout(350);
 check('quiz: answer reveals the clue text', (await page.locator('.quiz-reveal').count()) === 1 && (await page.locator('.quiz-reveal .rich').innerText()).length > 10);
@@ -1118,7 +1118,7 @@ check('quiz: next clue resets the options', (await page.locator('.quiz-reveal').
 
 let allCatsOk = true;
 const catNotes = [];
-for (const label of ['Bollards', 'Poles', 'Road signs', 'Words & script', 'Licence plates', 'Roadcraft', 'Ground', 'Camera']) {
+for (const label of ['Bollards', 'Poles', 'Road signs', 'Words & script', 'License plates', 'Roadcraft', 'Ground', 'Camera']) {
   await page.locator('.quiz-cat', { hasText: label }).first().click();
   await page.waitForTimeout(320);
   const options = await page.locator('.quiz-option').count();
@@ -1142,6 +1142,13 @@ await page.locator('.quiz-cat', { hasText: 'General meta' }).click();
 await page.waitForTimeout(320);
 await page.locator('.quiz-reset').click();
 await page.waitForTimeout(250);
+// Start the saved-score / missed-list checks from a clean browser store so earlier random misses do not leak in.
+await page.evaluate(() => {
+  localStorage.removeItem('meta-atlas-quiz-missed');
+  localStorage.removeItem('meta-atlas-quiz-stats');
+});
+await go('home');
+await go('quiz');
 await page.locator('.quiz-panel-foot .quiz-back').click();
 await page.waitForTimeout(350);
 check(
@@ -1666,7 +1673,7 @@ for (const tab of ['bollards', 'poles', 'signage', 'roadcraft', 'ground', 'camer
   figTabs[tab] = await page.locator('.brief-figure img').count();
 }
 check(
-  'briefs beginner: all six field tabs carry a labelled illustration',
+  'briefs beginner: all six field tabs carry a labeled illustration',
   Object.values(figTabs).every((n) => n === 1),
   JSON.stringify(figTabs),
 );
@@ -1680,7 +1687,7 @@ check(
 );
 check(
   'briefs beginner: chapter deck follows the level',
-  /Start with the signs you already recognise/i.test(await page.locator('.chapter-deck').innerText()),
+  /Start with the signs you already recognize/i.test(await page.locator('.chapter-deck').innerText()),
   await page.locator('.chapter-deck').innerText(),
 );
 await setLevel('intermediate');
@@ -1755,12 +1762,12 @@ await page.locator('.glossary-term', { hasText: 'NMPZ' }).click();
 await page.waitForTimeout(250);
 check('manual: glossary switches', (await page.locator('.glossary-panel h3').innerText()) === 'NMPZ');
 check(
-  'manual: glossary now defines field objects such as bollard, poletop, chevron, route shield and kerb',
+  'manual: glossary now defines field objects such as bollard, poletop, chevron, route shield and curb',
   (await page.locator('.glossary-term').count()) >= 26 &&
     /Bollard/i.test(await page.locator('.glossary-terms').innerText()) &&
     /Poletop/i.test(await page.locator('.glossary-terms').innerText()) &&
     /Chevron/i.test(await page.locator('.glossary-terms').innerText()) &&
-    /Kerb/i.test(await page.locator('.glossary-terms').innerText()),
+    /Curb/i.test(await page.locator('.glossary-terms').innerText()),
   `${await page.locator('.glossary-term').count()} terms`,
 );
 await page.locator('.glossary-term', { hasText: 'Bollard' }).click();

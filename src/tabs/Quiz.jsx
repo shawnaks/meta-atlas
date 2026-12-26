@@ -86,7 +86,7 @@ function buildGroups(atlas, level) {
     language: of(atlas.tabs.signage.language).map((i) =>
       decorate(i, 'language', 'Words & script', 'Language clue', '#signage'),
     ),
-    plates: of(atlas.tabs.signage.plates).map((i) => decorate(i, 'plates', 'Licence plates', 'Licence plate', '#signage')),
+    plates: of(atlas.tabs.signage.plates).map((i) => decorate(i, 'plates', 'License plates', 'License plate', '#signage')),
     roadcraft: [
       ...of(atlas.tabs.roadcraft).map((i) =>
         decorate(

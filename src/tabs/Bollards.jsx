@@ -476,7 +476,7 @@ export default function Bollards({ atlas = atlasData, level = 'intermediate', co
                     <h4>Read the reflector, not the post.</h4>
                     <p>
                       Two countries can use almost the same white body. What separates them is the reflector’s shape,
-                      colour and placement: a red band all the way around, a grey strip on the back, a diamond on top, or
+                      color and placement: a red band all the way around, a gray strip on the back, a diamond on top, or
                       a single orange dot.
                     </p>
                   </article>

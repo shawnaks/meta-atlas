@@ -21,7 +21,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Bollards',
     kind: 'dive',
     cover: 'images/geohints/covers/bollards.webp',
-    blurb: 'The little roadside posts: silhouette, colour, reflector and stripe — with a map, lookalike lab and quiz.',
+    blurb: 'The little roadside posts: silhouette, color, reflector and stripe — with a map, lookalike lab and quiz.',
     links: [
       { href: '#bollards', label: 'Open the Bollards tab' },
       { href: '#quiz', label: 'Quiz bollards' },
@@ -32,7 +32,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Camera Gens',
     kind: 'dive',
     cover: 'images/geohints/covers/cameraGens.webp',
-    blurb: 'Generation 2 blur, Gen 3 grey, Gen 4 vivid — plus smallcam, lowcam and a camera key to sort them.',
+    blurb: 'Generation 2 blur, Gen 3 gray, Gen 4 vivid — plus smallcam, lowcam and a camera key to sort them.',
     links: [
       { href: '#camera', label: 'Open Camera & Coverage' },
     ],
@@ -42,7 +42,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Companies',
     kind: 'library',
     cover: 'images/geohints/covers/companies.webp',
-    blurb: 'Recognisable beer, fuel and postal brands and logos, grouped by continent and country.',
+    blurb: 'Recognizable beer, fuel and postal brands and logos, grouped by continent and country.',
     geohintsPath: 'companies',
   },
   {
@@ -76,7 +76,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Driving Side',
     kind: 'dive',
     cover: 'images/geohints/covers/drivingSide.webp',
-    blurb: 'Left or right? The fastest country-cut in the game, with a world map coloured by driving side.',
+    blurb: 'Left or right? The fastest country-cut in the game, with a world map colored by driving side.',
     links: [
       { href: '#roadcraft', label: 'Open Roadcraft' },
       { href: '#roadcraft/left', label: 'Left-hand traffic' },
@@ -122,9 +122,9 @@ export const GEOHINTS_SECTIONS = [
     title: 'License Plates',
     kind: 'dive',
     cover: 'images/geohints/covers/licensePlates.webp',
-    blurb: 'Plate shape, colour, strips and fonts — with a picture-led licence-plate key and a visual plate wall grouped by look.',
+    blurb: 'Plate shape, color, strips and fonts — with a picture-led license-plate key and a visual plate wall grouped by look.',
     links: [
-      { href: '#signage/plates', label: 'Open Licence plates' },
+      { href: '#signage/plates', label: 'Open License plates' },
       { href: '#signage', label: 'All Signage shelves' },
     ],
   },
@@ -133,7 +133,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Lines',
     kind: 'dive',
     cover: 'images/geohints/covers/lines.webp',
-    blurb: 'Centre lines, edge lines, dashes and road paint by country.',
+    blurb: 'Center lines, edge lines, dashes and road paint by country.',
     links: [
       { href: '#roadcraft', label: 'Open Roadcraft' },
     ],
@@ -154,7 +154,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Phone Numbers',
     kind: 'library',
     cover: 'images/geohints/covers/phoneNumbers.webp',
-    blurb: 'International dialling codes printed on vans, billboards and shop signs.',
+    blurb: 'International dialing codes printed on vans, billboards and shop signs.',
     geohintsPath: 'phoneNumbers',
   },
   {
@@ -162,7 +162,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Post Boxes',
     kind: 'library',
     cover: 'images/geohints/covers/postBoxes.webp',
-    blurb: 'The shape, colour and lettering of post boxes.',
+    blurb: 'The shape, color and lettering of post boxes.',
     geohintsPath: 'postBoxes',
   },
   {
@@ -190,7 +190,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Sidewalks',
     kind: 'library',
     cover: 'images/geohints/covers/sidewalks.webp',
-    blurb: 'Paving, kerbs, tiles and curb styles.',
+    blurb: 'Paving, curbs, tiles and curb styles.',
     geohintsPath: 'sidewalks',
   },
   {
@@ -226,7 +226,7 @@ export const GEOHINTS_SECTIONS = [
     title: 'Traffic Lights',
     kind: 'library',
     cover: 'images/geohints/covers/trafficLights.webp',
-    blurb: 'Traffic light housings, mounts, backboards and colours.',
+    blurb: 'Traffic light housings, mounts, backboards and colors.',
     geohintsPath: 'trafficLights',
   },
   {

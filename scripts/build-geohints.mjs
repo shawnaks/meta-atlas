@@ -1,6 +1,6 @@
 /**
  * Parses the cached GeoHints meta pages into src/data/geohints.json, the
- * licence-plate sheet and the 17 sign-subpage photo galleries into
+ * license-plate sheet and the 17 sign-subpage photo galleries into
  * src/data/signLibrary.json, and downloads/resizes entry, plate and sign
  * images plus section covers into public/images/geohints/.
  *
@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { toUS } from './us-spelling.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = process.env.GEOHINTS_CACHE || 'C:/Users/shawn/AppData/Local/Temp/opencode/geohints';
@@ -187,8 +188,8 @@ function parseStreetSuffix() {
             languages.push(cur);
           } else if (cur) {
             const parts = [...ch.children].map((x) => n(x.textContent));
-            if (parts.length >= 2) cur.suffixes.push({ short: parts[0], full: parts[1] });
-            else if (parts.length === 1) cur.suffixes.push({ short: parts[0], full: parts[0] });
+            if (parts.length >= 2) cur.suffixes.push({ short: toUS(parts[0]), full: toUS(parts[1]) });
+            else if (parts.length === 1) cur.suffixes.push({ short: toUS(parts[0]), full: toUS(parts[0]) });
           }
         }
         return { title, languages };
@@ -508,7 +509,7 @@ const years = await parseYears();
 sections.years = { layout: 'years', byCountry: years.byCountry, byYear: years.byYear };
 console.log('years byCountry', years.byCountry.length, 'byYear', years.byYear.length);
 
-// Licence plates (GeoHints plate wall): every card can hold several labelled plate images.
+// License plates (GeoHints plate wall): every card can hold several labeled plate images.
 {
   const raw = await parseLicensePlates();
   const entries = [];

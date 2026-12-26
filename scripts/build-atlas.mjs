@@ -1,7 +1,7 @@
 /**
  * Meta Atlas data builder.
  * Parses the cached Plonk It guide pages, curates clue specimens by meta family,
- * downloads + optimises imagery, and writes src/data/atlas.json.
+ * downloads + optimizes imagery, and writes src/data/atlas.json.
  *
  * Usage: node scripts/build-atlas.mjs [--select-only]
  */
@@ -15,6 +15,7 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { classifyLevel } from './classify.mjs';
 import { signTypeFor } from './sign-types.mjs';
+import { toUSDeep } from './us-spelling.mjs';
 
 const execFileAsync = promisify(execFile);
 const CURL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -144,14 +145,14 @@ const CAMERA_STOPS = [
     id: 'gen3',
     label: 'Gen 3',
     title: 'Generation 3',
-    deck: 'Sharper than Gen 2, but flatter and greyer. This is the bread-and-butter camera for much of the world, and the car meta era.',
+    deck: 'Sharper than Gen 2, but flatter and grayer. This is the bread-and-butter camera for much of the world, and the car meta era.',
     re: /\bgen(?:eration)?[ -]?3\b/i,
   },
   {
     id: 'gen4',
     label: 'Gen 4',
     title: 'Generation 4',
-    deck: 'Vivid, saturated and crisp. The current main camera in most newer coverage, with far more visible colour and texture.',
+    deck: 'Vivid, saturated and crisp. The current main camera in most newer coverage, with far more visible color and texture.',
     re: /\bgen(?:eration)?[ -]?4\b/i,
   },
   {
@@ -186,7 +187,7 @@ const CAMERA_STOPS = [
     id: 'season',
     label: 'Season',
     title: 'Season & light',
-    deck: 'When the imagery was taken can matter as much as what camera took it: snow, autumn colour, dry-season haze and low winter sun.',
+    deck: 'When the imagery was taken can matter as much as what camera took it: snow, autumn color, dry-season haze and low winter sun.',
     re: /\bseason|winter|autumn|spring|summer|dry season|wet season|harmattan/i,
   },
 ];
@@ -205,7 +206,7 @@ const MANUAL_ASSETS = [
   { key: 'roofs', src: '/images/beginners-guide/beginners_roofs.png', alt: 'Roof clues from Indonesia, Luxembourg, Nigeria and Bulgaria' },
   { key: 'landscape', src: '/images/beginners-guide/beginners_landscape.png', alt: 'Landscape clues from Peru, Mongolia, Europe and Alaska' },
   { key: 'vegetation', src: '/images/beginners-guide/whattolook_vegetation.png', alt: 'Vegetation clues from Europe, Argentina and Brazil' },
-  { key: 'dirt', src: '/images/beginners-guide/beginners_dirt.png', alt: 'Soil colour clues from Iceland, Brazil and Mexico' },
+  { key: 'dirt', src: '/images/beginners-guide/beginners_dirt.png', alt: 'Soil color clues from Iceland, Brazil and Mexico' },
   { key: 'cameraGens', src: '/images/beginners-guide/whattolook_cameragens.png', alt: 'Camera generation comparison' },
   { key: 'carmetas', src: '/images/beginners-guide/whattolook_carmetas.png', alt: 'Street View cars and coverage vehicles' },
   { key: 'lowcam', src: '/images/beginners-guide/beginners_lowcam.png', alt: 'Example of lowcam mount in Switzerland' },
@@ -1374,7 +1375,7 @@ const atlas = {
 const outDir = path.join(PROJECT, 'src', 'data');
 fs.mkdirSync(outDir, { recursive: true });
 const outPath = path.join(outDir, 'atlas.json');
-fs.writeFileSync(outPath, JSON.stringify(atlas));
+fs.writeFileSync(outPath, JSON.stringify(toUSDeep(atlas)));
 const bytes = fs.statSync(outPath).size;
 console.log(`Wrote ${outPath} (${(bytes / 1024 / 1024).toFixed(2)} MB)`);
 

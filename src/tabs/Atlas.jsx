@@ -52,7 +52,7 @@ const SHEET_FAMILIES = [
   { id: 'poles', label: 'Poles', pick: (T) => T.poles },
   { id: 'signs', label: 'Road signs', pick: (T) => T.signage.signs },
   { id: 'language', label: 'Words & script', pick: (T) => T.signage.language },
-  { id: 'plates', label: 'Licence plates', pick: (T) => T.signage.plates },
+  { id: 'plates', label: 'License plates', pick: (T) => T.signage.plates },
   { id: 'roadcraft', label: 'Roadcraft & furniture', pick: (T) => [...T.roadcraft, ...(T.furniture || [])] },
   { id: 'ground', label: 'Ground', pick: (T) => T.ground },
   { id: 'camera', label: 'Camera', pick: (T) => T.camera },
@@ -272,7 +272,7 @@ export default function Atlas({
         <div className="shell">
           <div className="atlas-stage" ref={stageRef}>
             <div className="atlas-mapcol">
-              <div className="atlas-legendbar" aria-label="Continent colours">
+              <div className="atlas-legendbar" aria-label="Continent colors">
                 {CONTINENTS.filter((c) => continentCounts[c] > 0).map((c) => (
                   <button
                     key={c}

@@ -158,7 +158,7 @@ export const QUIZ_CATEGORIES = [
   { id: 'poles', label: 'Poles' },
   { id: 'signs', label: 'Road signs' },
   { id: 'language', label: 'Words & script' },
-  { id: 'plates', label: 'Licence plates' },
+  { id: 'plates', label: 'License plates' },
   { id: 'roadcraft', label: 'Roadcraft' },
   { id: 'ground', label: 'Ground' },
   { id: 'camera', label: 'Camera' },

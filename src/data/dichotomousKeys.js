@@ -1,7 +1,7 @@
 /**
- * Interactive key trees for the Bollards, Signage (licence plates) and
+ * Interactive key trees for the Bollards, Signage (license plates) and
  * Camera tabs. Each key is a small decision tree: question nodes with
- * labelled branches ending in result leaves with tells, pictures and an
+ * labeled branches ending in result leaves with tells, pictures and an
  * optional cross-link. The tree is drawn whole and explored like a diagram.
  */
 export const DICHOTOMOUS_KEYS = {
@@ -10,7 +10,7 @@ export const DICHOTOMOUS_KEYS = {
     kicker: 'Dichotomous key',
     title: 'Which camera took the photo?',
     intro:
-      'Start at the top with image quality and mount height, then colour and blur shape. Follow the branches down to the camera generation or special coverage type.',
+      'Start at the top with image quality and mount height, then color and blur shape. Follow the branches down to the camera generation or special coverage type.',
     start: 'root',
     nodes: {
       root: {
@@ -47,7 +47,7 @@ export const DICHOTOMOUS_KEYS = {
         result: {
           title: 'Generation 2',
           code: 'Gen 2',
-          summary: 'Low-detail, soft imagery with a large circular car blur and a halo of colour distortion in the sky.',
+          summary: 'Low-detail, soft imagery with a large circular car blur and a halo of color distortion in the sky.',
           points: [
             'Macau and the Isle of Man are Gen 2 only.',
             'Mexico and Canada also have Gen 2 pockets; Alaska and Hawaii have more than the rest of the US.',
@@ -60,7 +60,7 @@ export const DICHOTOMOUS_KEYS = {
         question: 'Sharp image, but the camera sits noticeably low — hedges, crops and guardrails loom high in frame and the blur looks round?',
         options: [
           { key: 'a', label: 'Yes — sharp, but mounted low', next: 'lowcam' },
-          { key: 'b', label: 'No — normal camera height', next: 'colour' },
+          { key: 'b', label: 'No — normal camera height', next: 'color' },
         ],
       },
       lowcam: {
@@ -76,11 +76,11 @@ export const DICHOTOMOUS_KEYS = {
           link: { href: '#camera/lowcam', label: 'See Lowcam specimens' },
         },
       },
-      colour: {
-        question: 'Are the colours vivid, saturated and crisp — a modern, phone-like image?',
-        hint: 'Gen 3 looks flatter and greyer than Gen 4 even when it is sharp.',
+      color: {
+        question: 'Are the colors vivid, saturated and crisp — a modern, phone-like image?',
+        hint: 'Gen 3 looks flatter and grayer than Gen 4 even when it is sharp.',
         options: [
-          { key: 'a', label: 'No — flatter and greyer', next: 'gen3' },
+          { key: 'a', label: 'No — flatter and grayer', next: 'gen3' },
           { key: 'b', label: 'Yes — vivid and crisp', next: 'gen4q' },
         ],
       },
@@ -88,9 +88,9 @@ export const DICHOTOMOUS_KEYS = {
         result: {
           title: 'Generation 3',
           code: 'Gen 3',
-          summary: 'Sharper than Gen 2 but flatter and greyer than Gen 4 — the bread-and-butter camera for much of the world.',
+          summary: 'Sharper than Gen 2 but flatter and grayer than Gen 4 — the bread-and-butter camera for much of the world.',
           points: [
-            'Check the car antenna: a grey tape flag on top is common in Czechia and Slovakia.',
+            'Check the car antenna: a gray tape flag on top is common in Czechia and Slovakia.',
             'Rifts in the sky are a Gen 3 glitch in Albania and Montenegro.',
             'Autumn foliage and seasonal Gen 3 coverage turn up in Finland, Serbia and elsewhere.',
           ],
@@ -138,12 +138,12 @@ export const DICHOTOMOUS_KEYS = {
     kicker: 'Dichotomous key',
     title: 'Which bollard is it?',
     intro:
-      'Sort by body colour, top shape, then reflector colour and pattern. Every outcome names the lookalike to compare against in the lab below.',
+      'Sort by body color, top shape, then reflector color and pattern. Every outcome names the lookalike to compare against in the lab below.',
     start: 'root',
     nodes: {
       root: {
         question: 'Is most of the post white?',
-        hint: 'Judge the main body colour; ignore a black cap or narrow stripes.',
+        hint: 'Judge the main body color; ignore a black cap or narrow stripes.',
         options: [
           { key: 'a', label: 'Yes — mostly white', next: 'pointed' },
           { key: 'b', label: 'No — yellow, black/striped, green or stone', next: 'notwhite' },
@@ -162,7 +162,7 @@ export const DICHOTOMOUS_KEYS = {
           code: 'FR / UK',
           summary: 'A round white post with a pointed top and a reflector band wrapping all the way around.',
           points: [
-            'France — pointed top; the band can be red or grey, and rare versions have a fully red top.',
+            'France — pointed top; the band can be red or gray, and rare versions have a fully red top.',
             'Scotland (UK) — the same idea, but a rounded, blunt cap on a bulkier red-and-white body.',
             'See pair 01 in the lookalike lab below.',
           ],
@@ -184,7 +184,7 @@ export const DICHOTOMOUS_KEYS = {
           points: [
             'New Zealand — the red strip wraps the whole top and is visible from both sides, with no plain back.',
             'Poland — also wraps all the way around, but carries a red reflector on the front and a white one on the back.',
-            'Australia is close but not a full wrap: short red front reflector, plain grey back.',
+            'Australia is close but not a full wrap: short red front reflector, plain gray back.',
           ],
           link: { href: '#atlas/new-zealand', label: 'New Zealand in the Atlas' },
         },
@@ -200,12 +200,12 @@ export const DICHOTOMOUS_KEYS = {
         result: {
           title: 'Black-top wedge (Central Europe)',
           code: 'Central Europe',
-          summary: 'White body with a black top is the classic Central European wedge — reflector colours split the countries.',
+          summary: 'White body with a black top is the classic Central European wedge — reflector colors split the countries.',
           points: [
             'Italy — triangular outline with a black top; red front reflector, white rear.',
-            'Austria — white post, black top; dark red or dark grey reflector.',
-            'Slovenia / Croatia — white with a black top; bright red front reflector, white or grey back.',
-            'Hungary, Greece, Lithuania — wedge shapes with red, orange or white reflectors; check colour and count.',
+            'Austria — white post, black top; dark red or dark gray reflector.',
+            'Slovenia / Croatia — white with a black top; bright red front reflector, white or gray back.',
+            'Hungary, Greece, Lithuania — wedge shapes with red, orange or white reflectors; check color and count.',
           ],
         },
       },
@@ -213,13 +213,13 @@ export const DICHOTOMOUS_KEYS = {
         question: 'Is there a yellow or orange reflector (or band) on the post?',
         options: [
           { key: 'a', label: 'Yes — yellow or orange', next: 'stripe' },
-          { key: 'b', label: 'No — red, white or grey only', next: 'classic' },
+          { key: 'b', label: 'No — red, white or gray only', next: 'classic' },
         ],
       },
       stripe: {
         question: 'Is there a dark band (an orange stripe) wrapping the post above the reflector?',
         options: [
-          { key: 'a', label: 'Yes — a coloured stripe above the reflector', next: 'denmark' },
+          { key: 'a', label: 'Yes — a colored stripe above the reflector', next: 'denmark' },
           { key: 'b', label: 'No — just the reflector', next: 'dots' },
         ],
       },
@@ -299,7 +299,7 @@ export const DICHOTOMOUS_KEYS = {
         question: 'Is the post striped or banded black-and-white?',
         options: [
           { key: 'a', label: 'Yes — black-and-white stripes or bands', next: 'striped' },
-          { key: 'b', label: 'No — a solid colour or stone', next: 'solid' },
+          { key: 'b', label: 'No — a solid color or stone', next: 'solid' },
         ],
       },
       striped: {
@@ -312,7 +312,7 @@ export const DICHOTOMOUS_KEYS = {
             'Indonesia — black-and-white square or circular posts, plus yellow-and-black ones.',
             'South Korea — black-and-white wedge with a round yellow reflector.',
             'Laos — square concrete post with one or more black bands.',
-            'Germany — black-and-white posts with white or light-grey reflectors (orange possible).',
+            'Germany — black-and-white posts with white or light-gray reflectors (orange possible).',
           ],
         },
       },

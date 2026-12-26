@@ -340,7 +340,7 @@ function GeoIndex({ atlas, level, country = '', onCountryChange }) {
           <p className="tab-credit">
             GeoHints sheet entries, text and imagery are scraped from{' '}
             <a href="https://geohints.com/" target="_blank" rel="noreferrer">geohints.com</a> and belong to its
-            contributors. Meta Atlas dives summarise our own tabs, which are built from the Plonk It guide library. Both
+            contributors. Meta Atlas dives summarize our own tabs, which are built from the Plonk It guide library. Both
             are study aids — check the source guides for the full, current version.
           </p>
         </div>

@@ -18,7 +18,7 @@ const TYPES = [
     id: 'signs',
     label: 'Road signs',
     short: 'Signs',
-    copy: 'Stops, chevrons, crossings, street signs, road numbering, traffic lights, bus stops and sign backs: the shape-and-colour system of a country. Open a sign type for its photo-pin map, Plonk It clues and the full GeoHints photo wall for that type.',
+    copy: 'Stops, chevrons, crossings, street signs, road numbering, traffic lights, bus stops and sign backs: the shape-and-color system of a country. Open a sign type for its photo-pin map, Plonk It clues and the full GeoHints photo wall for that type.',
     drawerLabel: 'Sign clue',
   },
   {
@@ -30,9 +30,9 @@ const TYPES = [
   },
   {
     id: 'plates',
-    label: 'Licence plates',
+    label: 'License plates',
     short: 'Plates',
-    copy: 'Colour, shape, strips and the fonts that somehow survive the blur.',
+    copy: 'Color, shape, strips and the fonts that somehow survive the blur.',
     drawerLabel: 'Plate clue',
   },
 ];

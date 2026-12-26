@@ -302,7 +302,7 @@ export default function DichotomousKey({ def, accent = 'var(--lime)' }) {
       </div>
 
       <footer className="dkey-foot mono">
-        A reading aid, not a guarantee — confirm against the specimens in the catalogue.
+        A reading aid, not a guarantee — confirm against the specimens in the catalog.
       </footer>
     </section>
   );

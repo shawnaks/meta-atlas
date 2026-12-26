@@ -45,7 +45,7 @@ const PLATES = [
     src: 'images-australia-australian-bollard-7ff3fbd3.webp',
     regions: [
       { box: [0.13, 0.33, 0.21, 0.34], label: 'FRONT · RED STOPS SHORT' },
-      { box: [0.63, 0.33, 0.21, 0.34], label: 'BACK · PLAIN GREY' },
+      { box: [0.63, 0.33, 0.21, 0.34], label: 'BACK · PLAIN GRAY' },
     ],
   },
   {

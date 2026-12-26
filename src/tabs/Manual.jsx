@@ -18,7 +18,7 @@ const LEVEL_NOTES = {
   },
   intermediate: {
     title: 'Intermediate: turn each question into a country.',
-    body: 'You already read the round. Now attach national tells to each question: bollard silhouettes, poletops, stop signs, plate colours and camera generations. Every field tab is filtered to core country-level metas for you.',
+    body: 'You already read the round. Now attach national tells to each question: bollard silhouettes, poletops, stop signs, plate colors and camera generations. Every field tab is filtered to core country-level metas for you.',
     links: [
       { href: '#bollards', label: 'Open core bollards' },
       { href: '#camera', label: 'Open camera metas' },
@@ -43,7 +43,7 @@ const QUESTIONS = [
     id: 'sun',
     title: 'Where is the sun?',
     img: 'sun',
-    body: 'If the sun sits clearly towards the south, you are likely in the Northern Hemisphere; if it is towards the north, likely the Southern Hemisphere. Near the tropics the sun can pass overhead or appear on the other side during summer, so use sun direction as a quick first cut rather than a hard rule.',
+    body: 'If the sun sits clearly toward the south, you are likely in the Northern Hemisphere; if it is toward the north, likely the Southern Hemisphere. Near the tropics the sun can pass overhead or appear on the other side during summer, so use sun direction as a quick first cut rather than a hard rule.',
     link: { href: '#ground', label: 'More ground clues' },
   },
   {
@@ -57,7 +57,7 @@ const QUESTIONS = [
     id: 'posts',
     title: 'What do the roadside posts say?',
     img: 'bollard',
-    body: 'Bollards, utility poles, guardrails, signposts and paint are among the most consistent clues in the game because they sit right next to the road. Start with silhouette and material, then look closer: reflector shape and colour, pole tops, stripe patterns, stickers and how a dash is spaced. Big countries change styles by state or region, so learn the national look before the exceptions.',
+    body: 'Bollards, utility poles, guardrails, signposts and paint are among the most consistent clues in the game because they sit right next to the road. Start with silhouette and material, then look closer: reflector shape and color, pole tops, stripe patterns, stickers and how a dash is spaced. Big countries change styles by state or region, so learn the national look before the exceptions.',
     extraImg: 'poles',
     link: { href: '#bollards', label: 'Start with bollards' },
   },
@@ -65,14 +65,14 @@ const QUESTIONS = [
     id: 'words',
     title: 'What is written, and how?',
     img: 'signs',
-    body: 'Language is one of the most common urban clues. Look for scripts and special letters, but also the word for “street”, bilingual signs, internet domains, flags on buildings and licence plates. Spelling can split countries that share a language, like American vs Canadian English, and plates often survive the blur as a colour or shape.',
+    body: 'Language is one of the most common urban clues. Look for scripts and special letters, but also the word for “street”, bilingual signs, internet domains, flags on buildings and license plates. Spelling can split countries that share a language, like American vs Canadian English, and plates often survive the blur as a color or shape.',
     link: { href: '#signage', label: 'Open Signage' },
   },
   {
     id: 'land',
     title: 'What does the land look like?',
     img: 'landscape',
-    body: 'Landscape, vegetation, soil, crops and architecture are strongest in rural rounds, or when the road furniture looks borrowed. Read roof shapes, wall materials, tree species, field patterns, soil colour and the skyline. One unusual house can mislead; the same style repeating across several buildings is a real clue.',
+    body: 'Landscape, vegetation, soil, crops and architecture are strongest in rural rounds, or when the road furniture looks borrowed. Read roof shapes, wall materials, tree species, field patterns, soil color and the skyline. One unusual house can mislead; the same style repeating across several buildings is a real clue.',
     extraImg: 'roofs',
     link: { href: '#ground', label: 'Open Ground Truth' },
   },
@@ -80,7 +80,7 @@ const QUESTIONS = [
     id: 'camera',
     title: 'Which camera took the photo?',
     img: 'cameraGens',
-    body: 'Before the scenery speaks, the imagery can narrow the map: camera generation, blur shape, colour and saturation, a visible antenna or roof rack, a low mount or a trekker. Treat camera clues as situational. Check the country guide when a blur looks unusually round, the colours look too grey, or a car part appears where it should not.',
+    body: 'Before the scenery speaks, the imagery can narrow the map: camera generation, blur shape, color and saturation, a visible antenna or roof rack, a low mount or a trekker. Treat camera clues as situational. Check the country guide when a blur looks unusually round, the colors look too gray, or a car part appears where it should not.',
     link: { href: '#camera', label: 'Open Camera & Coverage' },
   },
 ];
@@ -141,11 +141,11 @@ const GLOSSARY = [
   // Field objects first: the things you actually look at before the slang.
   {
     term: 'Bollard',
-    def: 'The short post at the edge of the road that marks the verge; also called a delineator or reflector post. Shape, colour and reflector decide the country.',
+    def: 'The short post at the edge of the road that marks the verge; also called a delineator or reflector post. Shape, color and reflector decide the country.',
   },
   {
     term: 'Reflector',
-    def: 'The small coloured plastic or glass piece on a bollard, guardrail or post that bounces light back at night. Colour and position are country-specific.',
+    def: 'The small colored plastic or glass piece on a bollard, guardrail or post that bounces light back at night. Color and position are country-specific.',
   },
   {
     term: 'Poletop',
@@ -153,7 +153,7 @@ const GLOSSARY = [
   },
   {
     term: 'Chevron',
-    def: 'The arrow panel on a sharp bend. Background colour, arrow colour and shape change by country.',
+    def: 'The arrow panel on a sharp bend. Background color, arrow color and shape change by country.',
   },
   {
     term: 'Route shield',
@@ -161,15 +161,15 @@ const GLOSSARY = [
   },
   {
     term: 'Guardrail',
-    def: 'The metal safety barrier along the road edge. Profile, end shape and reflector colour separate countries.',
+    def: 'The metal safety barrier along the road edge. Profile, end shape and reflector color separate countries.',
   },
   {
     term: 'Sign back',
-    def: 'The rear of a road sign. Its colour, stripes and stickers are often regional or city-specific.',
+    def: 'The rear of a road sign. Its color, stripes and stickers are often regional or city-specific.',
   },
   {
-    term: 'Kerb',
-    def: 'The raised or painted edge between road and pavement; striped or painted kerbs often mark a region or city.',
+    term: 'Curb',
+    def: 'The raised or painted edge between road and pavement; striped or painted curbs often mark a region or city.',
   },
   {
     term: 'Meta',
@@ -276,7 +276,7 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
         deck={
           <>
             The Plonk It beginner’s guide in plain words: your first 60 seconds on any spawn, the six-question round
-            routine, the controls worth knowing cold, how to practise, and the words the community uses.
+            routine, the controls worth knowing cold, how to practice, and the words the community uses.
           </>
         }
         stats={[
@@ -361,7 +361,7 @@ export default function Manual({ atlas = atlasData, level = 'intermediate' }) {
               <div className="manual-lead">
                 <h2>Read the round before you read the country.</h2>
                 <p>
-                  Experienced players do not recognise every country from one magic clue. They run through the same
+                  Experienced players do not recognize every country from one magic clue. They run through the same
                   short list of questions, in roughly the same order, and stop as soon as the map narrows. If you only
                   remember one thing from this manual, make it the six questions below.
                 </p>

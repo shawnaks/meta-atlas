@@ -11,29 +11,29 @@ export const LEVEL_BRIEFS = {
     beginner: {
       deck: 'A bollard is the short post at the edge of the road. Learn what one looks like first, then use its shape and reflector to name the country.',
       title: 'Start with the post at the roadside.',
-      body: 'A bollard (also called a delineator or reflector post) is the short marker standing on the verge, mostly in Europe and the Commonwealth. You do not need every design at once: notice the outline first, then the colour, then where the reflector sits.',
+      body: 'A bollard (also called a delineator or reflector post) is the short marker standing on the verge, mostly in Europe and the Commonwealth. You do not need every design at once: notice the outline first, then the color, then where the reflector sits.',
       steps: [
         { label: 'Find it', text: 'Look at the edge of the road. A short post on the verge is a bollard; a tall pole carrying wires is a utility pole (see Poles).' },
         { label: 'Shape first', text: 'Is the top round, flat, pointed or paddle-shaped? The silhouette alone already narrows the region.' },
-        { label: 'Reflector second', text: 'Note the reflector colour and where it sits: front, side, wrap-around band, or none. Red, white, amber and none all point to different countries.' },
+        { label: 'Reflector second', text: 'Note the reflector color and where it sits: front, side, wrap-around band, or none. Red, white, amber and none all point to different countries.' },
       ],
       terms: [
         { term: 'Bollard', plain: 'The short post at the edge of the road that marks the verge.' },
-        { term: 'Reflector', plain: 'The small coloured plastic or glass piece that shines back at headlights.' },
+        { term: 'Reflector', plain: 'The small colored plastic or glass piece that shines back at headlights.' },
         { term: 'Verge', plain: 'The strip of grass or gravel between the road and the fence.' },
         { term: 'Delineator', plain: 'Another word for a bollard, used especially in the US and Australia.' },
       ],
-      tip: 'The back of the post is a clue too: most are plain grey or black from behind, and some countries paint bands there.',
+      tip: 'The back of the post is a clue too: most are plain gray or black from behind, and some countries paint bands there.',
       figure: 'bollard',
     },
     intermediate: {
-      deck: 'Country-level bollards: silhouettes, reflectors and band patterns. Sort by outline, then confirm with reflector side and colour.',
+      deck: 'Country-level bollards: silhouettes, reflectors and band patterns. Sort by outline, then confirm with reflector side and color.',
       title: 'Sort by outline, confirm by reflector.',
-      body: 'At country level each bollard family has a signature: silhouette, body colour, and a reflector layout that stays the same across the country. Learn the dozen designs you meet most before chasing exceptions.',
+      body: 'At country level each bollard family has a signature: silhouette, body color, and a reflector layout that stays the same across the country. Learn the dozen designs you meet most before chasing exceptions.',
       steps: [
         { label: 'Outline', text: 'Round top, flat top, wedge or paddle: match the post to a country family.' },
-        { label: 'Reflector layout', text: 'Front reflector, side strip, wrap-around band or none. Colour and position settle lookalikes such as France and Poland.' },
-        { label: 'Check the back', text: 'A plain grey back, a black stripe or stickers on the rear confirms the family.' },
+        { label: 'Reflector layout', text: 'Front reflector, side strip, wrap-around band or none. Color and position settle lookalikes such as France and Poland.' },
+        { label: 'Check the back', text: 'A plain gray back, a black stripe or stickers on the rear confirms the family.' },
       ],
       terms: [
         { term: 'Band', plain: 'A painted or reflective stripe around the post.' },
@@ -44,9 +44,9 @@ export const LEVEL_BRIEFS = {
       tip: 'The nuance lab further down has four lookalike pairs. Open one whenever two countries keep sharing the same silhouette.',
     },
     advanced: {
-      deck: 'Deep bollard cuts: state, prefecture and city variants, rare reflectors and posts that almost look like a neighbouring country.',
+      deck: 'Deep bollard cuts: state, prefecture and city variants, rare reflectors and posts that almost look like a neighboring country.',
       title: 'Read the exceptions.',
-      body: 'Advanced bollards are regional: a state, prefecture or city swaps the reflector, the top or the band. Treat the national design as the baseline and ask what changed — top shape, reflector colour, band position or mount.',
+      body: 'Advanced bollards are regional: a state, prefecture or city swaps the reflector, the top or the band. Treat the national design as the baseline and ask what changed — top shape, reflector color, band position or mount.',
       steps: [
         { label: 'Baseline first', text: 'Name the country design before you look for the regional twist; most rounds still use the national post.' },
         { label: 'Spot the delta', text: 'One altered detail — an orange reflector, a pointed cap, a black band — is usually the whole regional clue.' },
@@ -81,7 +81,7 @@ export const LEVEL_BRIEFS = {
       figure: 'poles',
     },
     intermediate: {
-      deck: 'Country-level poletops, materials and pole hardware. Filter the wall by trait, then compare neighbours side by side.',
+      deck: 'Country-level poletops, materials and pole hardware. Filter the wall by trait, then compare neighbors side by side.',
       title: 'Material plus poletop equals country.',
       body: 'At country level, pole material and the top assembly are usually enough: concrete with a particular insulator pattern, wood with a certain crossarm, or a distinctive lamp arm. Stickers and numbers add regional detail later.',
       steps: [
@@ -90,7 +90,7 @@ export const LEVEL_BRIEFS = {
         { label: 'Use the compare tray', text: 'Open two or three poles together to see which detail actually differs.' },
       ],
       terms: [
-        { term: 'Transformer', plain: 'The grey can mounted on a pole; its shape and colour can be region-specific.' },
+        { term: 'Transformer', plain: 'The gray can mounted on a pole; its shape and color can be region-specific.' },
         { term: 'Climbing steps', plain: 'Metal rungs or holes up the pole for line workers.' },
         { term: 'Lamp arm', plain: 'A street-lamp bracket mounted on a utility pole.' },
       ],
@@ -99,11 +99,11 @@ export const LEVEL_BRIEFS = {
     advanced: {
       deck: 'Regional poletops, local lamp arms, stickers and street-light designs that pin down states, prefectures and cities.',
       title: 'Go regional on the pole.',
-      body: 'Deep pole cuts are about local hardware: a transformer colour, a lamp shape, a bracket or a sticker. These often appear in only one state, prefecture or city, so scan the whole pole from the ground up.',
+      body: 'Deep pole cuts are about local hardware: a transformer color, a lamp shape, a bracket or a sticker. These often appear in only one state, prefecture or city, so scan the whole pole from the ground up.',
       steps: [
         { label: 'Sweep the pole', text: 'Base, mid-section, lamp arm and top: a regional variant can sit anywhere on it.' },
         { label: 'Keep the fittings', text: 'Transformers, lamp heads, brackets and steps carry the region; the wires do not.' },
-        { label: 'Confirm with furniture', text: 'Poles pair with local street lamps and kerbs, which live in Roadcraft.' },
+        { label: 'Confirm with furniture', text: 'Poles pair with local street lamps and curbs, which live in Roadcraft.' },
       ],
       terms: [
         { term: 'Deep cut', plain: 'A regional, state or city variant shown at Advanced.' },
@@ -116,12 +116,12 @@ export const LEVEL_BRIEFS = {
 
   signage: {
     beginner: {
-      deck: 'Start with the signs you already recognise: stop signs, give-way signs and the words on signs. Open a sign type, look at real photos and learn the handful that appear in every game.',
+      deck: 'Start with the signs you already recognize: stop signs, give-way signs and the words on signs. Open a sign type, look at real photos and learn the handful that appear in every game.',
       title: 'Start with the signs you already know.',
-      body: 'There are 13 sign types on this page. As a beginner, two shapes matter most: stop signs (the red octagon) and yield or give-way signs (the inverted triangle) — plus the starter word and licence-plate clues that come up in the starter cut. Every other sign type opens at Intermediate.',
+      body: 'There are 13 sign types on this page. As a beginner, two shapes matter most: stop signs (the red octagon) and yield or give-way signs (the inverted triangle) — plus the starter word and license-plate clues that come up in the starter cut. Every other sign type opens at Intermediate.',
       steps: [
         { label: 'Read the stop sign', text: 'The word is the giveaway: STOP in many countries, ALTO in Mexico and Central America, PARE in South America and the Caribbean, ARRÊT in Québec, DUR in Turkey, BERHENTI in Malaysia.' },
-        { label: 'Then give way', text: 'YIELD in the US and Ireland, GIVE WAY in the UK, and text-colour differences between neighbours such as Australia and New Zealand.' },
+        { label: 'Then give way', text: 'YIELD in the US and Ireland, GIVE WAY in the UK, and text-color differences between neighbors such as Australia and New Zealand.' },
         { label: 'Use the photo wall', text: 'Every sign-type page ends with every photo GeoHints has for that type — flick through it to see the same sign across countries.' },
       ],
       terms: [
@@ -129,18 +129,18 @@ export const LEVEL_BRIEFS = {
         { term: 'Yield / give way', plain: 'The inverted triangle telling traffic to give way.' },
         { term: 'Chevron', plain: 'The arrow panel placed on a sharp bend.' },
         { term: 'Road numbering', plain: 'The letters and numbers on route signs that name a road.' },
-        { term: 'Licence plate', plain: 'The plate on the front or back of a car; colour and shape are a clue too.' },
+        { term: 'License plate', plain: 'The plate on the front or back of a car; color and shape are a clue too.' },
       ],
       tip: 'At Beginner the signage shelf is stop and yield signs plus starter word and plate clues. Switch Player level in the header when you want every sign type.',
       figure: 'signs',
     },
     intermediate: {
-      deck: 'Sign types, road numbering, traffic lights, street signs and plates: compare colours, borders and lettering country by country.',
+      deck: 'Sign types, road numbering, traffic lights, street signs and plates: compare colors, borders and lettering country by country.',
       title: 'Compare the shape, then the detail.',
-      body: 'At Intermediate the whole signage shelf is open: 13 sign types, road numbering, traffic lights, bus stops, plates and the words on signs. Pick a type that keeps appearing in your rounds and learn the differences between neighbouring countries first.',
+      body: 'At Intermediate the whole signage shelf is open: 13 sign types, road numbering, traffic lights, bus stops, plates and the words on signs. Pick a type that keeps appearing in your rounds and learn the differences between neighboring countries first.',
       steps: [
-        { label: 'Shape and colour', text: 'Warning triangles with white or yellow fill, blue or green direction signs, town-entry signs: colour is the first cut.' },
-        { label: 'Borders and fonts', text: 'Border colour and thickness, font and text colour split countries that share the same sign.' },
+        { label: 'Shape and color', text: 'Warning triangles with white or yellow fill, blue or green direction signs, town-entry signs: color is the first cut.' },
+        { label: 'Borders and fonts', text: 'Border color and thickness, font and text color split countries that share the same sign.' },
         { label: 'Numbers and plates', text: 'Road numbering and plates both work as country and region codes once you know the pattern.' },
       ],
       terms: [
@@ -156,7 +156,7 @@ export const LEVEL_BRIEFS = {
       body: 'At Advanced, signage becomes region-guessing: road-number prefixes that exist in one state or province, city-specific street signs, sign backs and bilingual notices. Use the map on each subpage to find countries with deep cuts, then compare shields and backs.',
       steps: [
         { label: 'Decode the numbers', text: 'First digits, letter prefixes and shield shapes often narrow a country to a state or province.' },
-        { label: 'Read the back', text: 'Sign backs, mounts, stickers and reflectors are regional and rarely copied by neighbours.' },
+        { label: 'Read the back', text: 'Sign backs, mounts, stickers and reflectors are regional and rarely copied by neighbors.' },
         { label: 'Watch the script', text: 'Regional bilingual signs — Welsh, Sorbian, Basque, Sámi, Tatar and more — point at a specific area.' },
       ],
       terms: [
@@ -170,44 +170,44 @@ export const LEVEL_BRIEFS = {
 
   roadcraft: {
     beginner: {
-      deck: 'What the road itself tells you: which side cars drive on and what colour the centre line is. No reading required.',
+      deck: 'What the road itself tells you: which side cars drive on and what color the center line is. No reading required.',
       title: 'Read the road before the signs.',
-      body: 'Roadcraft means the road surface itself. Two checks take seconds: which side the traffic drives on, and whether the centre line is yellow or white. Guardrails and street furniture join at Intermediate.',
+      body: 'Roadcraft means the road surface itself. Two checks take seconds: which side the traffic drives on, and whether the center line is yellow or white. Guardrails and street furniture join at Intermediate.',
       steps: [
         { label: 'Driving side', text: 'Left-hand traffic is a short list: Britain and Ireland, Japan, Australia, New Zealand, India, much of southern and eastern Africa. Most of the world drives on the right.' },
-        { label: 'Line colour', text: 'Yellow centre lines: the Americas, Japan, South Korea, Norway and others. White centre lines: most of Europe, Oceania and much of Africa and Asia.' },
-        { label: 'Double or single', text: 'Two lines, one line, dashed or solid — the pattern narrows countries further once you know the colour.' },
+        { label: 'Line color', text: 'Yellow center lines: the Americas, Japan, South Korea, Norway and others. White center lines: most of Europe, Oceania and much of Africa and Asia.' },
+        { label: 'Double or single', text: 'Two lines, one line, dashed or solid — the pattern narrows countries further once you know the color.' },
       ],
       terms: [
         { term: 'Driving side', plain: 'Whether traffic runs on the left or the right of the road.' },
-        { term: 'Centre line', plain: 'The line dividing opposite directions of traffic.' },
+        { term: 'Center line', plain: 'The line dividing opposite directions of traffic.' },
         { term: 'Edge line', plain: 'The line marking the outer edge of the road.' },
-        { term: 'Dash pattern', plain: 'The length and spacing of the broken centre or edge lines.' },
+        { term: 'Dash pattern', plain: 'The length and spacing of the broken center or edge lines.' },
       ],
       tip: 'If you cannot see a moving car, look at parked cars or sign backs to work out which way traffic flows.',
       figure: 'roadlines',
     },
     intermediate: {
-      deck: 'Country-level road paint, driving side, guardrail types and street furniture: lamps, hydrants, kerbs and walls.',
+      deck: 'Country-level road paint, driving side, guardrail types and street furniture: lamps, hydrants, curbs and walls.',
       title: 'Paint, barriers and furniture by country.',
       body: 'At Intermediate the whole Roadcraft tab fills out: driving side, dash and edge-line styles, guardrail families and street furniture. Start with the most reliable — paint and guardrails are set by national standards.',
       steps: [
-        { label: 'Centre and edge lines', text: 'Single or double, solid or dashed, and the edge colour (white, yellow or none) separate countries fast; dash length narrows regions.' },
-        { label: 'Guardrail family', text: 'Rounded or square, the shape of the end cap, and reflector colour.' },
-        { label: 'Street furniture', text: 'Lamps, hydrants, kerbs, water tanks and fences are city and regional clues — useful at Advanced too.' },
+        { label: 'Center and edge lines', text: 'Single or double, solid or dashed, and the edge color (white, yellow or none) separate countries fast; dash length narrows regions.' },
+        { label: 'Guardrail family', text: 'Rounded or square, the shape of the end cap, and reflector color.' },
+        { label: 'Street furniture', text: 'Lamps, hydrants, curbs, water tanks and fences are city and regional clues — useful at Advanced too.' },
       ],
       terms: [
         { term: 'Edge line', plain: 'The line marking the outer edge of the road.' },
-        { term: 'Dash pattern', plain: 'The length and spacing of the broken centre or edge lines.' },
+        { term: 'Dash pattern', plain: 'The length and spacing of the broken center or edge lines.' },
         { term: 'A-type / B-type', plain: 'Rounded or square-profile guardrail shapes.' },
-        { term: 'Kerb', plain: 'The raised or painted edge between road and pavement.' },
+        { term: 'Curb', plain: 'The raised or painted edge between road and pavement.' },
       ],
       tip: 'Use the subnav to switch between driving side and road lines, guardrails, and street furniture.',
     },
     advanced: {
-      deck: 'State and regional road paint, local guardrail quirks, painted kerbs and city lamp designs.',
+      deck: 'State and regional road paint, local guardrail quirks, painted curbs and city lamp designs.',
       title: 'Regional paint and local furniture.',
-      body: 'Deep Roadcraft cuts are region-guessing clues: a state-specific rumble strip, a regional dash pattern, a city’s street lamps or a province’s kerb paint. Cars and lamp posts travel, so confirm a regional clue with paint or a barrier.',
+      body: 'Deep Roadcraft cuts are region-guessing clues: a state-specific rumble strip, a regional dash pattern, a city’s street lamps or a province’s curb paint. Cars and lamp posts travel, so confirm a regional clue with paint or a barrier.',
       steps: [
         { label: 'Trust paint first', text: 'Road markings are maintained locally and change at borders: check dash spacing and edge lines.' },
         { label: 'Then guardrails', text: 'Deep guardrail clues often hinge on the end piece, bolt patterns or reflector placement.' },
@@ -215,8 +215,8 @@ export const LEVEL_BRIEFS = {
       ],
       terms: [
         { term: 'Deep cut', plain: 'A regional road or street-furniture clue shown at Advanced.' },
-        { term: 'Rumble strip', plain: 'The grooved strip cut into the road edge or centre line.' },
-        { term: 'Hectometre marker', plain: 'A small roadside marker with distance numbers, often regional in design.' },
+        { term: 'Rumble strip', plain: 'The grooved strip cut into the road edge or center line.' },
+        { term: 'Hectometer marker', plain: 'A small roadside marker with distance numbers, often regional in design.' },
       ],
       tip: 'A regional lamp-post design is easy to over-trust — confirm it with paint or a guardrail before committing.',
     },
@@ -228,7 +228,7 @@ export const LEVEL_BRIEFS = {
       title: 'What the land and rooftops say.',
       body: 'Ground clues are the scenery and buildings around the road. As a beginner, stick to big signals: is it tropical, desert or cold? Are the roofs flat or pointed? A palm, snow or red soil already narrows a continent.',
       steps: [
-        { label: 'Landscape', text: 'Flat, hilly, mountain or coast; dry or lush. The horizon and the colour of the soil matter.' },
+        { label: 'Landscape', text: 'Flat, hilly, mountain or coast; dry or lush. The horizon and the color of the soil matter.' },
         { label: 'Vegetation', text: 'Palms, eucalyptus, pines, cacti or banana plants: each points to a region.' },
         { label: 'Architecture', text: 'Roof shape and material, balconies, brick or timber, and how houses sit on the street.' },
       ],
@@ -236,7 +236,7 @@ export const LEVEL_BRIEFS = {
         { term: 'Landscape', plain: 'The shape of the land: mountains, plains, desert or coastline.' },
         { term: 'Vegetation', plain: 'The plants around you — trees, crops and grass.' },
         { term: 'Architecture', plain: 'The styles and materials of buildings and roofs.' },
-        { term: 'Soil', plain: 'The colour of the ground: red, dark volcanic, sandy or pale.' },
+        { term: 'Soil', plain: 'The color of the ground: red, dark volcanic, sandy or pale.' },
       ],
       tip: 'Ground clues are weak alone and strong together. Combine a plant, a roof and the horizon before you guess.',
       figure: 'landscape',
@@ -261,10 +261,10 @@ export const LEVEL_BRIEFS = {
     advanced: {
       deck: 'Regional ground cuts: which side of a mountain range, which soil, which regional roof or crop pinpoints the area.',
       title: 'Narrow the biome to a region.',
-      body: 'At Advanced you region-guess with terrain and local building styles: a specific mountain shape, a regional roof, a crop grown in one valley. Read texture and colour, not just the category.',
+      body: 'At Advanced you region-guess with terrain and local building styles: a specific mountain shape, a regional roof, a crop grown in one valley. Read texture and color, not just the category.',
       steps: [
         { label: 'Skyline and rock', text: 'Flat-topped mesas, snow-capped cones, red rock or limestone hills often mark one region.' },
-        { label: 'Regional building details', text: 'A shutter colour, roof pitch or type of brick can be regional rather than national.' },
+        { label: 'Regional building details', text: 'A shutter color, roof pitch or type of brick can be regional rather than national.' },
         { label: 'Crops and soil', text: 'Vineyards, tea, coffee, rice and olive groves follow climate and tradition, not borders.' },
       ],
       terms: [
@@ -278,16 +278,16 @@ export const LEVEL_BRIEFS = {
 
   camera: {
     beginner: {
-      deck: 'Before looking at the place, look at the camera: blurry or sharp, grey or vivid, a halo in the sky or not. Three generations cover most rounds.',
+      deck: 'Before looking at the place, look at the camera: blurry or sharp, gray or vivid, a halo in the sky or not. Three generations cover most rounds.',
       title: 'What generation is the camera?',
-      body: 'Street View images were taken by generations of cameras. Gen 2 is soft with a big halo in the sky; Gen 3 is sharper but grey and dull; Gen 4 is crisp and vivid. The classic Lowcam clue (often Switzerland) also appears in the starter cut.',
+      body: 'Street View images were taken by generations of cameras. Gen 2 is soft with a big halo in the sky; Gen 3 is sharper but gray and dull; Gen 4 is crisp and vivid. The classic Lowcam clue (often Switzerland) also appears in the starter cut.',
       steps: [
-        { label: 'Sky and colour', text: 'A bright halo and heavy blur means Gen 2; flat grey colours mean Gen 3; saturated and sharp means Gen 4.' },
+        { label: 'Sky and color', text: 'A bright halo and heavy blur means Gen 2; flat gray colors mean Gen 3; saturated and sharp means Gen 4.' },
         { label: 'Look for the car', text: 'Part of the Street View car, roof rack, antenna or mirror in frame is called car meta.' },
         { label: 'Special coverage', text: 'Lowcam sits lower than usual; Smallcam is smaller and newer; trekkers and tripods are unofficial coverage.' },
       ],
       terms: [
-        { term: 'Gen 2 / 3 / 4', plain: 'The three main camera generations: blurry, grey, then vivid.' },
+        { term: 'Gen 2 / 3 / 4', plain: 'The three main camera generations: blurry, gray, then vivid.' },
         { term: 'Smallcam', plain: 'A smaller camera with Gen 4 quality and a compact circular blur.' },
         { term: 'Lowcam', plain: 'A camera mounted low on the car, often for privacy.' },
         { term: 'Car meta', plain: 'Identifying a country from the Street View car itself.' },
@@ -297,11 +297,11 @@ export const LEVEL_BRIEFS = {
       figure: 'cameraGens',
     },
     intermediate: {
-      deck: 'Camera generations, colour and car meta at country level: Gen 2, Gen 3, Gen 4, Smallcam, Lowcam and the Street View cars.',
+      deck: 'Camera generations, color and car meta at country level: Gen 2, Gen 3, Gen 4, Smallcam, Lowcam and the Street View cars.',
       title: 'Camera and car by country.',
       body: 'At Intermediate, camera clues become country-level: which generation dominates, whether coverage is old or new, and which car is visible. Combine camera with landscape or road clues — camera usually confirms rather than leads.',
       steps: [
-        { label: 'Generation and colour', text: 'Gen 2 is soft with purple edges and sun halos; Gen 3 is grey and mid-sharp; Gen 4 is crisp and saturated.' },
+        { label: 'Generation and color', text: 'Gen 2 is soft with purple edges and sun halos; Gen 3 is gray and mid-sharp; Gen 4 is crisp and saturated.' },
         { label: 'Smallcam vs Lowcam', text: 'Smallcam has a stubbier mount and smaller blur; Lowcam really sits lower, with no extra blur.' },
         { label: 'Car meta', text: 'Roof rack, snorkel, antenna, mirrors or a follow car often identify a country on sight.' },
       ],
@@ -320,7 +320,7 @@ export const LEVEL_BRIEFS = {
       steps: [
         { label: 'Check for rare coverage', text: 'Trekker, tripod, Ari and photospheres usually mean a landmark, park or island.' },
         { label: 'Cars and follow cars', text: 'Rare Google vehicles, special paint, mirrors and roof racks can split regions within a country.' },
-        { label: 'Season and light', text: 'Snow, dry-season haze, low winter sun and autumn colour record when the image was taken.' },
+        { label: 'Season and light', text: 'Snow, dry-season haze, low winter sun and autumn color record when the image was taken.' },
       ],
       terms: [
         { term: 'Unofficial coverage', plain: 'Trekkers, tripods and photospheres outside the standard Street View fleet.' },
@@ -351,7 +351,7 @@ export const LEVEL_BRIEFS = {
     intermediate: {
       deck: 'Country-level quiz across every family. Drill one meta type per session, or let General meta mix bollards, poles, signs, plates, roadcraft, ground and camera.',
       title: 'Drill one family at a time.',
-      body: 'Intermediate quizzes draw on every country-level clue. Use single categories to fix a weak spot — sign types, plate colours, road-line colours, camera generations — then General meta to practise switching families within one round.',
+      body: 'Intermediate quizzes draw on every country-level clue. Use single categories to fix a weak spot — sign types, plate colors, road-line colors, camera generations — then General meta to practice switching families within one round.',
       steps: [
         { label: 'Single family', text: 'Pick the category you keep missing. Ten questions in a row is usually enough to see the pattern.' },
         { label: 'Then General', text: 'Mix families so you learn which clue to trust first.' },
@@ -367,7 +367,7 @@ export const LEVEL_BRIEFS = {
     advanced: {
       deck: 'Deep-cut quiz: regional bollards, local road paint, city signs and camera quirks. General meta leads with Advanced clues.',
       title: 'Test the deep cuts.',
-      body: 'At Advanced the quiz draws on every clue and puts deep regional cuts first. Use one category at a time to test regional knowledge, then General meta to practise switching between regional clues and national fallbacks.',
+      body: 'At Advanced the quiz draws on every clue and puts deep regional cuts first. Use one category at a time to test regional knowledge, then General meta to practice switching between regional clues and national fallbacks.',
       steps: [
         { label: 'Expect fewer giveaways', text: 'Deep cuts name states, cities, provinces and rare coverage. The country is still the answer here; use the region detail to get there faster.' },
         { label: 'Use the tag', text: 'A Deep cut badge means the clue names a region, city or rare coverage detail.' },
@@ -397,7 +397,7 @@ export const LEVEL_BRIEFS = {
         { term: 'Starter clue', plain: 'A clue in the Beginner cut, listed on the country sheet.' },
         { term: 'Code', plain: 'The two-letter country code shown beside the country name.' },
       ],
-      tip: 'Start with big countries you meet often — the US, Canada, Brazil, Russia, Australia, France — then fill in their neighbours.',
+      tip: 'Start with big countries you meet often — the US, Canada, Brazil, Russia, Australia, France — then fill in their neighbors.',
     },
     intermediate: {
       deck: 'All 136 guides, searchable and sorted. Each sheet lists the country-level clues in your Intermediate cut, grouped by clue type.',
@@ -421,7 +421,7 @@ export const LEVEL_BRIEFS = {
       body: 'At Advanced each country sheet lists every clue in the library for that guide — national and regional — with deep cuts badged and sorted first. Check the sheet to see whether a deep clue is national or regional before you bet on it.',
       steps: [
         { label: 'Scan the deep cuts', text: 'Deep clues are badged and listed first inside each clue family.' },
-        { label: 'Compare neighbours', text: 'Open two neighbouring countries to see whether the deep clue crosses the border.' },
+        { label: 'Compare neighbors', text: 'Open two neighboring countries to see whether the deep clue crosses the border.' },
         { label: 'Follow the source', text: 'The Plonk It link opens the full guide with every region, city and exception.' },
       ],
       terms: [
@@ -435,13 +435,13 @@ export const LEVEL_BRIEFS = {
 
   geohints: {
     beginner: {
-      deck: 'The full GeoHints meta library in one place: flags, licence plates, signs, traffic lights, house numbers and more, with photos stored locally.',
+      deck: 'The full GeoHints meta library in one place: flags, license plates, signs, traffic lights, house numbers and more, with photos stored locally.',
       title: 'The reference shelf behind every clue.',
-      body: 'GeoHints collects hundreds of small reference sheets: flags, plates, currencies, phone numbers, post boxes, signs and many more. As a beginner, start with the sheets that match the starter tabs: flags, licence plates, signs and traffic lights.',
+      body: 'GeoHints collects hundreds of small reference sheets: flags, plates, currencies, phone numbers, post boxes, signs and many more. As a beginner, start with the sheets that match the starter tabs: flags, license plates, signs and traffic lights.',
       steps: [
         { label: 'Deep dives vs libraries', text: 'Eleven cards jump to Meta Atlas deep dives built from Plonk It. Fifteen open local copies of scraped GeoHints sheets with search and photos.' },
         { label: 'Search and filter', text: 'Inside a library, use the search box and group chips to jump to a country or continent.' },
-        { label: 'Start with the basics', text: 'Flags, licence plates and traffic lights are the quickest wins for new players.' },
+        { label: 'Start with the basics', text: 'Flags, license plates and traffic lights are the quickest wins for new players.' },
       ],
       terms: [
         { term: 'GeoHints', plain: 'A community reference site for GeoGuessr metas.' },
@@ -457,7 +457,7 @@ export const LEVEL_BRIEFS = {
       steps: [
         { label: 'Pick the sheet', text: 'Library cards open on paper with search, continent chips and entry cards; the stats show how many entries are inside.' },
         { label: 'Use the local images', text: 'Every entry image is stored locally, so it opens instantly and works offline.' },
-        { label: 'Deep dives cover the rest', text: 'Eleven Meta Atlas deep dives summarise our own tabs for bollards, poles, signs, plates, lines, camera and countries.' },
+        { label: 'Deep dives cover the rest', text: 'Eleven Meta Atlas deep dives summarize our own tabs for bollards, poles, signs, plates, lines, camera and countries.' },
       ],
       terms: [
         { term: 'Entry', plain: 'One item in a sheet: a flag, brand, post box or phone code.' },
@@ -472,12 +472,12 @@ export const LEVEL_BRIEFS = {
       body: 'Advanced players use GeoHints for the odd clues that are hard to classify: a local brand, a domain on a van, a post-box style or a sidewalk pattern. These sheets are raw reference — combine them with the deep cuts in the main tabs.',
       steps: [
         { label: 'Brands and businesses', text: 'The Companies subcategories — Beer, Gas Stations, Post — cover logos and chains by country.' },
-        { label: 'Numeric clues', text: 'Dialling codes, web domains, currencies and plates give extra hints when signs are blurred.' },
+        { label: 'Numeric clues', text: 'Dialing codes, web domains, currencies and plates give extra hints when signs are blurred.' },
         { label: 'Small objects', text: 'Post boxes, house numbers, rifts and sidewalk patterns each have their own sheet.' },
       ],
       terms: [
         { term: 'Domain', plain: 'The country-code web suffix on vans and shopfronts.' },
-        { term: 'Dialling code', plain: 'The international phone prefix listed per country, like +33 or +81.' },
+        { term: 'Dialing code', plain: 'The international phone prefix listed per country, like +33 or +81.' },
         { term: 'Rift', plain: 'A stitching seam in Street View coverage.' },
       ],
       tip: 'Sheets stay open at every level — keep them as lookups while you drill deep cuts in the field tabs.',
